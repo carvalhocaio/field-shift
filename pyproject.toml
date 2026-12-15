@@ -1,5 +1,5 @@
 [project]
-name = "adk-04-field-shift"
+name = "field-shift"
 version = "0.1.0"
 description = "Google ADK workflow that compares crop rotations using NASA Earth observations"
 readme = "README.md"
