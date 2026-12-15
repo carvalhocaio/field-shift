@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint e testes offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # Os testes leem só as respostas gravadas em fixtures/ e usam LLMs
+      # roteirizados: nenhum segredo (Gemini, Earthdata) entra no CI.
+      FIELD_SHIFT_DATA_MODE: replay
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Instala o uv e o Python de .python-version
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+
+      - name: Dependências do uv.lock
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check --output-format=github .
+
+      - name: Formatação
+        run: uv run ruff format --check .
+
+      - name: Testes
+        run: uv run pytest

@@ -1,5 +1,7 @@
 # 🌱 Field Shift
 
+[![CI](https://github.com/carvalhocaio/field-shift/actions/workflows/ci.yml/badge.svg)](https://github.com/carvalhocaio/field-shift/actions/workflows/ci.yml)
+
 **Um agente que compara rotações de culturas usando dados de satélite e clima da NASA.**
 
 Exploração do desafio [*Field Shift: Adapting Farms with NASA Data*](https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/)
@@ -306,7 +308,7 @@ evals/
 make test
 ```
 
-A suíte roda **sem rede e sem chave**:
+A suíte roda **sem rede e sem chave**. O [CI](.github/workflows/ci.yml) roda o lint, a formatação e os testes a cada push e pull request, só com as respostas gravadas em `fixtures/`: nenhum segredo (Gemini, Earthdata) entra no GitHub Actions. As avaliações com o Gemini (`make eval`) ficam fora do CI porque usam a chave e a cota.
 
 - **Dados:** gravação e replay do cliente HTTP, parsing do POWER e do MODIS.
 - **Domínio:** ET₀ conferida com a tabela da FAO-56, climatologia do talhão gravado, regras de calendário e de
@@ -395,8 +397,9 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 **1. Confiabilidade**
 - [x] Casos de avaliação com `adk eval`: perfil extraído (determinístico) e relatório (rubricas)
 - [ ] Medir a variação entre rodadas (`--num_runs 3`) e registrar a taxa de aprovação por rubrica
-- [ ] CI no GitHub Actions com lint e testes offline
-- [ ] Casos de borda: ponto fora do Cerrado ou no hemisfério norte, pedido incompleto, cultura fora do catálogo
+- [x] CI no GitHub Actions com lint e testes offline
+- [x] Pedido incompleto: o intake pergunta o que falta
+- [ ] Casos de borda: ponto fora do Cerrado ou no hemisfério norte, cultura fora do catálogo
 
 **2. Conversa**
 - [x] Intake em vários turnos, que pergunta o que faltar (local, rotação atual, objetivos) antes de buscar dados
@@ -425,4 +428,4 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 ---
 
-<sub>Dados: NASA POWER (NASA Langley Research Center) e MODIS MOD13Q1 (ORNL DAAC). Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>
+<sub>Dados: NASA POWER (NASA Langley Research Center), MODIS MOD13Q1 (ORNL DAAC), GPM IMERG (GES DISC) e SMAP L4 (NSIDC DAAC). Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>
