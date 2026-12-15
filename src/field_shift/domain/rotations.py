@@ -18,6 +18,7 @@ from field_shift.domain.crops import (
     load_catalog,
     regional_rules,
 )
+from field_shift.domain.soil import SoilWater
 from field_shift.domain.vegetation import VegetationSummary
 
 EFFECTIVE_RAIN = 0.8
@@ -84,6 +85,10 @@ class CropWater(BaseModel):
     """0-1: how much those hot days hurt this crop (heat-tolerant covers ~0.1)."""
     frost_risk_days: float
     frost_sensitivity: float
+    soil_carryover_mm: float = 0.0
+    """Water left in the soil that a second crop starts with (0 for the first)."""
+    soil_carryover_driest_year_mm: float | None = None
+    soil_carryover_source: str | None = None
 
 
 class RotationAssessment(BaseModel):
@@ -161,14 +166,38 @@ def conflict(system: RotationSystem) -> str | None:
     return None
 
 
+def soil_carryover(
+    months: list[int], climate: ClimateSummary, soil: SoilWater | None
+) -> tuple[float, float | None, str]:
+    """Stored water a second crop draws on once the rains stop: SMAP's readily
+    available water in the first dry month of its window, or a fixed guess."""
+    dry = [m for m in months if climate.month(m).water_balance_mm < 0]
+    month = dry[0] if dry else months[-1]
+    if soil is None or month not in soil.readily_available_mm:
+        return SAFRINHA_SOIL_CARRYOVER_MM, None, "valor fixo do modelo"
+    return (
+        soil.readily_available_mm[month],
+        soil.driest_year_mm[month],
+        f"{soil.source}, mês {month}",
+    )
+
+
 def crop_water(
-    crop: Crop, months: list[int], climate: ClimateSummary, after_first_crop: bool
+    crop: Crop,
+    months: list[int],
+    climate: ClimateSummary,
+    after_first_crop: bool,
+    soil: SoilWater | None = None,
 ) -> CropWater:
     rain = sum(climate.month(m).rain_mm for m in months)
-    available = EFFECTIVE_RAIN * rain + (
-        SAFRINHA_SOIL_CARRYOVER_MM if after_first_crop else 0
+    carryover, driest, source = (
+        soil_carryover(months, climate, soil) if after_first_crop else (0.0, None, None)
     )
+    available = EFFECTIVE_RAIN * rain + carryover
     return CropWater(
+        soil_carryover_mm=carryover,
+        soil_carryover_driest_year_mm=driest,
+        soil_carryover_source=source,
         crop=crop.id,
         months=months,
         need_mm=crop.water_need_mm,
@@ -190,12 +219,15 @@ def assess(
     priorities: Priorities,
     constraints: Constraints,
     is_current: bool = False,
+    soil: SoilWater | None = None,
 ) -> RotationAssessment:
     catalog = load_catalog()
     crops = [catalog[c] for c in system.crop_ids()]
     months = occupied_months(system)
     water = [
-        crop_water(catalog[cid], ms, climate, after_first_crop=cid != system.verao)
+        crop_water(
+            catalog[cid], ms, climate, after_first_crop=cid != system.verao, soil=soil
+        )
         for cid, ms in months.items()
     ]
     covered = sorted({m for ms in months.values() for m in ms})
@@ -359,6 +391,7 @@ def compare(
     priorities: Priorities,
     constraints: Constraints,
     alternatives: int = 3,
+    soil: SoilWater | None = None,
 ) -> Comparison:
     """Scores the current system and every feasible candidate, then keeps the
     best alternatives with distinct second crops so the comparison stays diverse."""
@@ -366,12 +399,12 @@ def compare(
     if problem:
         raise ValueError(f"rotação atual inválida: {problem}")
     current_assessment = assess(
-        current, climate, vegetation, priorities, constraints, True
+        current, climate, vegetation, priorities, constraints, True, soil=soil
     )
 
     systems = [s for s in enumerate_systems(constraints) if s != current]
     ranked = sorted(
-        (assess(s, climate, None, priorities, constraints) for s in systems),
+        (assess(s, climate, None, priorities, constraints, soil=soil) for s in systems),
         key=lambda a: a.total,
         reverse=True,
     )
@@ -404,6 +437,12 @@ def compare(
         )
     if climate.rainy_season is None:
         gaps.append("Não foi possível estimar o início das chuvas por ano.")
+    if soil is None:
+        gaps.append(
+            "A água guardada no solo para a safrinha é um valor fixo do modelo "
+            f"({SAFRINHA_SOIL_CARRYOVER_MM:.0f} mm): a umidade do solo do SMAP não "
+            "estava disponível para este ponto."
+        )
     if climate.rain_source == POWER_SOURCE:
         gaps.append(
             "A chuva mensal veio só do NASA POWER (grade de ~50 km): o GPM IMERG "

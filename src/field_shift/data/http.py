@@ -12,6 +12,8 @@ import httpx
 
 from field_shift.settings import DataMode, Settings
 
+RETRYABLE = {403, 429}
+
 
 class FixtureMissingError(LookupError):
     """Replay mode was asked for a response that was never recorded."""
@@ -79,6 +81,13 @@ class JsonClient:
         path.write_text(text)
         return text
 
+    async def get_text_uncached(self, url: str, params: dict[str, Any]) -> str:
+        """GETs text without recording it (the caller records a digest)."""
+        async with self.http_client() as client:
+            response = await client.get(url, params=params)
+            response.raise_for_status()
+            return response.text
+
     def http_client(self, headers: dict[str, str] | None = None) -> httpx.AsyncClient:
         """One connection pool for many requests to the same server."""
         return httpx.AsyncClient(
@@ -96,8 +105,9 @@ class JsonClient:
     async def _fetch_text(
         client: httpx.AsyncClient, url: str, attempts: int = 7
     ) -> str:
-        """Retries 5xx and network errors with jittered backoff, honoring
-        Retry-After (GES DISC answers 503 when it is busy)."""
+        """Retries 5xx, 429, 403 and network errors with jittered backoff,
+        honoring Retry-After: GES DISC answers 503 when busy and the Earthdata
+        cloud OPeNDAP an occasional 403 under load."""
         for attempt in range(attempts):
             delay = min(60.0, 2.0 * 2**attempt) * (0.5 + random.random())
             try:
@@ -106,7 +116,10 @@ class JsonClient:
                 if attempt == attempts - 1:
                     raise
             else:
-                if response.status_code < 500 or attempt == attempts - 1:
+                retryable = response.status_code in RETRYABLE or (
+                    response.status_code >= 500
+                )
+                if not retryable or attempt == attempts - 1:
                     response.raise_for_status()
                     return response.text
                 retry_after = response.headers.get("Retry-After", "")

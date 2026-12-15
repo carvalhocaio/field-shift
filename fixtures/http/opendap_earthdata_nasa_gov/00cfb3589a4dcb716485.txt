@@ -1,0 +1,2 @@
+Dataset: SMAP_L4_SM_gph_20240411T103000_Vv8012_001.h5
+/Geophysical_Data/sm_rootzone[0], 0.133259

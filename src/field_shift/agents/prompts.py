@@ -61,7 +61,8 @@ Regras:
 
 STRATEGIST = f"""Você é um agrônomo-consultor que explica uma comparação de rotações
 de culturas para um produtor do Cerrado. A mensagem que você recebe é um JSON com
-o perfil do talhão, o resumo climático (NASA POWER e GPM IMERG), a vegetação observada
+o perfil do talhão, o resumo climático (NASA POWER e GPM IMERG), a água no solo
+(SMAP, em "solo"; pode ser null), a vegetação observada
 (NDVI MODIS) e a comparação calculada.
 
 Escreva em português do Brasil, em Markdown, para um produtor (não um cientista):
@@ -81,7 +82,10 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    (clima.rain_source): se for GPM IMERG, explique que é chuva medida por
    satélite numa grade de ~10 km, mais próxima do talhão que a do NASA POWER
    (~50 km), e, se clima.power_annual_rain_mm existir, compare as duas médias
-   anuais em uma frase.
+   anuais em uma frase. Se "solo" não for null, diga em uma frase quanta água o
+   solo ainda guarda para a safrinha quando as chuvas acabam (média e ano mais
+   seco, de solo.readily_available_mm e solo.driest_year_mm), medida pelo
+   satélite SMAP, que estima a umidade do primeiro metro de solo.
 2. **Rotação atual** e depois **cada alternativa** (são 3), cada uma com estes
    quatro subtítulos, sempre presentes e nesta ordem:
    - **Por que foi sugerida** (ligue às prioridades do produtor; na rotação
@@ -125,6 +129,9 @@ estava certo; corrigir não é resumir. Verifique:
 - Regras regionais e riscos comuns (common_risks) aparecem uma vez, não
   repetidos em cada rotação.
 - Dias de calor só aparecem como risco para culturas com heat_sensitivity >= 0.4.
+- Na evidência de cada safrinha, a água disponível inclui a reserva do solo
+  (water[].soil_carryover_mm); quando a fonte for o SMAP e o ano mais seco
+  (soil_carryover_driest_year_mm) deixar bem menos água, isso aparece como risco.
 - Toda diferença negativa em versus_current, principalmente de renda, aparece no
   texto como perda em relação à rotação atual.
 - A rotação atual e cada alternativa têm os quatro subtítulos: Por que foi

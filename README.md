@@ -49,10 +49,12 @@ flowchart LR
     X --> K{check<br/><i>perfil pontuável?</i>}
     K -- perguntar --> Q
     K -- pronto --> A[analyze]
-    A --> C[climate<br/><i>NASA POWER</i>]
+    A --> C[climate<br/><i>NASA POWER + GPM IMERG</i>]
     A --> V[vegetation<br/><i>MODIS NDVI</i>]
+    A --> SO[soil<br/><i>SMAP L4</i>]
     C --> J{{nasa_data<br/>join}}
     V --> J
+    SO --> J
     J --> R[rotations<br/><i>pontuação determinística</i>]
     R --> S[strategist<br/><i>LLM · escreve o relatório</i>]
     S --> RV[reviewer<br/><i>LLM · confere contra os dados</i>]
@@ -61,7 +63,7 @@ flowchart LR
     classDef llm fill:#e8f0fe,stroke:#4285f4,color:#1a1a1a
     classDef det fill:#e6f4ea,stroke:#34a853,color:#1a1a1a
     class I,X,S,RV llm
-    class C,V,J,R,G,K,A det
+    class C,V,SO,J,R,G,K,A det
 ```
 
 | Nó | Tipo | O que faz |
@@ -72,6 +74,7 @@ flowchart LR
 | `check` | função | Barra perfis que o pontuador não consegue usar (cultura fora do catálogo, calendário que se sobrepõe) e os transforma em pergunta. |
 | `climate` | função | Busca o diário do NASA POWER de 2005 a 2024 e calcula a climatologia mensal e as tendências. Se o talhão é o mesmo de um turno anterior da sessão, reaproveita o que já está no estado. |
 | `vegetation` | função | Busca o NDVI do MODIS e identifica os meses verdes e os de solo descoberto. Roda em paralelo com `climate`. |
+| `soil` | função | Busca a umidade da zona radicular do SMAP L4 e o ponto de murcha, e calcula a água que o solo guarda para a safrinha. Também roda em paralelo. |
 | `rotations` | função | Enumera as rotações viáveis, dá nota a cada uma, ranqueia pelas prioridades e escolhe 3 alternativas diversas. |
 | `strategist` | LLM | Escreve o relatório para o produtor a partir do JSON calculado. |
 | `reviewer` | LLM | Confere cada número contra os dados, corta promessas e linguagem otimista demais e devolve a versão final. |
@@ -111,6 +114,7 @@ as responsabilidades:
 |---|---|---|---|
 | [NASA POWER](https://power.larc.nasa.gov/) (MERRA-2), diário de 2005 a 2024 | ~0,5° (~50 km) | ET₀ de Hargreaves (FAO-56), dias com máxima ≥ 35 °C, dias com mínima ≤ 2 °C, umidade da zona radicular, maior veranico de dez a mar, início da estação chuvosa e sua tendência. Chuva mensal só quando o IMERG não está disponível | API aberta |
 | [GPM IMERG](https://gpm.nasa.gov/data/imerg) Final Run V07, mensal de 2005 a 2024 (GES DISC) | 0,1° (~10 km) | Chuva mensal e anual, balanço hídrico (chuva − ET₀) e tendência da chuva anual | OPeNDAP, [conta Earthdata](https://urs.earthdata.nasa.gov/users/new) |
+| [SMAP L4](https://nsidc.org/data/spl4smgp) SPL4SMGP V8, umidade da zona radicular (0–100 cm), dias 1, 11 e 21 de fev a jun, 2016 a 2024 (NSIDC) | 9 km | Água prontamente disponível para a safrinha quando as chuvas acabam (média e ano mais seco), no lugar de uma reserva fixa | OPeNDAP na nuvem do Earthdata, mesma conta |
 | [MODIS MOD13Q1](https://modis.ornl.gov/data/modis_webservice.html) NDVI (ORNL DAAC) | 250 m, 16 dias | Meses com cobertura baixa (NDVI < 0,45), pico de verde, checagem do calendário declarado e de que o pixel é mesmo lavoura | API aberta |
 
 **Por que o IMERG.** O IMERG combina satélites de micro-ondas e infravermelho com pluviômetros numa grade cinco
@@ -123,6 +127,13 @@ O IMERG é buscado pixel a pixel por OPeNDAP: uma requisição pequena por mês,
 responde 503 por excesso de carga. A primeira consulta
 de um ponto novo leva alguns minutos e depois fica gravada. Sem `EARTHDATA_TOKEN`, ou se a GES DISC estiver fora do
 ar, o agente segue só com o POWER e avisa nas lacunas do relatório.
+
+**Por que o SMAP.** A safrinha é plantada no fim das chuvas e termina o ciclo com a água que ficou no solo. O
+modelo usava uma reserva fixa de 80 mm para todo talhão. Agora ela vem do SMAP L4, que assimila as medidas do
+satélite SMAP num modelo de solo: a umidade da zona radicular menos o ponto de murcha do próprio modelo
+(SPL4SMLM), vezes 1.000 mm, vezes 0,5 (a fração que a planta usa sem estresse, pela FAO-56). O valor usado é o do
+primeiro mês da safrinha com balanço hídrico negativo. No talhão de exemplo são cerca de 91 mm em maio, na média,
+e 67 mm no ano mais seco. Sem o SMAP, o agente volta aos 80 mm e avisa nas lacunas.
 
 Duas checagens usam o satélite contra o que o produtor declarou:
 
@@ -245,7 +256,7 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 | `FIELD_SHIFT_CLIMATE_START_YEAR` / `_END_YEAR` | `2005` / `2024` | Janela do NASA POWER |
 | `FIELD_SHIFT_NDVI_YEARS` | `3` | Anos de NDVI, contados até o fim da janela climática |
 | `FIELD_SHIFT_HTTP_TIMEOUT_SECONDS` | `90` | Timeout das chamadas à NASA |
-| `EARTHDATA_TOKEN` | | Token do [Earthdata Login](https://urs.earthdata.nasa.gov/) para o GPM IMERG. A conta precisa autorizar o aplicativo *NASA GESDISC DATA ARCHIVE* |
+| `EARTHDATA_TOKEN` | | Token do [Earthdata Login](https://urs.earthdata.nasa.gov/) para o GPM IMERG e o SMAP. A conta precisa autorizar o aplicativo *NASA GESDISC DATA ARCHIVE* (IMERG) |
 | `FIELD_SHIFT_EARTHDATA_WORKERS` | `6` | Requisições simultâneas à GES DISC, somando todos os talhões do processo |
 
 ## Estrutura do projeto
@@ -264,10 +275,12 @@ src/field_shift/
 │   ├── http.py           # cliente JSON com gravação/replay
 │   ├── power.py          # NASA POWER diário
 │   ├── imerg.py          # GPM IMERG mensal via OPeNDAP (GES DISC)
+│   ├── smap.py           # SMAP L4 zona radicular via OPeNDAP (Earthdata Cloud)
 │   └── modis.py          # MODIS NDVI via ORNL DAAC
 └── domain/
     ├── climate.py        # climatologia, ET₀, veranicos, início das chuvas
     ├── vegetation.py     # resumo do NDVI
+    ├── soil.py           # água prontamente disponível para a safrinha (SMAP)
     ├── crops.yaml        # catálogo curado + regras regionais
     ├── crops.py
     └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
@@ -350,6 +363,7 @@ Os seis casos de relatório cobrem pedidos e lugares diferentes:
 | 5 | **Conversa 4/4, relatório 6/6** | Nada. | |
 | 6 | Conversa 4/4, relatório 6/6 | Com o GPM IMERG, 7 dos 10 talhões caíram para o POWER sem dizer por quê: a GES DISC respondeu 503 a 154 de 254 requisições, porque os dois conjuntos em paralelo abriam até 48 conexões. | Limite de conexões por processo, novas tentativas com espera e motivo do fallback no log. |
 | 7 | **Conversa 4/4, relatório 6/6** | Nada; todos os talhões com chuva do IMERG. | |
+| 8 | **Conversa 4/4, relatório 6/6** | Nada; todos os talhões com chuva do IMERG e água no solo do SMAP. | |
 
 ## Limitações conhecidas
 
@@ -378,7 +392,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 **3. Mais dados da NASA**
 - [x] GPM IMERG (chuva mensal, ~10 km) via OPeNDAP, com conta Earthdata
-- [ ] SMAP (umidade do solo observada) para medir a reserva de água que sobra para a safrinha
+- [x] SMAP (umidade do solo observada) para medir a reserva de água que sobra para a safrinha
 - [ ] IMERG diário para o início das chuvas e os veranicos, quando o serviço de séries (data rods) da GES DISC voltar
 - [ ] GRACE-FO para a tendência de água subterrânea, como contexto para irrigação
 - [ ] Polígono do talhão no lugar de um ponto: média de vários pixels de NDVI, ou HLS (Landsat + Sentinel, 30 m)

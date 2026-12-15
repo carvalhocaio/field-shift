@@ -4,7 +4,8 @@
                                 └ pronto → extract (LLM) → check ─ perguntar → ask
                                                                  └ pronto → analyze
     analyze ─┬─ climate (NASA POWER + GPM IMERG) ─┐
-             └─ vegetation (MODIS) ───────────────┴─ nasa_data (join)
+             ├─ vegetation (MODIS) ───────────────┼─ nasa_data (join)
+             └─ soil (SMAP L4) ───────────────────┘
     nasa_data → rotations (scoring) → strategist (LLM) → reviewer (LLM)
 
 Only the LLM nodes talk to the model; every number they explain is produced by
@@ -27,6 +28,8 @@ from field_shift.data.http import FixtureMissingError, JsonClient
 from field_shift.data.imerg import EarthdataTokenMissingError, fetch_monthly_rain
 from field_shift.data.modis import fetch_ndvi
 from field_shift.data.power import fetch_daily_weather
+from field_shift.data.smap import EarthdataTokenMissingError as SmapTokenMissingError
+from field_shift.data.smap import fetch_rootzone_moisture
 from field_shift.domain.climate import (
     ClimateSummary,
     summarize_climate,
@@ -34,6 +37,7 @@ from field_shift.domain.climate import (
 )
 from field_shift.domain.crops import load_catalog
 from field_shift.domain.rotations import compare, conflict
+from field_shift.domain.soil import SoilWater, summarize_soil
 from field_shift.domain.vegetation import VegetationSummary, summarize_vegetation
 from field_shift.profile import FieldProfile, IntakeTurn
 from field_shift.settings import Settings, get_settings
@@ -168,24 +172,58 @@ def build_workflow(
         ctx.state["vegetation_point"] = point
         return {"observations": summary.observations}
 
+    async def soil(ctx: Context, profile: FieldProfile) -> dict:
+        point = [profile.latitude, profile.longitude]
+        if "soil" in ctx.state and ctx.state.get("soil_point") == point:
+            return {"reused": True}
+        summary = None
+        try:
+            series = await fetch_rootzone_moisture(
+                client,
+                settings,
+                profile.latitude,
+                profile.longitude,
+                settings.climate_start_year,
+                settings.climate_end_year,
+            )
+            summary = summarize_soil(series)
+        except (
+            SmapTokenMissingError,
+            FixtureMissingError,
+            LookupError,
+            httpx.HTTPError,
+        ) as error:
+            logger.warning(
+                "SMAP unavailable (%s: %s); fixed soil carryover",
+                type(error).__name__,
+                str(error)[:160],
+            )
+        ctx.state["soil"] = summary.model_dump(mode="json") if summary else None
+        ctx.state["soil_point"] = point
+        return {"source": summary.source if summary else None}
+
     def rotations(
         ctx: Context,
         profile: FieldProfile,
         climate: ClimateSummary,
         vegetation: VegetationSummary,
     ) -> str:
+        stored_soil = ctx.state.get("soil")
+        soil_water = SoilWater.model_validate(stored_soil) if stored_soil else None
         comparison = compare(
             profile.current_rotation,
             climate,
             vegetation,
             profile.priorities,
             profile.constraints,
+            soil=soil_water,
         )
         analysis = {
             "perfil": profile.model_dump(mode="json"),
             "clima": climate.model_dump(mode="json", exclude={"rainy_season"})
             | {"inicio_das_chuvas": _season(climate)},
             "vegetacao": vegetation.model_dump(mode="json"),
+            "solo": stored_soil,
             "comparacao": comparison.model_dump(mode="json"),
         }
         text = json.dumps(analysis, ensure_ascii=False)
@@ -200,7 +238,7 @@ def build_workflow(
             (gate, {"perguntar": ask, "pronto": extract}),
             (extract, check),
             (check, {"perguntar": ask, "pronto": analyze}),
-            (analyze, (climate, vegetation), nasa_data),
+            (analyze, (climate, vegetation, soil), nasa_data),
             (nasa_data, rotations, strategist, reviewer),
         ],
     )
