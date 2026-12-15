@@ -22,3 +22,14 @@ class FieldProfile(BaseModel):
     farmer_notes: str = Field(
         "", description="Restrições ou contexto que o catálogo não captura"
     )
+
+
+class IntakeTurn(BaseModel):
+    """The intake's decision for one farmer message: ask, or go to the analysis."""
+
+    status: Literal["perguntar", "pronto"] = Field(
+        description="'pronto' só quando local, rotação atual e objetivos são conhecidos"
+    )
+    pergunta: str = Field(
+        "", description="Quando status='perguntar': a mensagem curta ao produtor"
+    )

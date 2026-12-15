@@ -12,7 +12,7 @@ import json
 from collections.abc import Mapping
 from datetime import date
 
-from google.adk import Agent, Context, Workflow
+from google.adk import Agent, Context, Event, Workflow
 from google.adk.models import BaseLlm
 from google.adk.workflow import JoinNode
 from google.genai import types
@@ -22,9 +22,10 @@ from field_shift.data.http import JsonClient
 from field_shift.data.modis import fetch_ndvi
 from field_shift.data.power import fetch_daily_weather
 from field_shift.domain.climate import ClimateSummary, summarize_climate
-from field_shift.domain.rotations import compare
+from field_shift.domain.crops import load_catalog
+from field_shift.domain.rotations import compare, conflict
 from field_shift.domain.vegetation import VegetationSummary, summarize_vegetation
-from field_shift.profile import FieldProfile
+from field_shift.profile import FieldProfile, IntakeTurn
 from field_shift.settings import Settings, get_settings
 
 
@@ -41,14 +42,28 @@ def build_workflow(
     def model_for(name: str) -> str | BaseLlm:
         return models.get(name, settings.agent_model)
 
+    # The two intake nodes read the whole session (graph LLM nodes see only
+    # their input by default), and must not vary between runs.
+    deterministic = types.GenerateContentConfig(temperature=0.0)
     intake = Agent(
         name="intake",
         model=model_for("intake"),
         instruction=prompts.INTAKE,
+        output_schema=IntakeTurn,
+        output_key="intake_turn",
+        include_contents="default",
+        generate_content_config=deterministic,
+    )
+    # A separate extractor, rather than an optional profile on IntakeTurn:
+    # with an optional field Gemini sometimes said "pronto" and sent no profile.
+    extract = Agent(
+        name="extract",
+        model=model_for("extract"),
+        instruction=prompts.EXTRACT,
         output_schema=FieldProfile,
         output_key="profile",
-        # Extraction must not vary between runs: same message, same weights.
-        generate_content_config=types.GenerateContentConfig(temperature=0.0),
+        include_contents="default",
+        generate_content_config=deterministic,
     )
     strategist = Agent(
         name="strategist",
@@ -65,7 +80,35 @@ def build_workflow(
         generate_content_config=config,
     )
 
+    def gate(node_input: dict) -> Event:
+        """Asks the farmer for what is missing, or goes on to extract the profile."""
+        return Event(route=IntakeTurn.model_validate(node_input).status)
+
+    def check(ctx: Context, profile: FieldProfile) -> Event:
+        """Turns a profile the scorer cannot use into a question."""
+        problem = profile_problem(profile)
+        if problem is None:
+            return Event(route="pronto")
+        ctx.state["intake_turn"] = {"status": "perguntar", "pergunta": problem}
+        return Event(route="perguntar")
+
+    def ask(ctx: Context) -> Event:
+        """Ends the turn with the intake's question as the agent's reply."""
+        question = ctx.state["intake_turn"]["pergunta"] or prompts.FALLBACK_QUESTION
+        return Event(
+            content=types.Content(role="model", parts=[types.Part(text=question)])
+        )
+
+    def analyze() -> None:
+        """Entry of the analysis branch; fans out to the NASA fetchers."""
+
     async def climate(ctx: Context, profile: FieldProfile) -> dict:
+        cached = ctx.state.get("climate")
+        if cached and (cached["latitude"], cached["longitude"]) == (
+            profile.latitude,
+            profile.longitude,
+        ):
+            return {"reused": True}  # same field later in the session
         days = await fetch_daily_weather(
             client,
             profile.latitude,
@@ -78,12 +121,16 @@ def build_workflow(
         return {"years": f"{summary.first_year}-{summary.last_year}"}
 
     async def vegetation(ctx: Context, profile: FieldProfile) -> dict:
+        point = [profile.latitude, profile.longitude]
+        if ctx.state.get("vegetation") and ctx.state.get("vegetation_point") == point:
+            return {"reused": True}
         since = date(settings.climate_end_year - settings.ndvi_years + 1, 1, 1)
         observations = await fetch_ndvi(
             client, profile.latitude, profile.longitude, since
         )
         summary = summarize_vegetation(observations)
         ctx.state["vegetation"] = summary.model_dump(mode="json")
+        ctx.state["vegetation_point"] = point
         return {"observations": summary.observations}
 
     def rotations(
@@ -114,10 +161,34 @@ def build_workflow(
     return Workflow(
         name="field_shift",
         edges=[
-            ("START", intake, (climate, vegetation), nasa_data),
+            ("START", intake, gate),
+            (gate, {"perguntar": ask, "pronto": extract}),
+            (extract, check),
+            (check, {"perguntar": ask, "pronto": analyze}),
+            (analyze, (climate, vegetation), nasa_data),
             (nasa_data, rotations, strategist, reviewer),
         ],
     )
+
+
+def profile_problem(profile: FieldProfile) -> str | None:
+    """A question for the farmer if the extracted profile cannot be scored."""
+    catalog = load_catalog()
+    named = [*profile.current_rotation.crop_ids(), *profile.constraints.excluded_crops]
+    unknown = [c for c in named if c not in catalog]
+    if unknown:
+        return (
+            f"Não reconheci {', '.join(unknown)} entre as culturas que sei avaliar. "
+            "Pode me dizer de novo o que planta no verão e depois dele?"
+        )
+    if profile.current_rotation.verao is None:
+        return "O que você planta no verão, na época das chuvas?"
+    if conflict(profile.current_rotation):
+        return (
+            "Do jeito que entendi, as culturas da sua rotação se sobrepõem no "
+            "calendário. Pode me contar em que meses planta e colhe cada uma?"
+        )
+    return None
 
 
 def _season(climate: ClimateSummary) -> dict | None:

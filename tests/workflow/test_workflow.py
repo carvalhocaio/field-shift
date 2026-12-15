@@ -3,7 +3,7 @@ import json
 from field_shift.agents.workflow import build_workflow
 from field_shift.settings import Settings
 from tests.conftest import DEMO_LAT, DEMO_LON
-from tests.scripted import ScriptedLlm, run_workflow
+from tests.scripted import Conversation, ScriptedLlm, reply_text, run_workflow
 
 PROFILE = {
     "field_name": "Talhão 7",
@@ -15,20 +15,33 @@ PROFILE = {
     "constraints": {"has_livestock": False, "excluded_crops": ["algodao_2a"]},
     "farmer_notes": "",
 }
+READY = json.dumps({"status": "pronto", "pergunta": ""})
+QUESTION = "Onde fica o talhão e o que você planta depois da soja?"
+ASK = json.dumps({"status": "perguntar", "pergunta": QUESTION})
+
+
+def _models(
+    intake: list[str], profiles: list[dict] = (), reports: int = 1
+) -> dict[str, ScriptedLlm]:
+    return {
+        "intake": ScriptedLlm(model="scripted", replies=intake),
+        "extract": ScriptedLlm(
+            model="scripted", replies=[json.dumps(p) for p in profiles]
+        ),
+        "strategist": ScriptedLlm(model="scripted", replies=["rascunho"] * reports),
+        "reviewer": ScriptedLlm(
+            model="scripted", replies=[f"relatório {i + 1}" for i in range(reports)]
+        ),
+    }
 
 
 async def test_the_graph_hands_nasa_backed_numbers_to_the_llm_nodes(
     replay_settings: Settings,
 ) -> None:
-    intake = ScriptedLlm(model="scripted", replies=[json.dumps(PROFILE)])
-    strategist = ScriptedLlm(model="scripted", replies=["rascunho"])
-    reviewer = ScriptedLlm(model="scripted", replies=["relatório final"])
-    workflow = build_workflow(
-        replay_settings,
-        {"intake": intake, "strategist": strategist, "reviewer": reviewer},
+    models = _models([READY], [PROFILE])
+    run = await run_workflow(
+        build_workflow(replay_settings, models), message="Planto soja e milho..."
     )
-
-    run = await run_workflow(workflow, message="Planto soja e milho safrinha...")
 
     analysis = json.loads(run.state["analysis_json"])
     alternatives = analysis["comparacao"]["alternatives"]
@@ -37,8 +50,76 @@ async def test_the_graph_hands_nasa_backed_numbers_to_the_llm_nodes(
     assert all("algodao_2a" not in a["system"].values() for a in alternatives)
     assert analysis["clima"]["inicio_das_chuvas"] is not None
 
-    (seen,) = strategist.seen_texts()
-    assert json.loads(seen[0]) == analysis
-    (review_request,) = reviewer.requests
+    (seen,) = models["strategist"].seen_texts()
+    assert json.loads(seen[-1]) == analysis
+    (review_request,) = models["reviewer"].requests
     assert '"comparacao"' in review_request.config.system_instruction
-    assert run.state["report"] == "relatório final"
+    assert run.state["report"] == "relatório 1"
+    assert reply_text(run) == "relatório 1"
+
+
+async def test_a_missing_piece_ends_the_turn_with_a_question_and_no_analysis(
+    replay_settings: Settings,
+) -> None:
+    models = _models([ASK])
+    run = await Conversation(build_workflow(replay_settings, models)).say(
+        "Quero ideias de rotação para minha soja."
+    )
+
+    assert reply_text(run) == QUESTION
+    assert models["extract"].requests == []
+    assert run.outputs_of("climate") == []
+    assert "report" not in run.state
+    assert models["strategist"].requests == []
+
+
+async def test_the_intake_reads_the_whole_conversation_before_deciding(
+    replay_settings: Settings,
+) -> None:
+    models = _models([ASK, READY], [PROFILE])
+    chat = Conversation(build_workflow(replay_settings, models))
+
+    await chat.say("Quero ideias de rotação para minha soja.")
+    second = await chat.say("Fica em Lucas do Rio Verde; depois vem milho safrinha.")
+
+    seen = models["intake"].seen_texts()[1]
+    assert "Quero ideias de rotação para minha soja." in seen
+    # Its own earlier decision, question included, is part of what it reads.
+    assert json.loads(seen[1])["pergunta"] == QUESTION
+    (extracted_from,) = models["extract"].seen_texts()
+    assert "Quero ideias de rotação para minha soja." in extracted_from
+    assert reply_text(second) == "relatório 1"
+
+
+async def test_a_profile_the_scorer_cannot_use_becomes_a_question(
+    replay_settings: Settings,
+) -> None:
+    broken = PROFILE | {
+        "current_rotation": {"verao": "algodao_1a", "safrinha": "milho_safrinha"}
+    }
+    models = _models([READY], [broken])
+
+    run = await Conversation(build_workflow(replay_settings, models)).say("...")
+
+    assert "sobrepõem no calendário" in reply_text(run)
+    assert run.outputs_of("climate") == []
+
+
+async def test_a_later_change_of_priorities_reuses_the_nasa_data(
+    replay_settings: Settings,
+) -> None:
+    income_first = PROFILE | {"priorities": {"renda": 1.0, "solo": 0.1, "pragas": 0.1}}
+    models = _models([READY, READY], [PROFILE, income_first], reports=2)
+    chat = Conversation(build_workflow(replay_settings, models))
+
+    first = await chat.say("Talhão completo...")
+    second = await chat.say("E se renda for o que mais importa?")
+
+    assert first.outputs_of("climate") == [{"years": "2005-2024"}]
+    assert second.outputs_of("climate") == [{"reused": True}]
+    assert second.outputs_of("vegetation") == [{"reused": True}]
+    assert (
+        json.loads(second.state["analysis_json"])["perfil"]["priorities"]["renda"]
+        == 1.0
+    )
+    assert reply_text(second) == "relatório 2"

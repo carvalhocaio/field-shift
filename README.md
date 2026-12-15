@@ -42,9 +42,15 @@ marcados como *deprecated*.
 
 ```mermaid
 flowchart LR
-    U([Mensagem do produtor]) --> I[intake<br/><i>LLM · extrai o perfil</i>]
-    I --> C[climate<br/><i>NASA POWER</i>]
-    I --> V[vegetation<br/><i>MODIS NDVI</i>]
+    U([Mensagem do produtor]) --> I[intake<br/><i>LLM · já dá para analisar?</i>]
+    I --> G{gate}
+    G -- perguntar --> Q([Pergunta ao produtor])
+    G -- pronto --> X[extract<br/><i>LLM · extrai o perfil</i>]
+    X --> K{check<br/><i>perfil pontuável?</i>}
+    K -- perguntar --> Q
+    K -- pronto --> A[analyze]
+    A --> C[climate<br/><i>NASA POWER</i>]
+    A --> V[vegetation<br/><i>MODIS NDVI</i>]
     C --> J{{nasa_data<br/>join}}
     V --> J
     J --> R[rotations<br/><i>pontuação determinística</i>]
@@ -54,18 +60,38 @@ flowchart LR
 
     classDef llm fill:#e8f0fe,stroke:#4285f4,color:#1a1a1a
     classDef det fill:#e6f4ea,stroke:#34a853,color:#1a1a1a
-    class I,S,RV llm
-    class C,V,J,R det
+    class I,X,S,RV llm
+    class C,V,J,R,G,K,A det
 ```
 
 | Nó | Tipo | O que faz |
 |---|---|---|
-| `intake` | LLM, `temperature=0` | Transforma o texto livre em um `FieldProfile`: coordenadas, rotação atual mapeada para o catálogo, pesos de prioridade de 0 a 1 e restrições como "sem gado" ou "não quero algodão". |
-| `climate` | função | Busca o diário do NASA POWER de 2005 a 2024 e calcula a climatologia mensal e as tendências. |
+| `intake` | LLM, `temperature=0` | Lê a conversa inteira e decide (`IntakeTurn`): ou pergunta o que falta (local, rotação atual ou objetivos), numa só mensagem, ou segue. |
+| `gate` | função | Roteia: `perguntar` encerra o turno com a pergunta; `pronto` segue para a extração. |
+| `extract` | LLM, `temperature=0` | Lê a conversa inteira e monta o `FieldProfile`: coordenadas, rotação mapeada para o catálogo, pesos de prioridade de 0 a 1 e restrições como "sem gado" ou "não quero algodão". Quando o produtor muda de ideia, vale o que disse por último. |
+| `check` | função | Barra perfis que o pontuador não consegue usar (cultura fora do catálogo, calendário que se sobrepõe) e os transforma em pergunta. |
+| `climate` | função | Busca o diário do NASA POWER de 2005 a 2024 e calcula a climatologia mensal e as tendências. Se o talhão é o mesmo de um turno anterior da sessão, reaproveita o que já está no estado. |
 | `vegetation` | função | Busca o NDVI do MODIS e identifica os meses verdes e os de solo descoberto. Roda em paralelo com `climate`. |
 | `rotations` | função | Enumera as rotações viáveis, dá nota a cada uma, ranqueia pelas prioridades e escolhe 3 alternativas diversas. |
 | `strategist` | LLM | Escreve o relatório para o produtor a partir do JSON calculado. |
 | `reviewer` | LLM | Confere cada número contra os dados, corta promessas e linguagem otimista demais e devolve a versão final. |
+
+### Uma conversa, não um formulário
+
+Cada mensagem do produtor roda o grafo de novo na mesma sessão. O `intake` e o `extract` usam
+`include_contents="default"` para ler o histórico (nós LLM de um `Workflow` só veem a própria entrada por padrão),
+então o agente não pergunta o que já foi dito e, depois do relatório, entende pedidos como *"e se renda for o que mais importa?"*: atualiza o perfil e
+o grafo refaz a pontuação e o relatório sem buscar os dados da NASA de novo.
+
+```
+você> Quero ideias de rotação para minha fazenda.
+agente> Para analisar com dados da NASA, me conte o município (para o clima local), o que você planta no
+        verão e depois dele, e o que mais quer melhorar: renda, palhada, água...
+você> Fica em Sorriso, MT. Soja e depois milho safrinha. Quero mais renda e menos nematoide.
+agente> (relatório)
+você> E se eu não puder plantar milho na safrinha?
+agente> (relatório refeito, sem chamar a NASA de novo)
+```
 
 ## O princípio: o LLM não calcula
 
@@ -190,8 +216,9 @@ make web
 | `make test` | Roda os testes offline |
 | `make lint` / `make format` | Ruff |
 | `make demo` | Roda o talhão de exemplo com o Gemini |
+| `make chat` | Conversa com o agente no terminal (vários turnos na mesma sessão) |
 | `make web` | Abre a Dev UI do ADK |
-| `make eval` | Roda os casos de avaliação do `adk eval` com o Gemini (agente e juiz) |
+| `make eval` | Roda os dois conjuntos de avaliação do `adk eval` com o Gemini (`eval-report` e `eval-conversa`) |
 
 ## Configuração
 
@@ -211,8 +238,8 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 ```
 src/field_shift/
 ├── agent.py              # root_agent para a CLI e a Dev UI do ADK
-├── cli.py                # roda uma vez pelo terminal
-├── profile.py            # FieldProfile: o que o intake extrai
+├── cli.py                # uma mensagem, ou conversa com --chat
+├── profile.py            # FieldProfile e IntakeTurn (perguntar ou pronto)
 ├── settings.py
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
 ├── agents/
@@ -229,8 +256,10 @@ src/field_shift/
     ├── crops.py
     └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
 evals/
-├── field_shift.evalset.json   # 6 talhões com pedidos diferentes
-└── eval_config.json           # métrica do perfil + rubricas julgadas por LLM
+├── field_shift.evalset.json   # 6 talhões com pedidos completos numa só mensagem
+├── eval_config.json           # métrica do perfil + rubricas julgadas por LLM
+├── conversa.evalset.json      # 4 conversas de vários turnos
+└── conversa_config.json       # status de cada turno + perfil final
 ```
 
 ## Testes
@@ -245,8 +274,10 @@ A suíte roda **sem rede e sem chave**:
 - **Domínio:** ET₀ conferida com a tabela da FAO-56, climatologia do talhão gravado, regras de calendário e de
   consórcio, efeito das prioridades no ranking, penalidade de hospedeiras de nematoide, riscos comuns declarados
   uma vez e checagem de pixel que não é lavoura.
-- **Workflow:** o grafo inteiro roda com LLMs roteirizados (`ScriptedLlm`). O teste verifica que o estrategista
-  recebe exatamente o JSON calculado e que o revisor recebe os mesmos dados nas instruções.
+- **Workflow:** o grafo inteiro roda com LLMs roteirizados (`ScriptedLlm`). Os testes verificam que o estrategista
+  recebe exatamente o JSON calculado, que o revisor recebe os mesmos dados nas instruções, que uma informação
+  faltando encerra o turno com uma pergunta e sem chamar a NASA, que o intake lê o histórico da sessão, que um
+  perfil impossível de pontuar vira pergunta e que mudar prioridades depois do relatório reaproveita os dados.
 
 ## Avaliação com `adk eval`
 
@@ -267,7 +298,21 @@ A avaliação tem duas camadas:
 | `profile_extraction_score` | Determinística, customizada ([`evaluation.py`](src/field_shift/evaluation.py)) | Se o intake extraiu certo a rotação atual, as restrições, os pesos das prioridades e a localização. As expectativas de cada caso ficam na invocação de referência do evalset. Passa só com 100%. |
 | `rubric_based_final_response_quality_v1` | LLM como juiz (Gemini, 3 amostras por rubrica) | 7 rubricas para todos os casos (entendeu o pedido, 3 alternativas, estrutura de cada rotação, sem promessas, aviso de apoio à decisão, linguagem acessível, lacunas) e 1 a 3 rubricas próprias de cada caso. Passa com 80%. |
 
-Os seis casos cobrem pedidos e lugares diferentes:
+São dois conjuntos (`make eval` roda os dois; `make eval-report` e `make eval-conversa` rodam cada um):
+
+- **Relatório** ([`field_shift.evalset.json`](evals/field_shift.evalset.json)): o pedido completo em uma mensagem,
+  com as duas métricas acima.
+- **Conversa** ([`conversa.evalset.json`](evals/conversa.evalset.json)): vários turnos na mesma sessão. Em cada
+  turno a métrica confere se o agente perguntou ou seguiu (`status`) e, quando seguiu, o perfil extraído.
+
+| Conversa | O que testa |
+|---|---|
+| `sem_local_nem_rotacao` | Pede local, rotação e objetivo numa só pergunta; depois estima as coordenadas pelo município |
+| `falta_a_rotacao` | Pergunta só o que falta (a rotação), sem pedir de novo local e objetivos |
+| `fora_do_tema` | Pergunta sobre preço da soja: explica o que faz em vez de analisar |
+| `muda_prioridade_depois_do_relatorio` | Depois do relatório, "renda é o que mais importa" atualiza o perfil e mantém o resto |
+
+Os seis casos de relatório cobrem pedidos e lugares diferentes:
 
 | Caso | Local | O que testa |
 |---|---|---|
@@ -285,6 +330,8 @@ Os seis casos cobrem pedidos e lugares diferentes:
 | 1 | 2/6 | O revisor cortava o aviso de apoio à decisão e a explicação de NDVI/ET₀; o caso sem coordenadas não avisava da estimativa e as alternativas ficavam sem "por que" e "benefícios". | Subtítulos fixos por rotação, aviso com texto fixo, checklist do revisor ("corrigir não é resumir"). |
 | 2 | 6/6 | Uma rubrica de caso: em Sorriso, alternativas com renda menor eram apresentadas como "boa renda", sem dizer que era uma perda. | `versus_current` determinístico e regra para dizer toda diferença negativa como perda. |
 | 3 | **6/6** | Nada: todas as rubricas e todos os perfis com 100%. | |
+| 4 | Conversa 3/4 | Gemini respondia `"pronto"` mas omitia o perfil opcional do `IntakeTurn`, e o produtor recebia uma pergunta genérica. | Decisão e extração em nós separados (`intake` e `extract`), cada um com schema simples. |
+| 5 | **Conversa 4/4, relatório 6/6** | Nada. | |
 
 ## Limitações conhecidas
 
@@ -294,7 +341,6 @@ Os seis casos cobrem pedidos e lugares diferentes:
   pesquisa local, como Embrapa e Fundação MT.
 - **Um ponto, não um talhão.** O POWER tem grade de ~50 km e o NDVI de 250 m mistura talhões vizinhos.
 - **Sem análise de solo** (textura, MO, P/K, laudo nematológico) **e sem preços ou custos.**
-- **Intake de um turno.** A mensagem precisa trazer local, rotação e prioridades de uma vez.
 
 ## Roadmap
 
@@ -307,8 +353,10 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [ ] Casos de borda: ponto fora do Cerrado ou no hemisfério norte, pedido incompleto, cultura fora do catálogo
 
 **2. Conversa**
-- [ ] Intake em vários turnos, que pergunta o que faltar (coordenadas, rotação atual, prioridades) antes de buscar dados
-- [ ] Ajuste de prioridades na mesma sessão, reaproveitando os dados já coletados
+- [x] Intake em vários turnos, que pergunta o que faltar (local, rotação atual, objetivos) antes de buscar dados
+- [x] Ajuste de prioridades na mesma sessão, reaproveitando os dados já coletados
+- [ ] Sessão persistente (`DatabaseSessionService`) para retomar a conversa em outro dia
+- [ ] Ferramenta para o produtor marcar o talhão num mapa em vez de digitar coordenadas
 
 **3. Mais dados da NASA**
 - [ ] SMAP (umidade do solo) e GPM IMERG (chuva, ~10 km) via `earthaccess`, com conta Earthdata

@@ -13,6 +13,11 @@ JSON object with any of these keys:
     low_priorities        priority names that must weigh <= 0.3
     coordinates_source    "informado" / "estimado pelo municipio"
     near                  [latitude, longitude, tolerance in degrees]
+    status                "perguntar" (the intake must ask) / "pronto"
+
+The intake node decides ({"status", "pergunta"}) and, when it goes ahead, the
+extract node writes the profile; a case that expects a question checks only
+`status`, since there is no profile yet.
 """
 
 import json
@@ -31,6 +36,7 @@ HIGH = 0.7
 LOW = 0.3
 EXPECTATION_AUTHOR = "expected_profile"
 INTAKE_AUTHOR = "intake"
+EXTRACT_AUTHOR = "extract"
 
 
 def _texts_by_author(invocation: Invocation | None, author: str) -> list[str]:
@@ -97,6 +103,22 @@ def check_profile(profile: dict[str, Any], expected: dict[str, Any]) -> list[str
     return failures
 
 
+def check_turn(
+    status: str, profile: dict[str, Any] | None, expected: dict[str, Any]
+) -> list[str]:
+    """Checks the intake decision, then the extracted profile if any."""
+    expected = dict(expected)
+    wanted_status = expected.pop("status", "pronto")
+    failures = []
+    if status != wanted_status:
+        failures.append(f"status {status!r} != {wanted_status!r}")
+    if not expected:
+        return failures
+    if profile is None:
+        return [*failures, *(f"sem perfil para checar {k}" for k in expected)]
+    return failures + check_profile(profile, expected)
+
+
 def profile_extraction_score(
     eval_metric: EvalMetric,
     actual_invocations: list[Invocation],
@@ -108,7 +130,8 @@ def profile_extraction_score(
     for i, actual in enumerate(actual_invocations):
         expected_inv = expected_invocations[i] if expected_invocations else None
         expectations = _texts_by_author(expected_inv, EXPECTATION_AUTHOR)
-        extracted = _texts_by_author(actual, INTAKE_AUTHOR)
+        decisions = _texts_by_author(actual, INTAKE_AUTHOR)
+        extracted = _texts_by_author(actual, EXTRACT_AUTHOR)
         if not expectations:
             results.append(
                 PerInvocationResult(
@@ -119,11 +142,16 @@ def profile_extraction_score(
             )
             continue
         expected = json.loads(expectations[0])
-        if not extracted:
+        if not decisions:
             score = 0.0
         else:
-            failures = check_profile(json.loads(extracted[-1]), expected)
-            score = max(0.0, 1 - len(failures) / len(expected))
+            failures = check_turn(
+                json.loads(decisions[-1]).get("status", ""),
+                json.loads(extracted[-1]) if extracted else None,
+                expected,
+            )
+            checks = len(expected) + ("status" not in expected)
+            score = max(0.0, 1 - len(failures) / checks)
             if failures:
                 print(f"[profile_extraction] {'; '.join(failures)}")
         results.append(

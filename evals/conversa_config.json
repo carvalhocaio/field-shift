@@ -1,0 +1,13 @@
+{
+  "criteria": {
+    "profile_extraction_score": 1.0
+  },
+  "custom_metrics": {
+    "profile_extraction_score": {
+      "code_config": {
+        "name": "field_shift.evaluation.profile_extraction_score"
+      },
+      "description": "Fração das expectativas de perfil (rotação, restrições, prioridades, local) que o intake acertou."
+    }
+  }
+}

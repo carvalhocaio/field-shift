@@ -1,5 +1,6 @@
 import json
 
+import pytest
 from google.adk.evaluation.eval_case import (
     IntermediateData,
     Invocation,
@@ -41,9 +42,15 @@ def _invocations(expected: dict) -> tuple[Invocation, Invocation]:
                 InvocationEvent(
                     author="intake",
                     content=types.Content(
+                        role="model", parts=_text('{"status": "pronto"}')
+                    ),
+                ),
+                InvocationEvent(
+                    author="extract",
+                    content=types.Content(
                         role="model", parts=_text(json.dumps(PROFILE))
                     ),
-                )
+                ),
             ]
         ),
     )
@@ -86,10 +93,9 @@ def test_each_unmet_expectation_costs_its_share_of_the_score() -> None:
         EvalMetric(metric_name="profile_extraction_score"), [actual], [reference]
     )
 
-    assert (result.overall_score, result.overall_eval_status) == (
-        0.5,
-        EvalStatus.FAILED,
-    )
+    # The intake's status is checked too: 1 of 3 checks unmet.
+    assert result.overall_eval_status is EvalStatus.FAILED
+    assert result.overall_score == pytest.approx(2 / 3)
 
 
 def test_messages_name_what_the_intake_got_wrong() -> None:
@@ -100,3 +106,10 @@ def test_messages_name_what_the_intake_got_wrong() -> None:
 
     assert len(failures) == 2
     assert any("agua=0.5" in f for f in failures)
+
+
+def test_a_case_that_expects_a_question_fails_when_the_intake_goes_ahead() -> None:
+    from field_shift.evaluation import check_turn
+
+    assert check_turn("perguntar", None, {"status": "perguntar"}) == []
+    assert check_turn("pronto", PROFILE, {"status": "perguntar"})

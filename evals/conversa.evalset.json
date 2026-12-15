@@ -1,0 +1,208 @@
+{
+  "eval_set_id": "field_shift_conversa",
+  "name": "field_shift_conversa",
+  "description": "Intake em vários turnos: pergunta o que falta, não pergunta o que já foi dito e atualiza o perfil depois do relatório.",
+  "eval_cases": [
+    {
+      "eval_id": "sem_local_nem_rotacao",
+      "conversation": [
+        {
+          "invocation_id": "sem_local_nem_rotacao-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Quero ideias de rotação de culturas para a minha fazenda."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"perguntar\"}"
+                  }
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "invocation_id": "sem_local_nem_rotacao-2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Fica em Sorriso, MT. Planto soja no verão e depois milho safrinha. Quero mais renda e diminuir os nematoides."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"pronto\", \"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"high_priorities\": [\"renda\", \"pragas\"], \"coordinates_source\": \"estimado pelo municipio\", \"near\": [-12.55, -55.71, 0.6]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "falta_a_rotacao",
+      "conversation": [
+        {
+          "invocation_id": "falta_a_rotacao-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Tenho 500 ha em Rio Verde, GO, nas coordenadas -17.7, -51.1. Tenho gado e quero economizar água."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"perguntar\"}"
+                  }
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "invocation_id": "falta_a_rotacao-2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Planto soja no verão e depois milho safrinha junto com braquiária."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"pronto\", \"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": \"braquiaria\"}, \"has_livestock\": true, \"high_priorities\": [\"agua\"], \"coordinates_source\": \"informado\", \"near\": [-17.7, -51.1, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "fora_do_tema",
+      "conversation": [
+        {
+          "invocation_id": "fora_do_tema-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Qual vai ser o preço da soja no mês que vem?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"perguntar\"}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "muda_prioridade_depois_do_relatorio",
+      "conversation": [
+        {
+          "invocation_id": "muda_prioridade_depois_do_relatorio-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Tenho um talhão perto de Lucas do Rio Verde, MT, nas coordenadas -12.8, -56.2. Planto soja e milho safrinha. Quero mais palhada e os nematoides estão aumentando. Não tenho gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"pronto\", \"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"high_priorities\": [\"solo\", \"pragas\"], \"near\": [-12.8, -56.2, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "invocation_id": "muda_prioridade_depois_do_relatorio-2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Pensando melhor, a renda é o que mais importa para mim agora. Como fica?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"pronto\", \"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"high_priorities\": [\"renda\"], \"has_livestock\": false, \"near\": [-12.8, -56.2, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    }
+  ]
+}

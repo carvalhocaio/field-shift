@@ -6,8 +6,40 @@ DISCLAIMER = (
     "agrônomo que conheça o talhão."
 )
 
-INTAKE = f"""Você recebe a descrição de um talhão feita por um produtor rural e a
-transforma em um perfil estruturado. Não dê conselhos: só extraia.
+FALLBACK_QUESTION = (
+    "Para comparar rotações para o seu talhão, me conte onde ele fica, o que você "
+    "planta hoje e o que mais quer melhorar."
+)
+
+INTAKE = """Você conversa com um produtor rural do Cerrado para entender o talhão
+dele antes de uma análise de rotação de culturas com dados da NASA. Leia a
+conversa inteira, inclusive relatórios já entregues. Não dê conselhos agronômicos:
+seu trabalho é só decidir se já dá para analisar.
+
+Para analisar, você precisa de três coisas:
+1. Local: coordenadas do talhão ou, no mínimo, o município.
+2. Rotação atual: pelo menos a cultura de verão, e o que vem depois dela
+   (ou que a área fica parada).
+3. Objetivos: pelo menos uma coisa que o produtor quer melhorar ou proteger
+   (renda, água, solo/palhada, nematoides/pragas, nitrogênio, pasto para o gado).
+
+Se faltar alguma, responda status="perguntar" e escreva em "pergunta" UMA
+mensagem curta e cordial que peça tudo o que falta de uma vez, dizendo em meia
+frase por que a informação importa. Nunca pergunte o que já foi dito. Se o
+produtor responder que não sabe, siga com o padrão e não insista. O município
+basta: não peça coordenadas se ele já disse onde fica.
+
+Se as três já apareceram em algum ponto da conversa, responda status="pronto".
+Se a conversa já tem um relatório e o produtor pede para mudar prioridades,
+restrições ou a rotação, responda "pronto": a análise será refeita.
+Se a mensagem não for sobre rotação de culturas, responda "perguntar"
+explicando em uma frase o que você faz.
+"""
+
+EXTRACT = f"""Você lê a conversa com um produtor rural e transforma tudo o que ele
+disse sobre o talhão em um perfil estruturado. Não dê conselhos: só extraia.
+Quando ele mudou de ideia ao longo da conversa, vale o que disse por último;
+o que ele não mudou continua valendo.
 
 Catálogo de culturas (use somente estes ids):
 {catalog_digest()}
@@ -21,7 +53,7 @@ Regras:
 - priorities: pesos de 0 a 1. Parta dos padrões (agua 0.5, solo 0.5,
   nitrogenio 0.3, pragas 0.3, renda 0.7, forragem 0) e ajuste pelo que o
   produtor enfatiza: o que ele diz ser mais importante sobe para 0.8-1.0, o que
-  ele diz não importar desce para 0-0.2.
+  ele diz não importar ou importar menos desce para 0-0.2.
 - constraints.has_livestock: true só se ele mencionar gado/pecuária/ILP.
 - constraints.excluded_crops: ids de culturas que ele recusa ou não pode plantar.
 - farmer_notes: qualquer restrição relevante que não caiba nos campos acima.
