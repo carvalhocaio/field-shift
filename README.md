@@ -253,6 +253,7 @@ make web
 | `make chat` | Conversa com o agente no terminal (vários turnos na mesma sessão) |
 | `make web` | Abre a Dev UI do ADK |
 | `make eval` | Roda os dois conjuntos de avaliação do `adk eval` com o Gemini (`eval-report` e `eval-conversa`) |
+| `make eval-variacao` | Roda os dois conjuntos três vezes e resume a aprovação por caso e por rubrica |
 
 ## Configuração
 
@@ -278,6 +279,7 @@ src/field_shift/
 ├── profile.py            # FieldProfile e IntakeTurn (perguntar ou pronto)
 ├── settings.py
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
+├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
 ├── agents/
 │   ├── workflow.py       # o grafo (Workflow + JoinNode)
 │   └── prompts.py        # intake, strategist, reviewer
@@ -381,6 +383,14 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 11 | Relatório 6/7 | A API do MODIS (ORNL) respondeu 502 no caso com coordenadas estimadas, que sempre busca um ponto novo. | O cliente JSON ganhou as mesmas novas tentativas do cliente de texto. |
 | 12 | **Conversa 4/4, relatório 7/7** | Nada. | |
 
+**Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
+
+| Data | Rodadas | Relatório | Conversa | Rubricas abaixo de 1 |
+|---|---|---|---|---|
+| 2026-12-15 | 3 por caso | 21/21 | 12/12 | 0 de 189 notas |
+
+Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O outro lado disso é que as rubricas deixaram de separar um relatório bom de um ótimo; o próximo ganho vem de casos mais difíceis (talhão menor que um pixel, cultura fora do catálogo, ponto fora do Cerrado), não de mais rodadas.
+
 ## Limitações conhecidas
 
 - **Calendário fixo do Cerrado**, só para o hemisfério sul. Outras regiões precisariam de slots derivados da
@@ -396,7 +406,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 **1. Confiabilidade**
 - [x] Casos de avaliação com `adk eval`: perfil extraído (determinístico) e relatório (rubricas)
-- [ ] Medir a variação entre rodadas (`--num_runs 3`) e registrar a taxa de aprovação por rubrica
+- [x] Medir a variação entre rodadas (`make eval-variacao`) e registrar a taxa de aprovação por rubrica
 - [x] CI no GitHub Actions com lint e testes offline
 - [x] Pedido incompleto: o intake pergunta o que falta
 - [ ] Casos de borda: ponto fora do Cerrado ou no hemisfério norte, cultura fora do catálogo

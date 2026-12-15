@@ -1,4 +1,4 @@
-.PHONY: help sync test lint format check web demo chat eval eval-report eval-conversa clean
+.PHONY: help sync test lint format check web demo chat eval eval-report eval-conversa eval-variacao clean
 
 help: ## Lists all available Makefile commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -33,6 +33,14 @@ eval-report: ## One-message cases: extracted profile + report quality (LLM judge
 
 eval-conversa: ## Multi-turn cases: what the intake asks and the profile it settles on
 	uv run --group eval adk eval src/field_shift evals/conversa.evalset.json --config_file_path evals/conversa_config.json --print_detailed_results
+
+RUNS ?= 3
+START := $(shell date +%s)
+
+eval-variacao: ## Runs both eval sets RUNS times (default 3) and summarizes pass rates per case and rubric
+	-uv run --group eval adk eval src/field_shift evals/field_shift.evalset.json --config_file_path evals/eval_config.json --num_runs $(RUNS)
+	-uv run --group eval adk eval src/field_shift evals/conversa.evalset.json --config_file_path evals/conversa_config.json --num_runs $(RUNS)
+	@uv run python -m field_shift.eval_runs --since $(START) src/field_shift/.adk/eval_history
 
 clean: ## Cleans caches
 	rm -rf .ruff_cache .pytest_cache
