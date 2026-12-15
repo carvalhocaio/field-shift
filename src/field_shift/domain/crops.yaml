@@ -1,0 +1,255 @@
+# Curated crop catalog for Cerrado (Brazil) rotation systems.
+#
+# Values are INDICATIVE, compiled for exploration, not agronomic advice:
+# every figure must be checked against local research (Embrapa, Fundação MT,
+# state extension) before any field decision.
+#
+# slots: which part of the agricultural year a crop can fill, with the months it
+#        occupies the field there (southern-hemisphere calendar).
+#   verao       first crop, sown with the rains (Sep-Nov)
+#   safrinha    second crop, sown right after the first harvest (Jan-Mar)
+#   entressafra dry-season cover that survives into Sep (consortium or alone)
+# water_need_mm: crop water requirement over the cycle in that region.
+# n_supply / n_demand: 0-1 relative nitrogen left to the system / taken from it.
+# residue_t_ha: dry straw left on the surface (organic matter and cover).
+# heat_sensitivity, frost_sensitivity, drought_tolerance: 0-1.
+# income: 0-1 relative cash value per hectare. forage: 0-1 grazing/silage value.
+
+crops:
+  soja:
+    name: Soja
+    family: Fabaceae
+    slots: {verao: [10, 11, 12, 1]}
+    water_need_mm: 550
+    n_supply: 0.3
+    n_demand: 0.0
+    residue_t_ha: 3
+    root: medio
+    heat_sensitivity: 0.4
+    frost_sensitivity: 0.8
+    drought_tolerance: 0.3
+    income: 1.0
+    forage: 0.0
+    nematode_suppressor: false
+    notes:
+      - "Vazio sanitário (MT: jun-set) proíbe soja na safrinha: só cabe no verão."
+      - "Hospedeira de Pratylenchus brachyurus e Heterodera glycines."
+
+  milho_verao:
+    name: Milho verão
+    family: Poaceae
+    slots: {verao: [10, 11, 12, 1, 2]}
+    water_need_mm: 600
+    n_supply: 0.0
+    n_demand: 0.7
+    residue_t_ha: 8
+    root: profundo
+    heat_sensitivity: 0.5
+    frost_sensitivity: 0.8
+    drought_tolerance: 0.4
+    income: 0.7
+    forage: 0.5
+    nematode_suppressor: false
+    notes:
+      - "Ocupa a janela de verão e atrasa a safrinha; mais comum em áreas com pecuária."
+
+  algodao_1a:
+    name: Algodão 1ª safra
+    family: Malvaceae
+    slots: {verao: [12, 1, 2, 3, 4, 5, 6, 7]}
+    water_need_mm: 700
+    n_supply: 0.0
+    n_demand: 0.7
+    residue_t_ha: 3
+    root: profundo
+    heat_sensitivity: 0.3
+    frost_sensitivity: 0.9
+    drought_tolerance: 0.5
+    income: 1.0
+    forage: 0.0
+    nematode_suppressor: false
+    notes:
+      - "Ciclo longo ocupa verão e safrinha; destruição de soqueira obrigatória (bicudo)."
+
+  milho_safrinha:
+    name: Milho safrinha
+    family: Poaceae
+    slots: {safrinha: [2, 3, 4, 5, 6]}
+    water_need_mm: 450
+    n_supply: 0.0
+    n_demand: 0.6
+    residue_t_ha: 6
+    root: profundo
+    heat_sensitivity: 0.5
+    frost_sensitivity: 0.8
+    drought_tolerance: 0.4
+    income: 0.7
+    forage: 0.5
+    nematode_suppressor: false
+    notes:
+      - "Semeadura após o fim de fevereiro eleva muito o risco de falta d'água no enchimento."
+
+  algodao_2a:
+    name: Algodão 2ª safra
+    family: Malvaceae
+    slots: {safrinha: [1, 2, 3, 4, 5, 6, 7]}
+    water_need_mm: 600
+    n_supply: 0.0
+    n_demand: 0.7
+    residue_t_ha: 3
+    root: profundo
+    heat_sensitivity: 0.3
+    frost_sensitivity: 0.9
+    drought_tolerance: 0.5
+    income: 1.0
+    forage: 0.0
+    nematode_suppressor: false
+    notes:
+      - "Exige soja precoce colhida em janeiro; alto custo e capital de giro."
+      - "Destruição de soqueira obrigatória (bicudo); pouca palha para o plantio direto."
+
+  sorgo:
+    name: Sorgo granífero
+    family: Poaceae
+    slots: {safrinha: [2, 3, 4, 5, 6]}
+    water_need_mm: 380
+    n_supply: 0.0
+    n_demand: 0.4
+    residue_t_ha: 5
+    root: profundo
+    heat_sensitivity: 0.2
+    frost_sensitivity: 0.7
+    drought_tolerance: 0.8
+    income: 0.45
+    forage: 0.5
+    nematode_suppressor: false
+    notes:
+      - "Opção para semeadura tardia, quando o milho safrinha já perde janela de chuva."
+
+  milheto:
+    name: Milheto (cobertura)
+    family: Poaceae
+    slots: {safrinha: [3, 4, 5, 6]}
+    water_need_mm: 250
+    n_supply: 0.0
+    n_demand: 0.2
+    residue_t_ha: 6
+    root: profundo
+    heat_sensitivity: 0.1
+    frost_sensitivity: 0.6
+    drought_tolerance: 0.9
+    income: 0.1
+    forage: 0.6
+    nematode_suppressor: false
+    notes:
+      - "Hospedeiro de Pratylenchus brachyurus: atenção se a área já tem o nematoide."
+
+  crotalaria:
+    name: Crotalária (spectabilis/ochroleuca)
+    family: Fabaceae
+    slots: {safrinha: [2, 3, 4, 5, 6]}
+    water_need_mm: 300
+    n_supply: 0.8
+    n_demand: 0.0
+    residue_t_ha: 6
+    root: profundo
+    heat_sensitivity: 0.2
+    frost_sensitivity: 0.7
+    drought_tolerance: 0.7
+    income: 0.1
+    forage: 0.0
+    nematode_suppressor: true
+    notes:
+      - "Reduz populações de nematoides de galha e das lesões; renda só com venda de semente."
+
+  feijao_caupi:
+    name: Feijão-caupi
+    family: Fabaceae
+    slots: {safrinha: [2, 3, 4, 5]}
+    water_need_mm: 280
+    n_supply: 0.4
+    n_demand: 0.0
+    residue_t_ha: 2
+    root: medio
+    heat_sensitivity: 0.3
+    frost_sensitivity: 0.8
+    drought_tolerance: 0.7
+    income: 0.5
+    forage: 0.2
+    nematode_suppressor: false
+    notes:
+      - "Mercado regional e volátil; confirmar comprador antes de plantar."
+
+  gergelim:
+    name: Gergelim
+    family: Pedaliaceae
+    slots: {safrinha: [2, 3, 4, 5, 6]}
+    water_need_mm: 300
+    n_supply: 0.0
+    n_demand: 0.3
+    residue_t_ha: 2
+    root: profundo
+    heat_sensitivity: 0.2
+    frost_sensitivity: 0.8
+    drought_tolerance: 0.8
+    income: 0.6
+    forage: 0.0
+    nematode_suppressor: false
+    notes:
+      - "Família diferente quebra ciclos de pragas; mercado de exportação concentrado."
+
+  girassol:
+    name: Girassol
+    family: Asteraceae
+    slots: {safrinha: [2, 3, 4, 5, 6]}
+    water_need_mm: 400
+    n_supply: 0.0
+    n_demand: 0.4
+    residue_t_ha: 3
+    root: profundo
+    heat_sensitivity: 0.3
+    frost_sensitivity: 0.6
+    drought_tolerance: 0.6
+    income: 0.45
+    forage: 0.2
+    nematode_suppressor: false
+    notes:
+      - "Hospedeiro de mofo-branco (Sclerotinia), que também ataca a soja."
+
+  nabo_forrageiro:
+    name: Nabo forrageiro
+    family: Brassicaceae
+    slots: {safrinha: [3, 4, 5, 6]}
+    water_need_mm: 250
+    n_supply: 0.1
+    n_demand: 0.2
+    residue_t_ha: 3
+    root: profundo
+    heat_sensitivity: 0.6
+    frost_sensitivity: 0.2
+    drought_tolerance: 0.5
+    income: 0.05
+    forage: 0.3
+    nematode_suppressor: false
+    notes:
+      - "Raiz pivotante descompacta e recicla nutrientes; sofre com calor do Cerrado."
+
+  braquiaria:
+    name: Braquiária ruziziensis (consórcio)
+    family: Poaceae
+    slots: {entressafra: [2, 3, 4, 5, 6, 7, 8, 9]}
+    consortium_with: [milho_safrinha, sorgo]
+    water_need_mm: 300
+    n_supply: 0.0
+    n_demand: 0.2
+    residue_t_ha: 8
+    root: profundo
+    heat_sensitivity: 0.1
+    frost_sensitivity: 0.5
+    drought_tolerance: 0.9
+    income: 0.15
+    forage: 1.0
+    nematode_suppressor: false
+    notes:
+      - "Mantém o solo coberto na seca e alimenta o gado (ILP); dessecar antes da soja."
+      - "Multiplica Pratylenchus brachyurus: evitar onde a soja já sofre com ele."

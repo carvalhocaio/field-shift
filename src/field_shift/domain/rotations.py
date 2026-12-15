@@ -1,0 +1,365 @@
+"""Deterministic rotation scoring: every number the agents explain comes from here.
+
+A rotation system is one agricultural year with up to three slots
+(verao -> safrinha -> entressafra). Candidates are enumerated from the catalog,
+checked for calendar conflicts, scored against the field's NASA-derived
+climatology, then ranked by the farmer's priority weights.
+"""
+
+from itertools import product
+
+from pydantic import BaseModel, Field
+
+from field_shift.domain.climate import ClimateSummary
+from field_shift.domain.crops import Crop, Slot, crops_for, load_catalog
+from field_shift.domain.vegetation import VegetationSummary
+
+EFFECTIVE_RAIN = 0.8
+SAFRINHA_SOIL_CARRYOVER_MM = 80.0
+"""Water stored in the profile at the end of the rains that a second crop can use."""
+WATER_RISK_RATIO = 0.8
+CROPLAND_PEAK_NDVI = 0.6
+CROPLAND_AMPLITUDE_NDVI = 0.25
+"""An annual-crop pixel greens up in the rains and browns in the dry season;
+one that never greens (city, road) or never browns (forest) is not a field."""
+MAX_TRANSITION_OVERLAP = 1
+"""A shared month is a harvest/sowing hand-over, two would be a real conflict."""
+
+
+class Priorities(BaseModel):
+    """0-1 weights the farmer gives each goal; 0 ignores it."""
+
+    agua: float = Field(
+        0.5, ge=0, le=1, description="usar menos água / reduzir risco hídrico"
+    )
+    solo: float = Field(
+        0.5, ge=0, le=1, description="cobertura, palha, erosão, matéria orgânica"
+    )
+    nitrogenio: float = Field(0.3, ge=0, le=1, description="balanço de nitrogênio")
+    pragas: float = Field(
+        0.3, ge=0, le=1, description="quebrar ciclos de pragas e nematoides"
+    )
+    renda: float = Field(0.7, ge=0, le=1, description="renda por hectare")
+    forragem: float = Field(0.0, ge=0, le=1, description="alimento para o gado")
+
+
+class Constraints(BaseModel):
+    has_livestock: bool = False
+    excluded_crops: list[str] = Field(default_factory=list)
+
+
+class RotationSystem(BaseModel):
+    verao: str | None = None
+    safrinha: str | None = None
+    entressafra: str | None = None
+
+    def crop_ids(self) -> list[str]:
+        return [c for c in (self.verao, self.safrinha, self.entressafra) if c]
+
+    def label(self) -> str:
+        catalog = load_catalog()
+        parts = [catalog[c].name for c in self.crop_ids()]
+        return " → ".join(parts) + ("" if self.entressafra else " → pousio")
+
+
+class CropWater(BaseModel):
+    crop: str
+    months: list[int]
+    need_mm: float
+    available_mm: float
+    ratio: float
+    heat_stress_days: float
+    frost_risk_days: float
+
+
+class RotationAssessment(BaseModel):
+    system: RotationSystem
+    label: str
+    is_current: bool = False
+    total: float
+    scores: dict[str, float]
+    """0-1 per goal: agua, solo, nitrogenio, pragas, renda, forragem."""
+    viability: float
+    """0-1 climate risk multiplier applied to the weighted score."""
+    covered_months: list[int]
+    bare_months: list[int]
+    water: list[CropWater]
+    evidence: list[str]
+    risks: list[str]
+
+
+class Comparison(BaseModel):
+    current: RotationAssessment
+    alternatives: list[RotationAssessment]
+    candidates_evaluated: int
+    data_gaps: list[str]
+
+
+def looks_like_cropland(vegetation: VegetationSummary) -> bool:
+    values = vegetation.monthly_ndvi.values()
+    return (
+        max(values) >= CROPLAND_PEAK_NDVI
+        and max(values) - min(values) >= CROPLAND_AMPLITUDE_NDVI
+    )
+
+
+def occupied_months(system: RotationSystem) -> dict[str, list[int]]:
+    catalog = load_catalog()
+    slots = {
+        Slot.VERAO: system.verao,
+        Slot.SAFRINHA: system.safrinha,
+        Slot.ENTRESSAFRA: system.entressafra,
+    }
+    return {cid: catalog[cid].slots[slot] for slot, cid in slots.items() if cid}
+
+
+def conflict(system: RotationSystem) -> str | None:
+    """Why the system cannot exist on one field in one year, if it cannot."""
+    catalog = load_catalog()
+    if system.verao and Slot.VERAO not in catalog[system.verao].slots:
+        return f"{system.verao} não é cultura de verão"
+    if system.safrinha and Slot.SAFRINHA not in catalog[system.safrinha].slots:
+        return f"{system.safrinha} não é cultura de safrinha"
+    if system.entressafra:
+        cover = catalog[system.entressafra]
+        if Slot.ENTRESSAFRA not in cover.slots:
+            return f"{system.entressafra} não é cobertura de entressafra"
+        if system.safrinha and system.safrinha not in cover.consortium_with:
+            return f"{cover.name} não se consorcia com {system.safrinha}"
+    months = occupied_months(system)
+    first = set(months.get(system.verao, []))
+    second = set(months.get(system.safrinha, []))
+    cover = set(months.get(system.entressafra, []))
+    # The cover is sown into the second crop, so only the first crop can clash with it.
+    if (
+        len(first & second) > MAX_TRANSITION_OVERLAP
+        or len(first & cover) > MAX_TRANSITION_OVERLAP
+    ):
+        return "ciclos se sobrepõem no calendário"
+    return None
+
+
+def crop_water(
+    crop: Crop, months: list[int], climate: ClimateSummary, after_first_crop: bool
+) -> CropWater:
+    rain = sum(climate.month(m).rain_mm for m in months)
+    available = EFFECTIVE_RAIN * rain + (
+        SAFRINHA_SOIL_CARRYOVER_MM if after_first_crop else 0
+    )
+    return CropWater(
+        crop=crop.id,
+        months=months,
+        need_mm=crop.water_need_mm,
+        available_mm=round(available, 0),
+        ratio=round(available / crop.water_need_mm, 2),
+        heat_stress_days=round(
+            sum(climate.month(m).heat_stress_days for m in months), 1
+        ),
+        frost_risk_days=round(sum(climate.month(m).frost_risk_days for m in months), 1),
+    )
+
+
+def assess(
+    system: RotationSystem,
+    climate: ClimateSummary,
+    vegetation: VegetationSummary | None,
+    priorities: Priorities,
+    constraints: Constraints,
+    is_current: bool = False,
+) -> RotationAssessment:
+    catalog = load_catalog()
+    crops = [catalog[c] for c in system.crop_ids()]
+    months = occupied_months(system)
+    water = [
+        crop_water(catalog[cid], ms, climate, after_first_crop=cid != system.verao)
+        for cid, ms in months.items()
+    ]
+    covered = sorted({m for ms in months.values() for m in ms})
+    bare = [m for m in range(1, 13) if m not in covered]
+    evidence: list[str] = []
+    risks: list[str] = []
+
+    # Water: worst crop fit, softened by drought tolerance, plus total demand.
+    fits = []
+    for w, crop in zip(water, crops, strict=True):
+        fit = min(1.0, w.ratio)
+        fits.append(fit + crop.drought_tolerance * (1 - fit) * 0.5)
+        evidence.append(
+            f"{crop.name}: meses {w.months}, chuva efetiva+reserva"
+            f" ≈ {w.available_mm:.0f} mm"
+            f" vs necessidade ≈ {w.need_mm:.0f} mm (razão {w.ratio})"
+        )
+        if w.ratio < WATER_RISK_RATIO:
+            risks.append(
+                f"Déficit hídrico provável para {crop.name}: só {w.ratio:.0%} da "
+                f"necessidade coberta pela chuva média nos meses {w.months}."
+            )
+        if w.heat_stress_days >= 10 and crop.heat_sensitivity >= 0.4:
+            risks.append(
+                f"{crop.name}: ~{w.heat_stress_days:.0f} dias/ciclo com máxima ≥ 35 °C."
+            )
+        if w.frost_risk_days >= 1 and crop.frost_sensitivity >= 0.6:
+            risks.append(
+                f"{crop.name}: ~{w.frost_risk_days:.1f} dias/ciclo com mínima ≤ 2 °C."
+            )
+    total_need = sum(c.water_need_mm for c in crops)
+    agua = 0.6 * min(fits, default=1.0) + 0.4 * max(0.0, 1 - total_need / 1400)
+
+    # Soil: rain-weighted cover (erosive rains on bare soil) + straw.
+    rain_total = sum(m.rain_mm for m in climate.months) or 1
+    erosive_cover = sum(climate.month(m).rain_mm for m in covered) / rain_total
+    residue = sum(c.residue_t_ha for c in crops)
+    solo = 0.4 * erosive_cover + 0.3 * len(covered) / 12 + 0.3 * min(1.0, residue / 15)
+    evidence.append(
+        f"Cobertura viva em {len(covered)}/12 meses; "
+        f"protege {erosive_cover:.0%} da chuva "
+        f"anual; palha estimada {residue:.0f} t/ha."
+    )
+    if bare:
+        evidence.append(f"Meses sem cultura viva: {bare}.")
+
+    n_balance = sum(c.n_supply for c in crops) - sum(c.n_demand for c in crops)
+    nitrogenio = max(0.0, min(1.0, (n_balance + 1) / 2))
+
+    families = {c.family for c in crops}
+    suppressor = any(c.nematode_suppressor for c in crops)
+    pragas = min(1.0, 0.25 * (len(families) - 1) + (0.5 if suppressor else 0.0))
+
+    renda = min(1.0, sum(c.income for c in crops) / 2.0)
+    forragem = (
+        max((c.forage for c in crops), default=0.0)
+        if constraints.has_livestock
+        else 0.0
+    )
+
+    scores = {
+        "agua": agua,
+        "solo": solo,
+        "nitrogenio": nitrogenio,
+        "pragas": pragas,
+        "renda": renda,
+        "forragem": forragem,
+    }
+
+    viability = 1.0
+    for w, crop in zip(water, crops, strict=True):
+        viability *= 0.5 + 0.5 * min(1.0, w.ratio + crop.drought_tolerance * 0.2)
+        viability *= 1 - crop.heat_sensitivity * min(1.0, w.heat_stress_days / 30) * 0.4
+        viability *= 1 - crop.frost_sensitivity * min(1.0, w.frost_risk_days / 5) * 0.6
+
+    weights = priorities.model_dump()
+    weight_sum = sum(weights.values()) or 1
+    weighted = sum(weights[k] * scores[k] for k in scores) / weight_sum
+
+    if is_current and vegetation and looks_like_cropland(vegetation):
+        observed = vegetation.low_cover_months
+        evidence.append(
+            f"NDVI MODIS ({vegetation.first_date:%Y}-{vegetation.last_date:%Y}): "
+            "meses com "
+            f"cobertura baixa (NDVI < 0,45) = {observed}; pico de verde no mês "
+            f"{vegetation.peak_month}."
+        )
+        # Sowing and harvest months are legitimately brown, so only the middle of
+        # each cycle must look green, and only declared fallow must look bare.
+        should_be_green = {m for ms in months.values() for m in ms[1:-1]}
+        disagree = sorted(
+            (should_be_green & set(observed)) | (set(bare) - set(observed))
+        )
+        if disagree:
+            risks.append(
+                "O NDVI observado não bate com o calendário informado nos meses "
+                f"{disagree}: confirmar datas reais de plantio/colheita."
+            )
+
+    for crop in crops:
+        risks.extend(f"{crop.name}: {note}" for note in crop.notes)
+
+    return RotationAssessment(
+        system=system,
+        label=system.label(),
+        is_current=is_current,
+        total=round(weighted * viability, 3),
+        scores={k: round(v, 2) for k, v in scores.items()},
+        viability=round(viability, 2),
+        covered_months=covered,
+        bare_months=bare,
+        water=water,
+        evidence=evidence,
+        risks=risks,
+    )
+
+
+def enumerate_systems(constraints: Constraints) -> list[RotationSystem]:
+    excluded = set(constraints.excluded_crops)
+
+    def options(slot: Slot) -> list[str | None]:
+        return [None, *(c.id for c in crops_for(slot) if c.id not in excluded)]
+
+    systems = []
+    for verao, safrinha, entressafra in product(
+        options(Slot.VERAO), options(Slot.SAFRINHA), options(Slot.ENTRESSAFRA)
+    ):
+        system = RotationSystem(verao=verao, safrinha=safrinha, entressafra=entressafra)
+        if verao and conflict(system) is None:
+            systems.append(system)
+    return systems
+
+
+def compare(
+    current: RotationSystem,
+    climate: ClimateSummary,
+    vegetation: VegetationSummary | None,
+    priorities: Priorities,
+    constraints: Constraints,
+    alternatives: int = 3,
+) -> Comparison:
+    """Scores the current system and every feasible candidate, then keeps the
+    best alternatives with distinct second crops so the comparison stays diverse."""
+    problem = conflict(current)
+    if problem:
+        raise ValueError(f"rotação atual inválida: {problem}")
+    current_assessment = assess(
+        current, climate, vegetation, priorities, constraints, True
+    )
+
+    systems = [s for s in enumerate_systems(constraints) if s != current]
+    ranked = sorted(
+        (assess(s, climate, None, priorities, constraints) for s in systems),
+        key=lambda a: a.total,
+        reverse=True,
+    )
+    chosen: list[RotationAssessment] = []
+    seen_second: set[str | None] = {current.safrinha}
+    for candidate in ranked:
+        key = candidate.system.safrinha
+        if key in seen_second:
+            continue
+        chosen.append(candidate)
+        seen_second.add(key)
+        if len(chosen) == alternatives:
+            break
+
+    gaps = [
+        "Sem análise de solo do talhão (textura, MO, P/K, nematoides): pesos de "
+        "solo e pragas são genéricos do catálogo.",
+        "NASA POWER tem grade de ~0,5° (~50 km): chuva local pode diferir; "
+        "comparar com pluviômetro da fazenda.",
+        "NDVI MODIS de 250 m mistura talhões vizinhos, estradas e reservas.",
+        "Renda é um índice relativo do catálogo, sem preços nem custos atuais.",
+    ]
+    if vegetation and not looks_like_cropland(vegetation):
+        values = vegetation.monthly_ndvi.values()
+        gaps.append(
+            f"O NDVI médio do ponto varia só entre {min(values):.2f} e "
+            f"{max(values):.2f} ao longo do ano, sem o ciclo verde-seco de uma "
+            "lavoura anual: o pixel pode "
+            "ser cidade, estrada ou mata. Conferir as coordenadas."
+        )
+    if climate.rainy_season is None:
+        gaps.append("Não foi possível estimar o início das chuvas por ano.")
+    return Comparison(
+        current=current_assessment,
+        alternatives=chosen,
+        candidates_evaluated=len(systems) + 1,
+        data_gaps=gaps,
+    )
