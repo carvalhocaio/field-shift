@@ -2,7 +2,7 @@ from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field
+from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -40,6 +40,14 @@ class Settings(BaseSettings):
         default=2024, validation_alias="FIELD_SHIFT_CLIMATE_END_YEAR"
     )
     ndvi_years: int = Field(default=3, ge=1, validation_alias="FIELD_SHIFT_NDVI_YEARS")
+    earthdata_token: SecretStr | None = Field(
+        default=None, validation_alias="EARTHDATA_TOKEN"
+    )
+    """Earthdata Login token for GES DISC (GPM IMERG). Without it, rain comes
+    from NASA POWER only; replay mode never needs it."""
+    earthdata_workers: int = Field(
+        default=6, ge=1, le=16, validation_alias="FIELD_SHIFT_EARTHDATA_WORKERS"
+    )
 
 
 @lru_cache

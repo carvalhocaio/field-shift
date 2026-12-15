@@ -109,8 +109,20 @@ as responsabilidades:
 
 | Fonte | Resolução | O que vira no modelo | Acesso |
 |---|---|---|---|
-| [NASA POWER](https://power.larc.nasa.gov/) (MERRA-2), diário de 2005 a 2024 | ~0,5° (~50 km) | Chuva mensal, ET₀ de Hargreaves (FAO-56), balanço hídrico, dias com máxima ≥ 35 °C, dias com mínima ≤ 2 °C, umidade da zona radicular, maior veranico de dez a mar, início da estação chuvosa e sua tendência | API aberta |
+| [NASA POWER](https://power.larc.nasa.gov/) (MERRA-2), diário de 2005 a 2024 | ~0,5° (~50 km) | ET₀ de Hargreaves (FAO-56), dias com máxima ≥ 35 °C, dias com mínima ≤ 2 °C, umidade da zona radicular, maior veranico de dez a mar, início da estação chuvosa e sua tendência. Chuva mensal só quando o IMERG não está disponível | API aberta |
+| [GPM IMERG](https://gpm.nasa.gov/data/imerg) Final Run V07, mensal de 2005 a 2024 (GES DISC) | 0,1° (~10 km) | Chuva mensal e anual, balanço hídrico (chuva − ET₀) e tendência da chuva anual | OPeNDAP, [conta Earthdata](https://urs.earthdata.nasa.gov/users/new) |
 | [MODIS MOD13Q1](https://modis.ornl.gov/data/modis_webservice.html) NDVI (ORNL DAAC) | 250 m, 16 dias | Meses com cobertura baixa (NDVI < 0,45), pico de verde, checagem do calendário declarado e de que o pixel é mesmo lavoura | API aberta |
+
+**Por que o IMERG.** O IMERG combina satélites de micro-ondas e infravermelho com pluviômetros numa grade cinco
+vezes mais fina que a do POWER. No talhão de exemplo, a chuva média anual sobe de 1.495 mm (POWER) para 1.917 mm
+(IMERG), mais perto das normais da região. A "queda de 23% na chuva" que o POWER mostrava some com o IMERG
+(−0,5%): era um artefato da grade grossa, e o relatório deixou de alertar para ela. Os indicadores diários
+(início das chuvas e veranicos) continuam vindo do POWER, porque o IMERG diário exigiria uma requisição por dia.
+
+O IMERG é buscado pixel a pixel por OPeNDAP: uma requisição pequena por mês, até seis em paralelo por processo, com novas tentativas quando a GES DISC
+responde 503 por excesso de carga. A primeira consulta
+de um ponto novo leva alguns minutos e depois fica gravada. Sem `EARTHDATA_TOKEN`, ou se a GES DISC estiver fora do
+ar, o agente segue só com o POWER e avisa nas lacunas do relatório.
 
 Duas checagens usam o satélite contra o que o produtor declarou:
 
@@ -162,7 +174,7 @@ quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para
 | Rotação | Viabilidade | Nota | Água | Solo | Nitrogênio | Pragas | Renda |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Soja → Milho safrinha → pousio *(atual)* | 0,90 | 0,559 | 0,71 | 0,79 | 0,35 | 0,32 | 0,85 |
-| Milho verão → Crotalária → pousio | 0,88 | **0,673** | 0,74 | 0,89 | 0,55 | 1,00 | 0,40 |
+| Soja → Crotalária → pousio | 0,91 | **0,672** | 0,76 | 0,79 | 1,00 | 0,75 | 0,55 |
 | Soja → Gergelim → pousio | 0,91 | 0,596 | 0,76 | 0,71 | 0,50 | 0,49 | 0,80 |
 | Soja → Sorgo → Braquiária (consórcio) | 0,87 | 0,565 | 0,65 | 1,00 | 0,35 | 0,28 | 0,80 |
 
@@ -170,8 +182,9 @@ O que os dados da NASA mostram nesse ponto:
 
 - O NDVI tem a assinatura clássica de soja seguida de milho safrinha: verde em janeiro, queda na colheita em
   fevereiro, verde de novo em abril e solo descoberto de julho a outubro.
-- A chuva anual da metade recente da série é 23% menor que a da primeira metade, e o início das chuvas atrasou
-  cerca de 3 dias. Como a grade do POWER é de ~50 km, isso é um indício a confirmar, não um fato.
+- A chuva vem do GPM IMERG: 1.917 mm por ano, contra 1.495 mm do NASA POWER. Com a grade de ~10 km, a "queda de
+  23%" que o POWER sugeria desaparece (−0,5%). O início das chuvas atrasou cerca de 3 dias na segunda metade da
+  série, um indício a confirmar.
 
 O relatório completo gerado pelo agente está em [`docs/exemplo-relatorio.md`](docs/exemplo-relatorio.md).
 
@@ -232,6 +245,8 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 | `FIELD_SHIFT_CLIMATE_START_YEAR` / `_END_YEAR` | `2005` / `2024` | Janela do NASA POWER |
 | `FIELD_SHIFT_NDVI_YEARS` | `3` | Anos de NDVI, contados até o fim da janela climática |
 | `FIELD_SHIFT_HTTP_TIMEOUT_SECONDS` | `90` | Timeout das chamadas à NASA |
+| `EARTHDATA_TOKEN` | | Token do [Earthdata Login](https://urs.earthdata.nasa.gov/) para o GPM IMERG. A conta precisa autorizar o aplicativo *NASA GESDISC DATA ARCHIVE* |
+| `FIELD_SHIFT_EARTHDATA_WORKERS` | `6` | Requisições simultâneas à GES DISC, somando todos os talhões do processo |
 
 ## Estrutura do projeto
 
@@ -248,6 +263,7 @@ src/field_shift/
 ├── data/
 │   ├── http.py           # cliente JSON com gravação/replay
 │   ├── power.py          # NASA POWER diário
+│   ├── imerg.py          # GPM IMERG mensal via OPeNDAP (GES DISC)
 │   └── modis.py          # MODIS NDVI via ORNL DAAC
 └── domain/
     ├── climate.py        # climatologia, ET₀, veranicos, início das chuvas
@@ -332,6 +348,8 @@ Os seis casos de relatório cobrem pedidos e lugares diferentes:
 | 3 | **6/6** | Nada: todas as rubricas e todos os perfis com 100%. | |
 | 4 | Conversa 3/4 | Gemini respondia `"pronto"` mas omitia o perfil opcional do `IntakeTurn`, e o produtor recebia uma pergunta genérica. | Decisão e extração em nós separados (`intake` e `extract`), cada um com schema simples. |
 | 5 | **Conversa 4/4, relatório 6/6** | Nada. | |
+| 6 | Conversa 4/4, relatório 6/6 | Com o GPM IMERG, 7 dos 10 talhões caíram para o POWER sem dizer por quê: a GES DISC respondeu 503 a 154 de 254 requisições, porque os dois conjuntos em paralelo abriam até 48 conexões. | Limite de conexões por processo, novas tentativas com espera e motivo do fallback no log. |
+| 7 | **Conversa 4/4, relatório 6/6** | Nada; todos os talhões com chuva do IMERG. | |
 
 ## Limitações conhecidas
 
@@ -359,7 +377,9 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [ ] Ferramenta para o produtor marcar o talhão num mapa em vez de digitar coordenadas
 
 **3. Mais dados da NASA**
-- [ ] SMAP (umidade do solo) e GPM IMERG (chuva, ~10 km) via `earthaccess`, com conta Earthdata
+- [x] GPM IMERG (chuva mensal, ~10 km) via OPeNDAP, com conta Earthdata
+- [ ] SMAP (umidade do solo observada) para medir a reserva de água que sobra para a safrinha
+- [ ] IMERG diário para o início das chuvas e os veranicos, quando o serviço de séries (data rods) da GES DISC voltar
 - [ ] GRACE-FO para a tendência de água subterrânea, como contexto para irrigação
 - [ ] Polígono do talhão no lugar de um ponto: média de vários pixels de NDVI, ou HLS (Landsat + Sentinel, 30 m)
 

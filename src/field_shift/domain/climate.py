@@ -44,6 +44,10 @@ class SeasonTrend(BaseModel):
     """Positive: the rains start later in the recent half of the record."""
 
 
+POWER_SOURCE = "NASA POWER (grade de ~50 km)"
+IMERG_SOURCE = "GPM IMERG (grade de 0,1°, ~10 km)"
+
+
 class ClimateSummary(BaseModel):
     latitude: float
     longitude: float
@@ -55,6 +59,11 @@ class ClimateSummary(BaseModel):
     longest_wet_season_dry_spell_days: float
     """Mean, per season, of the longest run of dry days between December and March."""
     rainy_season: SeasonTrend | None
+    rain_source: str = POWER_SOURCE
+    """Where monthly rain and the water balance come from. Daily indicators
+    (rainy-season onset, dry spells) always come from NASA POWER."""
+    power_annual_rain_mm: float | None = None
+    """NASA POWER annual rain, kept for comparison when IMERG replaced it."""
 
     def month(self, number: int) -> MonthClimate:
         return self.months[number - 1]
@@ -198,3 +207,52 @@ def _rainy_season_trend(
 
 def _as_day_month(offset_days: float) -> str:
     return (date(2001, 8, 15) + timedelta(days=round(offset_days))).strftime("%d/%m")
+
+
+def with_satellite_rain(
+    summary: ClimateSummary, monthly_rain: dict[date, float]
+) -> ClimateSummary:
+    """Replaces monthly rain and water balance with GPM IMERG totals.
+
+    A month enters the climatology only with at least half the years observed;
+    the annual figures use only complete years.
+    """
+    years = range(summary.first_year, summary.last_year + 1)
+    months = []
+    for current in summary.months:
+        values = [
+            monthly_rain[date(y, current.month, 1)]
+            for y in years
+            if date(y, current.month, 1) in monthly_rain
+        ]
+        if len(values) * 2 < len(years):
+            return summary
+        rain = fmean(values)
+        months.append(
+            current.model_copy(
+                update={
+                    "rain_mm": round(rain, 1),
+                    "water_balance_mm": round(rain - current.et0_mm, 1),
+                }
+            )
+        )
+    annual = {
+        y: sum(monthly_rain[date(y, m, 1)] for m in range(1, 13))
+        for y in years
+        if all(date(y, m, 1) in monthly_rain for m in range(1, 13))
+    }
+    if not annual:
+        return summary
+    complete = sorted(annual)
+    half = len(complete) // 2
+    early, recent = complete[:half] or complete, complete[half:] or complete
+    change = fmean(annual[y] for y in recent) / fmean(annual[y] for y in early) - 1
+    return summary.model_copy(
+        update={
+            "months": months,
+            "annual_rain_mm": round(fmean(annual.values()), 0),
+            "annual_rain_recent_vs_early_pct": round(100 * change, 1),
+            "rain_source": IMERG_SOURCE,
+            "power_annual_rain_mm": summary.annual_rain_mm,
+        }
+    )

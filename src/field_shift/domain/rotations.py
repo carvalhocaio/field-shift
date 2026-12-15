@@ -10,7 +10,7 @@ from itertools import product
 
 from pydantic import BaseModel, Field
 
-from field_shift.domain.climate import ClimateSummary
+from field_shift.domain.climate import POWER_SOURCE, ClimateSummary
 from field_shift.domain.crops import (
     Crop,
     Slot,
@@ -404,6 +404,11 @@ def compare(
         )
     if climate.rainy_season is None:
         gaps.append("Não foi possível estimar o início das chuvas por ano.")
+    if climate.rain_source == POWER_SOURCE:
+        gaps.append(
+            "A chuva mensal veio só do NASA POWER (grade de ~50 km): o GPM IMERG "
+            "(~10 km) não estava disponível para este ponto."
+        )
     for alternative in chosen:
         alternative.versus_current = {
             goal: round(score - current_assessment.scores[goal], 2)

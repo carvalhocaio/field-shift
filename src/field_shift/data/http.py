@@ -1,7 +1,9 @@
 """JSON over HTTP with a record/replay cache, so runs and tests work offline."""
 
+import asyncio
 import hashlib
 import json
+import random
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -15,11 +17,13 @@ class FixtureMissingError(LookupError):
     """Replay mode was asked for a response that was never recorded."""
 
 
-def fixture_path(fixtures_dir: Path, url: str, params: dict[str, Any]) -> Path:
+def fixture_path(
+    fixtures_dir: Path, url: str, params: dict[str, Any], suffix: str = ".json"
+) -> Path:
     canonical = f"{url}?{urlencode(sorted(params.items()))}"
     digest = hashlib.sha256(canonical.encode()).hexdigest()[:20]
     host = url.split("/")[2].replace(".", "_")
-    return fixtures_dir / host / f"{digest}.json"
+    return fixtures_dir / host / f"{digest}{suffix}"
 
 
 class JsonClient:
@@ -50,3 +54,63 @@ class JsonClient:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload, separators=(",", ":")))
         return payload
+
+    async def get_text(
+        self,
+        url: str,
+        *,
+        headers: dict[str, str] | None = None,
+        client: httpx.AsyncClient | None = None,
+    ) -> str:
+        """GETs plain text (OPeNDAP ASCII). Headers such as credentials are not
+        part of the recording key, so recordings never carry them."""
+        path = fixture_path(self._settings.fixtures_dir, url, {}, suffix=".txt")
+        if path.exists():
+            return path.read_text()
+        if self._settings.data_mode is DataMode.REPLAY:
+            raise FixtureMissingError(f"no recording for {url} ({path})")
+
+        if client is None:
+            async with self.http_client(headers) as own:
+                text = await self._fetch_text(own, url)
+        else:
+            text = await self._fetch_text(client, url)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        return text
+
+    def http_client(self, headers: dict[str, str] | None = None) -> httpx.AsyncClient:
+        """One connection pool for many requests to the same server."""
+        return httpx.AsyncClient(
+            timeout=self._settings.http_timeout_seconds,
+            transport=self._transport,
+            headers=headers or {},
+            follow_redirects=True,
+        )
+
+    def is_recorded(self, url: str) -> bool:
+        path = fixture_path(self._settings.fixtures_dir, url, {}, suffix=".txt")
+        return path.exists()
+
+    @staticmethod
+    async def _fetch_text(
+        client: httpx.AsyncClient, url: str, attempts: int = 7
+    ) -> str:
+        """Retries 5xx and network errors with jittered backoff, honoring
+        Retry-After (GES DISC answers 503 when it is busy)."""
+        for attempt in range(attempts):
+            delay = min(60.0, 2.0 * 2**attempt) * (0.5 + random.random())
+            try:
+                response = await client.get(url)
+            except httpx.TransportError:
+                if attempt == attempts - 1:
+                    raise
+            else:
+                if response.status_code < 500 or attempt == attempts - 1:
+                    response.raise_for_status()
+                    return response.text
+                retry_after = response.headers.get("Retry-After", "")
+                if retry_after.isdigit():
+                    delay = max(delay, float(retry_after))
+            await asyncio.sleep(delay)
+        raise AssertionError("unreachable")

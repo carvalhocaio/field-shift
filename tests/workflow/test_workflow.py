@@ -115,7 +115,9 @@ async def test_a_later_change_of_priorities_reuses_the_nasa_data(
     first = await chat.say("Talhão completo...")
     second = await chat.say("E se renda for o que mais importa?")
 
-    assert first.outputs_of("climate") == [{"years": "2005-2024"}]
+    assert first.outputs_of("climate") == [
+        {"years": "2005-2024", "rain": "GPM IMERG (grade de 0,1°, ~10 km)"}
+    ]
     assert second.outputs_of("climate") == [{"reused": True}]
     assert second.outputs_of("vegetation") == [{"reused": True}]
     assert (

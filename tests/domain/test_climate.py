@@ -46,3 +46,37 @@ async def test_recorded_field_has_a_cerrado_rain_regime(demo_climate) -> None:
     assert 1200 < demo_climate.annual_rain_mm < 2000
     assert wet > 150 > 20 > dry
     assert demo_climate.rainy_season is not None
+
+
+def test_imerg_replaces_monthly_rain_and_keeps_power_for_comparison(
+    demo_climate,
+) -> None:
+    from datetime import date
+
+    from field_shift.domain.climate import IMERG_SOURCE, with_satellite_rain
+
+    years = range(demo_climate.first_year, demo_climate.last_year + 1)
+    monthly = {
+        date(y, m, 1): (300.0 if m in (12, 1, 2) else 10.0)
+        for y in years
+        for m in range(1, 13)
+    }
+
+    merged = with_satellite_rain(demo_climate, monthly)
+
+    assert merged.rain_source == IMERG_SOURCE
+    assert merged.month(1).rain_mm == 300.0
+    assert merged.month(1).water_balance_mm == round(300.0 - merged.month(1).et0_mm, 1)
+    assert merged.annual_rain_mm == 990
+    assert merged.power_annual_rain_mm == demo_climate.annual_rain_mm
+    assert merged.rainy_season == demo_climate.rainy_season  # daily, from POWER
+
+
+def test_too_few_imerg_years_leave_the_power_climatology(demo_climate) -> None:
+    from datetime import date
+
+    from field_shift.domain.climate import POWER_SOURCE, with_satellite_rain
+
+    one_year = {date(2020, m, 1): 100.0 for m in range(1, 13)}
+
+    assert with_satellite_rain(demo_climate, one_year).rain_source == POWER_SOURCE

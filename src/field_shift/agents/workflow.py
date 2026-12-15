@@ -1,32 +1,44 @@
 """The Field Shift graph.
 
-    START → intake (LLM) ─┬─ climate (NASA POWER) ─┐
-                          └─ vegetation (MODIS) ───┴─ nasa_data (join)
+    START → intake (LLM) → gate ─ perguntar → ask
+                                └ pronto → extract (LLM) → check ─ perguntar → ask
+                                                                 └ pronto → analyze
+    analyze ─┬─ climate (NASA POWER + GPM IMERG) ─┐
+             └─ vegetation (MODIS) ───────────────┴─ nasa_data (join)
     nasa_data → rotations (scoring) → strategist (LLM) → reviewer (LLM)
 
-Only the three LLM nodes talk to the model; every number they explain is produced
-by the deterministic nodes in between.
+Only the LLM nodes talk to the model; every number they explain is produced by
+the deterministic nodes in between.
 """
 
 import json
+import logging
 from collections.abc import Mapping
 from datetime import date
 
+import httpx
 from google.adk import Agent, Context, Event, Workflow
 from google.adk.models import BaseLlm
 from google.adk.workflow import JoinNode
 from google.genai import types
 
 from field_shift.agents import prompts
-from field_shift.data.http import JsonClient
+from field_shift.data.http import FixtureMissingError, JsonClient
+from field_shift.data.imerg import EarthdataTokenMissingError, fetch_monthly_rain
 from field_shift.data.modis import fetch_ndvi
 from field_shift.data.power import fetch_daily_weather
-from field_shift.domain.climate import ClimateSummary, summarize_climate
+from field_shift.domain.climate import (
+    ClimateSummary,
+    summarize_climate,
+    with_satellite_rain,
+)
 from field_shift.domain.crops import load_catalog
 from field_shift.domain.rotations import compare, conflict
 from field_shift.domain.vegetation import VegetationSummary, summarize_vegetation
 from field_shift.profile import FieldProfile, IntakeTurn
 from field_shift.settings import Settings, get_settings
+
+logger = logging.getLogger(__name__)
 
 
 def build_workflow(
@@ -117,8 +129,31 @@ def build_workflow(
             settings.climate_end_year,
         )
         summary = summarize_climate(days, profile.latitude, profile.longitude)
+        try:
+            monthly_rain = await fetch_monthly_rain(
+                client,
+                settings,
+                profile.latitude,
+                profile.longitude,
+                settings.climate_start_year,
+                settings.climate_end_year,
+            )
+            summary = with_satellite_rain(summary, monthly_rain)
+        except (
+            EarthdataTokenMissingError,
+            FixtureMissingError,
+            httpx.HTTPError,
+        ) as error:
+            logger.warning(
+                "GPM IMERG unavailable (%s: %s); rain from NASA POWER only",
+                type(error).__name__,
+                str(error)[:160],
+            )
         ctx.state["climate"] = summary.model_dump(mode="json")
-        return {"years": f"{summary.first_year}-{summary.last_year}"}
+        return {
+            "years": f"{summary.first_year}-{summary.last_year}",
+            "rain": summary.rain_source,
+        }
 
     async def vegetation(ctx: Context, profile: FieldProfile) -> dict:
         point = [profile.latitude, profile.longitude]
