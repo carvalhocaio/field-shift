@@ -21,7 +21,7 @@ web: ## Opens the ADK Dev UI with the field_shift workflow
 	uv run adk web src
 
 demo: ## Runs the demo field (Lucas do Rio Verde, MT) end to end with Gemini
-	uv run python -m field_shift.cli
+	@uv run python -m field_shift.cli
 
 clean: ## Cleans caches
 	rm -rf .ruff_cache .pytest_cache

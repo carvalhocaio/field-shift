@@ -3,11 +3,13 @@
 import asyncio
 import sys
 
+from dotenv import load_dotenv
 from google.adk import Runner
 from google.adk.sessions import InMemorySessionService
 from google.genai import types
 
 from field_shift.agents.workflow import build_workflow
+from field_shift.settings import REPO_ROOT
 
 DEMO_MESSAGE = (
     "Tenho um talhão de 800 ha perto de Lucas do Rio Verde, MT, nas coordenadas "
@@ -33,10 +35,18 @@ async def run(message: str) -> str:
         app_name="field_shift", user_id="cli", session_id=session.id
     )
     assert stored is not None
+    profile = stored.state["profile"]
+    print(
+        f"· perfil: rotação {profile['current_rotation']}, "
+        f"prioridades {profile['priorities']}, restrições {profile['constraints']}",
+        file=sys.stderr,
+    )
     return stored.state["report"]
 
 
 def main() -> None:
+    # The Gemini client reads GOOGLE_API_KEY from the process environment.
+    load_dotenv(REPO_ROOT / ".env")
     message = " ".join(sys.argv[1:]) or DEMO_MESSAGE
     print(asyncio.run(run(message)))
 

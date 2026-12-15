@@ -125,3 +125,65 @@ def test_an_impossible_current_rotation_is_rejected(demo_climate) -> None:
             Priorities(),
             Constraints(),
         )
+
+
+async def test_a_nematode_host_in_the_break_lowers_the_pest_score(
+    demo_climate, demo_vegetation
+) -> None:
+    nematodes = Priorities(pragas=1.0)
+    suppressor = compare(
+        RotationSystem(verao="soja", safrinha="crotalaria"),
+        demo_climate,
+        demo_vegetation,
+        nematodes,
+        Constraints(),
+    ).current
+    host = compare(
+        RotationSystem(verao="soja", safrinha="sorgo", entressafra="braquiaria"),
+        demo_climate,
+        demo_vegetation,
+        nematodes,
+        Constraints(),
+    ).current
+
+    assert suppressor.scores["pragas"] > host.scores["pragas"] + 0.4
+    assert any("Pratylenchus na entressafra" in r for r in host.risks)
+    assert not any("Pratylenchus na entressafra" in r for r in suppressor.risks)
+
+
+async def test_the_host_warning_needs_the_farmer_to_care_about_nematodes(
+    demo_climate, demo_vegetation
+) -> None:
+    host = compare(
+        RotationSystem(verao="soja", safrinha="sorgo", entressafra="braquiaria"),
+        demo_climate,
+        demo_vegetation,
+        Priorities(pragas=0.1),
+        Constraints(),
+    ).current
+
+    assert not any("Pratylenchus na entressafra" in r for r in host.risks)
+
+
+async def test_regional_rules_are_stated_once_not_per_rotation(
+    demo_climate, demo_vegetation
+) -> None:
+    result = compare(
+        CURRENT, demo_climate, demo_vegetation, Priorities(), Constraints()
+    )
+
+    assert any("Vazio sanitário" in rule for rule in result.regional_rules)
+    for assessment in [result.current, *result.alternatives]:
+        assert not any("Vazio sanitário" in r for r in assessment.risks)
+
+
+async def test_risks_shared_by_every_compared_rotation_are_stated_once(
+    demo_climate, demo_vegetation
+) -> None:
+    result = compare(
+        CURRENT, demo_climate, demo_vegetation, Priorities(), Constraints()
+    )
+
+    assert any("Pratylenchus brachyurus e Heterodera" in r for r in result.common_risks)
+    for assessment in [result.current, *result.alternatives]:
+        assert not set(assessment.risks) & set(result.common_risks)

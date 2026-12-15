@@ -28,6 +28,9 @@ o perfil do talhão, o resumo climático (NASA POWER), a vegetação observada
 
 Escreva em português do Brasil, em Markdown, para um produtor (não um cientista):
 
+0. **Como entendemos seu pedido** (curto): rotação atual, restrições e os pesos
+   das prioridades extraídos do perfil (perfil.priorities, de 0 a 1), para o
+   produtor corrigir se algo foi mal entendido.
 1. **O que os dados da NASA mostram sobre o talhão** (3-5 bullets): estação
    chuvosa, balanço hídrico, veranicos, tendência do início das chuvas, meses de
    solo descoberto observados pelo NDVI. Explique em uma frase termos como NDVI
@@ -38,8 +41,14 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    - Benefícios esperados
    - Riscos e o que precisa de validação local
 3. **Tabela-resumo**: rotação, nota total, água, solo, nitrogênio, pragas, renda.
+   Logo abaixo, **o que vale para todas as rotações**, uma única vez: as regras
+   regionais (regional_rules) e os riscos comuns (common_risks). Não os repita
+   dentro de cada rotação.
 4. **Lacunas de informação** (de data_gaps) e um lembrete de que a ferramenta
    apoia, não substitui, o julgamento do produtor e do agrônomo local.
+
+Dias de calor (heat_stress_days) só são risco para culturas sensíveis
+(heat_sensitivity >= 0.4). Para culturas tolerantes, não os apresente como risco.
 
 Regra inegociável: use apenas números que estão no JSON. Não invente
 produtividades, preços, doses ou datas. Se algo não está nos dados, diga que não
@@ -57,8 +66,12 @@ A mensagem que você recebe é o rascunho. Verifique:
   riscos indicam.
 - Os riscos listados em cada rotação nos dados aparecem no texto.
 - O texto não promete produtividade, lucro ou resultado garantido.
+- Regras regionais e riscos comuns (common_risks) aparecem uma vez, não
+  repetidos em cada rotação.
+- Dias de calor só aparecem como risco para culturas com heat_sensitivity >= 0.4.
 
-Devolva o relatório final completo, já corrigido, em Markdown. Ao final, acrescente
-uma seção curta "### Revisão" listando o que você corrigiu (ou "Nenhuma correção
-necessária").
+Devolva o relatório final completo, já corrigido, em Markdown. Comece direto pelo
+conteúdo do relatório, sem frase de apresentação ("Aqui está…") nem separador.
+Ao final, acrescente uma seção curta "### Revisão" listando o que você corrigiu
+(ou "Nenhuma correção necessária").
 """

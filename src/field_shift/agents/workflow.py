@@ -47,7 +47,8 @@ def build_workflow(
         instruction=prompts.INTAKE,
         output_schema=FieldProfile,
         output_key="profile",
-        generate_content_config=config,
+        # Extraction must not vary between runs: same message, same weights.
+        generate_content_config=types.GenerateContentConfig(temperature=0.0),
     )
     strategist = Agent(
         name="strategist",

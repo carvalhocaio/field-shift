@@ -14,6 +14,15 @@
 # residue_t_ha: dry straw left on the surface (organic matter and cover).
 # heat_sensitivity, frost_sensitivity, drought_tolerance: 0-1.
 # income: 0-1 relative cash value per hectare. forage: 0-1 grazing/silage value.
+# nematode_host: 0-1 how well the crop multiplies root-lesion nematodes
+#   (Pratylenchus brachyurus), the main soybean nematode problem in MT.
+#   0 = suppressor/non-host, 1 = excellent host. Indicative: hosting varies by
+#   cultivar and nematode species, so confirm with a nematode lab report.
+#
+# rules: regional constraints that hold for every rotation, stated once.
+
+rules:
+  - "Vazio sanitário da soja (MT: jun-set): soja só no verão, nunca na safrinha."
 
 crops:
   soja:
@@ -31,8 +40,8 @@ crops:
     income: 1.0
     forage: 0.0
     nematode_suppressor: false
+    nematode_host: 1.0
     notes:
-      - "Vazio sanitário (MT: jun-set) proíbe soja na safrinha: só cabe no verão."
       - "Hospedeira de Pratylenchus brachyurus e Heterodera glycines."
 
   milho_verao:
@@ -50,6 +59,7 @@ crops:
     income: 0.7
     forage: 0.5
     nematode_suppressor: false
+    nematode_host: 0.8
     notes:
       - "Ocupa a janela de verão e atrasa a safrinha; mais comum em áreas com pecuária."
 
@@ -68,6 +78,7 @@ crops:
     income: 1.0
     forage: 0.0
     nematode_suppressor: false
+    nematode_host: 0.4
     notes:
       - "Ciclo longo ocupa verão e safrinha; destruição de soqueira obrigatória (bicudo)."
 
@@ -86,6 +97,7 @@ crops:
     income: 0.7
     forage: 0.5
     nematode_suppressor: false
+    nematode_host: 0.8
     notes:
       - "Semeadura após o fim de fevereiro eleva muito o risco de falta d'água no enchimento."
 
@@ -104,6 +116,7 @@ crops:
     income: 1.0
     forage: 0.0
     nematode_suppressor: false
+    nematode_host: 0.4
     notes:
       - "Exige soja precoce colhida em janeiro; alto custo e capital de giro."
       - "Destruição de soqueira obrigatória (bicudo); pouca palha para o plantio direto."
@@ -123,6 +136,7 @@ crops:
     income: 0.45
     forage: 0.5
     nematode_suppressor: false
+    nematode_host: 0.6
     notes:
       - "Opção para semeadura tardia, quando o milho safrinha já perde janela de chuva."
 
@@ -141,6 +155,7 @@ crops:
     income: 0.1
     forage: 0.6
     nematode_suppressor: false
+    nematode_host: 0.8
     notes:
       - "Hospedeiro de Pratylenchus brachyurus: atenção se a área já tem o nematoide."
 
@@ -159,6 +174,7 @@ crops:
     income: 0.1
     forage: 0.0
     nematode_suppressor: true
+    nematode_host: 0.0
     notes:
       - "Reduz populações de nematoides de galha e das lesões; renda só com venda de semente."
 
@@ -177,6 +193,7 @@ crops:
     income: 0.5
     forage: 0.2
     nematode_suppressor: false
+    nematode_host: 0.6
     notes:
       - "Mercado regional e volátil; confirmar comprador antes de plantar."
 
@@ -195,6 +212,7 @@ crops:
     income: 0.6
     forage: 0.0
     nematode_suppressor: false
+    nematode_host: 0.3
     notes:
       - "Família diferente quebra ciclos de pragas; mercado de exportação concentrado."
 
@@ -213,6 +231,7 @@ crops:
     income: 0.45
     forage: 0.2
     nematode_suppressor: false
+    nematode_host: 0.5
     notes:
       - "Hospedeiro de mofo-branco (Sclerotinia), que também ataca a soja."
 
@@ -231,6 +250,7 @@ crops:
     income: 0.05
     forage: 0.3
     nematode_suppressor: false
+    nematode_host: 0.3
     notes:
       - "Raiz pivotante descompacta e recicla nutrientes; sofre com calor do Cerrado."
 
@@ -250,6 +270,7 @@ crops:
     income: 0.15
     forage: 1.0
     nematode_suppressor: false
+    nematode_host: 0.9
     notes:
       - "Mantém o solo coberto na seca e alimenta o gado (ILP); dessecar antes da soja."
       - "Multiplica Pratylenchus brachyurus: evitar onde a soja já sofre com ele."

@@ -11,7 +11,13 @@ from itertools import product
 from pydantic import BaseModel, Field
 
 from field_shift.domain.climate import ClimateSummary
-from field_shift.domain.crops import Crop, Slot, crops_for, load_catalog
+from field_shift.domain.crops import (
+    Crop,
+    Slot,
+    crops_for,
+    load_catalog,
+    regional_rules,
+)
 from field_shift.domain.vegetation import VegetationSummary
 
 EFFECTIVE_RAIN = 0.8
@@ -23,6 +29,10 @@ CROPLAND_AMPLITUDE_NDVI = 0.25
 """An annual-crop pixel greens up in the rains and browns in the dry season;
 one that never greens (city, road) or never browns (forest) is not a field."""
 MAX_TRANSITION_OVERLAP = 1
+FALLOW_NEMATODE_HOST = 0.5
+"""Fallow is not a clean break: volunteer plants and weeds keep hosting."""
+NEMATODE_PRIORITY = 0.7
+NEMATODE_HOST_RISK = 0.8
 """A shared month is a harvest/sowing hand-over, two would be a real conflict."""
 
 
@@ -69,7 +79,11 @@ class CropWater(BaseModel):
     available_mm: float
     ratio: float
     heat_stress_days: float
+    """Days with Tmax >= 35 °C in the crop's months, whatever the crop."""
+    heat_sensitivity: float
+    """0-1: how much those hot days hurt this crop (heat-tolerant covers ~0.1)."""
     frost_risk_days: float
+    frost_sensitivity: float
 
 
 class RotationAssessment(BaseModel):
@@ -92,6 +106,11 @@ class Comparison(BaseModel):
     current: RotationAssessment
     alternatives: list[RotationAssessment]
     candidates_evaluated: int
+    regional_rules: list[str]
+    """Constraints common to every rotation (e.g. soybean-free period)."""
+    common_risks: list[str]
+    """Risks that every compared rotation shares (usually from the summer crop
+    they all keep), lifted out so the report states them once."""
     data_gaps: list[str]
 
 
@@ -155,7 +174,9 @@ def crop_water(
         heat_stress_days=round(
             sum(climate.month(m).heat_stress_days for m in months), 1
         ),
+        heat_sensitivity=crop.heat_sensitivity,
         frost_risk_days=round(sum(climate.month(m).frost_risk_days for m in months), 1),
+        frost_sensitivity=crop.frost_sensitivity,
     )
 
 
@@ -221,9 +242,32 @@ def assess(
     n_balance = sum(c.n_supply for c in crops) - sum(c.n_demand for c in crops)
     nitrogenio = max(0.0, min(1.0, (n_balance + 1) / 2))
 
+    # Pests: family diversity, a suppressor crop, and above all what grows in the
+    # break after the summer crop: a good nematode host there keeps the soybean
+    # nematode population fed all year instead of breaking its cycle.
     families = {c.family for c in crops}
     suppressor = any(c.nematode_suppressor for c in crops)
-    pragas = min(1.0, 0.25 * (len(families) - 1) + (0.5 if suppressor else 0.0))
+    break_crops = [catalog[c] for c in (system.safrinha, system.entressafra) if c]
+    break_host = max(
+        (c.nematode_host for c in break_crops), default=FALLOW_NEMATODE_HOST
+    )
+    pragas = min(
+        1.0,
+        0.25 * (len(families) - 1)
+        + (0.4 if suppressor else 0.0)
+        + 0.35 * (1 - break_host),
+    )
+    evidence.append(
+        f"Hospedabilidade a nematoides das lesões na entressafra: {break_host:.1f} "
+        "(0 = não hospeda/supressora, 1 = ótima hospedeira)."
+    )
+    if priorities.pragas >= NEMATODE_PRIORITY and break_host >= NEMATODE_HOST_RISK:
+        hosts = [c.name for c in break_crops if c.nematode_host >= NEMATODE_HOST_RISK]
+        risks.append(
+            f"Nematoides são prioridade, mas {', '.join(hosts)} multiplica(m) "
+            "Pratylenchus na entressafra: o sistema tende a manter ou aumentar a "
+            "população. Confirmar a espécie com análise nematológica."
+        )
 
     renda = min(1.0, sum(c.income for c in crops) / 2.0)
     forragem = (
@@ -357,9 +401,18 @@ def compare(
         )
     if climate.rainy_season is None:
         gaps.append("Não foi possível estimar o início das chuvas por ano.")
+    compared = [current_assessment, *chosen]
+    common = [
+        r for r in current_assessment.risks if all(r in a.risks for a in compared)
+    ]
+    for assessment in compared:
+        assessment.risks = [r for r in assessment.risks if r not in common]
+
     return Comparison(
         current=current_assessment,
         alternatives=chosen,
         candidates_evaluated=len(systems) + 1,
+        regional_rules=regional_rules(),
+        common_risks=common,
         data_gaps=gaps,
     )

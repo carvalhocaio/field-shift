@@ -31,13 +31,25 @@ class Crop(BaseModel):
     income: float
     forage: float
     nematode_suppressor: bool
+    nematode_host: float = Field(ge=0, le=1)
     notes: list[str] = Field(default_factory=list)
 
 
 @lru_cache
+def _raw_catalog() -> dict:
+    return yaml.safe_load(
+        files("field_shift.domain").joinpath("crops.yaml").read_text()
+    )
+
+
+@lru_cache
 def load_catalog() -> dict[str, Crop]:
-    raw = yaml.safe_load(files("field_shift.domain").joinpath("crops.yaml").read_text())
-    return {cid: Crop(id=cid, **spec) for cid, spec in raw["crops"].items()}
+    return {cid: Crop(id=cid, **spec) for cid, spec in _raw_catalog()["crops"].items()}
+
+
+def regional_rules() -> list[str]:
+    """Constraints that hold for every rotation, so they are stated only once."""
+    return list(_raw_catalog().get("rules", []))
 
 
 def crops_for(slot: Slot) -> list[Crop]:
