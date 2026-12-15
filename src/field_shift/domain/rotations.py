@@ -100,6 +100,9 @@ class RotationAssessment(BaseModel):
     water: list[CropWater]
     evidence: list[str]
     risks: list[str]
+    versus_current: dict[str, float] | None = None
+    """Alternatives only: each goal score minus the current rotation's (and the
+    total), so gains and losses are stated, not inferred."""
 
 
 class Comparison(BaseModel):
@@ -401,6 +404,12 @@ def compare(
         )
     if climate.rainy_season is None:
         gaps.append("Não foi possível estimar o início das chuvas por ano.")
+    for alternative in chosen:
+        alternative.versus_current = {
+            goal: round(score - current_assessment.scores[goal], 2)
+            for goal, score in alternative.scores.items()
+        } | {"total": round(alternative.total - current_assessment.total, 3)}
+
     compared = [current_assessment, *chosen]
     common = [
         r for r in current_assessment.risks if all(r in a.risks for a in compared)

@@ -187,3 +187,24 @@ async def test_risks_shared_by_every_compared_rotation_are_stated_once(
     assert any("Pratylenchus brachyurus e Heterodera" in r for r in result.common_risks)
     for assessment in [result.current, *result.alternatives]:
         assert not set(assessment.risks) & set(result.common_risks)
+
+
+async def test_alternatives_state_their_gains_and_losses_against_the_current(
+    demo_climate, demo_vegetation
+) -> None:
+    result = compare(
+        RotationSystem(verao="soja", safrinha="algodao_2a"),
+        demo_climate,
+        demo_vegetation,
+        Priorities(renda=1.0),
+        Constraints(),
+    )
+
+    assert result.current.versus_current is None
+    for alternative in result.alternatives:
+        delta = alternative.versus_current
+        assert delta is not None
+        assert delta["renda"] == pytest.approx(
+            alternative.scores["renda"] - result.current.scores["renda"], abs=0.011
+        )
+    assert any(a.versus_current["renda"] < 0 for a in result.alternatives)

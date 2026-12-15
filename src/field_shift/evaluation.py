@@ -1,0 +1,150 @@
+"""Custom `adk eval` metric: did the intake read the farmer's message right?
+
+The LLM-judged rubrics grade the report; this metric grades, deterministically,
+the structured profile the intake node extracted, since every downstream number
+depends on it. Each eval case states what it expects in its reference invocation
+as an intermediate response authored by `expected_profile`, whose text is a
+JSON object with any of these keys:
+
+    current_rotation      {"verao": ..., "safrinha": ..., "entressafra": ...}
+    has_livestock         true / false
+    excluded_crops        crop ids that must all be excluded
+    high_priorities       priority names that must weigh >= 0.7
+    low_priorities        priority names that must weigh <= 0.3
+    coordinates_source    "informado" / "estimado pelo municipio"
+    near                  [latitude, longitude, tolerance in degrees]
+"""
+
+import json
+from typing import Any
+
+from google.adk.evaluation.eval_case import (
+    ConversationScenario,
+    IntermediateData,
+    Invocation,
+    InvocationEvents,
+)
+from google.adk.evaluation.eval_metrics import EvalMetric, EvalStatus
+from google.adk.evaluation.evaluator import EvaluationResult, PerInvocationResult
+
+HIGH = 0.7
+LOW = 0.3
+EXPECTATION_AUTHOR = "expected_profile"
+INTAKE_AUTHOR = "intake"
+
+
+def _texts_by_author(invocation: Invocation | None, author: str) -> list[str]:
+    data = invocation.intermediate_data if invocation else None
+    pairs: list[tuple[str, list]] = []
+    if isinstance(data, IntermediateData):
+        pairs = [(a, parts) for a, parts in data.intermediate_responses]
+    elif isinstance(data, InvocationEvents):
+        pairs = [
+            (e.author, e.content.parts or [])
+            for e in data.invocation_events
+            if e.content
+        ]
+    return [p.text for a, parts in pairs if a == author for p in parts if p.text]
+
+
+def check_profile(profile: dict[str, Any], expected: dict[str, Any]) -> list[str]:
+    """Returns one message per unmet expectation (empty list: all met)."""
+    failures: list[str] = []
+    if "current_rotation" in expected:
+        got = {
+            k: profile["current_rotation"].get(k) for k in expected["current_rotation"]
+        }
+        if got != expected["current_rotation"]:
+            failures.append(f"rotação atual {got} != {expected['current_rotation']}")
+    if "has_livestock" in expected:
+        got = profile["constraints"]["has_livestock"]
+        if got != expected["has_livestock"]:
+            failures.append(f"has_livestock {got} != {expected['has_livestock']}")
+    missing = set(expected.get("excluded_crops", [])) - set(
+        profile["constraints"]["excluded_crops"]
+    )
+    if missing:
+        failures.append(f"culturas não excluídas: {sorted(missing)}")
+    weights = profile["priorities"]
+    failures += [
+        f"prioridade {name}={weights[name]} deveria ser >= {HIGH}"
+        for name in expected.get("high_priorities", [])
+        if weights[name] < HIGH
+    ]
+    failures += [
+        f"prioridade {name}={weights[name]} deveria ser <= {LOW}"
+        for name in expected.get("low_priorities", [])
+        if weights[name] > LOW
+    ]
+    if (
+        "coordinates_source" in expected
+        and profile["coordinates_source"] != expected["coordinates_source"]
+    ):
+        failures.append(
+            f"coordinates_source {profile['coordinates_source']!r} != "
+            f"{expected['coordinates_source']!r}"
+        )
+    if "near" in expected:
+        lat, lon, tolerance = expected["near"]
+        if (
+            abs(profile["latitude"] - lat) > tolerance
+            or abs(profile["longitude"] - lon) > tolerance
+        ):
+            failures.append(
+                f"coordenadas ({profile['latitude']}, {profile['longitude']}) "
+                f"longe de ({lat}, {lon}) ± {tolerance}°"
+            )
+    return failures
+
+
+def profile_extraction_score(
+    eval_metric: EvalMetric,
+    actual_invocations: list[Invocation],
+    expected_invocations: list[Invocation] | None,
+    conversation_scenario: ConversationScenario | None = None,
+) -> EvaluationResult:
+    """Fraction of the case's profile expectations the intake met; passes at 1."""
+    results = []
+    for i, actual in enumerate(actual_invocations):
+        expected_inv = expected_invocations[i] if expected_invocations else None
+        expectations = _texts_by_author(expected_inv, EXPECTATION_AUTHOR)
+        extracted = _texts_by_author(actual, INTAKE_AUTHOR)
+        if not expectations:
+            results.append(
+                PerInvocationResult(
+                    actual_invocation=actual,
+                    expected_invocation=expected_inv,
+                    eval_status=EvalStatus.NOT_EVALUATED,
+                )
+            )
+            continue
+        expected = json.loads(expectations[0])
+        if not extracted:
+            score = 0.0
+        else:
+            failures = check_profile(json.loads(extracted[-1]), expected)
+            score = max(0.0, 1 - len(failures) / len(expected))
+            if failures:
+                print(f"[profile_extraction] {'; '.join(failures)}")
+        results.append(
+            PerInvocationResult(
+                actual_invocation=actual,
+                expected_invocation=expected_inv,
+                score=score,
+                eval_status=EvalStatus.PASSED if score == 1.0 else EvalStatus.FAILED,
+            )
+        )
+
+    scored = [r for r in results if r.score is not None]
+    if not scored:
+        return EvaluationResult(per_invocation_results=results)
+    overall = sum(r.score for r in scored) / len(scored)
+    return EvaluationResult(
+        overall_score=overall,
+        overall_eval_status=(
+            EvalStatus.PASSED
+            if all(r.eval_status is EvalStatus.PASSED for r in scored)
+            else EvalStatus.FAILED
+        ),
+        per_invocation_results=results,
+    )

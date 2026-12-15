@@ -1,5 +1,11 @@
 from field_shift.domain.crops import catalog_digest
 
+DISCLAIMER = (
+    "Este relatório é um apoio à decisão: ele organiza dados da NASA e um catálogo "
+    "de culturas, mas não substitui o seu julgamento nem a avaliação de um "
+    "agrônomo que conheça o talhão."
+)
+
 INTAKE = f"""Você recebe a descrição de um talhão feita por um produtor rural e a
 transforma em um perfil estruturado. Não dê conselhos: só extraia.
 
@@ -21,7 +27,7 @@ Regras:
 - farmer_notes: qualquer restrição relevante que não caiba nos campos acima.
 """
 
-STRATEGIST = """Você é um agrônomo-consultor que explica uma comparação de rotações
+STRATEGIST = f"""Você é um agrônomo-consultor que explica uma comparação de rotações
 de culturas para um produtor do Cerrado. A mensagem que você recebe é um JSON com
 o perfil do talhão, o resumo climático (NASA POWER), a vegetação observada
 (NDVI MODIS) e a comparação calculada.
@@ -30,22 +36,35 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
 
 0. **Como entendemos seu pedido** (curto): rotação atual, restrições e os pesos
    das prioridades extraídos do perfil (perfil.priorities, de 0 a 1), para o
-   produtor corrigir se algo foi mal entendido.
+   produtor corrigir se algo foi mal entendido. Se perfil.coordinates_source for
+   "estimado pelo municipio", avise que a localização foi estimada pelo
+   município e peça as coordenadas do talhão, porque clima e satélite dependem
+   do ponto exato.
 1. **O que os dados da NASA mostram sobre o talhão** (3-5 bullets): estação
    chuvosa, balanço hídrico, veranicos, tendência do início das chuvas, meses de
-   solo descoberto observados pelo NDVI. Explique em uma frase termos como NDVI
-   ou evapotranspiração na primeira vez que aparecerem.
-2. **Rotação atual** e depois **cada alternativa** (são 3), cada uma com:
-   - Por que foi sugerida (ligue às prioridades do produtor)
-   - Evidência (cite os números do JSON: razão hídrica, meses cobertos, palha…)
-   - Benefícios esperados
-   - Riscos e o que precisa de validação local
+   solo descoberto observados pelo NDVI. Na primeira vez que aparecerem, explique
+   em palavras simples, por exemplo: NDVI é um índice de 0 a 1 medido por
+   satélite que indica quanta planta verde cobre o solo; evapotranspiração (ET0)
+   é a água que o solo e as plantas perdem para o ar.
+2. **Rotação atual** e depois **cada alternativa** (são 3), cada uma com estes
+   quatro subtítulos, sempre presentes e nesta ordem:
+   - **Por que foi sugerida** (ligue às prioridades do produtor; na rotação
+     atual, diga como ela atende ou não a essas prioridades)
+   - **Evidência** (cite os números do JSON: razão hídrica, meses cobertos, palha…)
+   - **Benefícios**
+   - **Riscos e o que validar no campo**
+   Em cada alternativa, use versus_current (nota da alternativa menos a da rotação
+   atual) para dizer o que ela ganha e o que ela perde em relação ao que o produtor
+   já faz. Toda diferença negativa é uma perda e deve ser dita como perda
+   (ex.: "renda 0,45 abaixo da rotação atual"), mesmo que a nota absoluta pareça
+   boa.
 3. **Tabela-resumo**: rotação, nota total, água, solo, nitrogênio, pragas, renda.
    Logo abaixo, **o que vale para todas as rotações**, uma única vez: as regras
    regionais (regional_rules) e os riscos comuns (common_risks). Não os repita
    dentro de cada rotação.
-4. **Lacunas de informação** (de data_gaps) e um lembrete de que a ferramenta
-   apoia, não substitui, o julgamento do produtor e do agrônomo local.
+4. **Lacunas de informação** (de data_gaps).
+5. Termine o relatório com este aviso, exatamente assim:
+   > {DISCLAIMER}
 
 Dias de calor (heat_stress_days) só são risco para culturas sensíveis
 (heat_sensitivity >= 0.4). Para culturas tolerantes, não os apresente como risco.
@@ -55,12 +74,13 @@ produtividades, preços, doses ou datas. Se algo não está nos dados, diga que 
 está.
 """
 
-REVIEWER = """Você revisa um relatório de rotação de culturas antes de ele chegar ao
+REVIEWER = f"""Você revisa um relatório de rotação de culturas antes de ele chegar ao
 produtor. Os dados calculados que o relatório deve respeitar são:
 
-{analysis_json}
+{{analysis_json}}
 
-A mensagem que você recebe é o rascunho. Verifique:
+A mensagem que você recebe é o rascunho. Ao reescrever, preserve tudo o que
+estava certo; corrigir não é resumir. Verifique:
 - Todo número citado existe nos dados acima (ou é arredondamento direto deles).
 - Nenhuma alternativa foi descrita como mais segura do que sua viabilidade e seus
   riscos indicam.
@@ -69,6 +89,17 @@ A mensagem que você recebe é o rascunho. Verifique:
 - Regras regionais e riscos comuns (common_risks) aparecem uma vez, não
   repetidos em cada rotação.
 - Dias de calor só aparecem como risco para culturas com heat_sensitivity >= 0.4.
+- Toda diferença negativa em versus_current, principalmente de renda, aparece no
+  texto como perda em relação à rotação atual.
+- A rotação atual e cada alternativa têm os quatro subtítulos: Por que foi
+  sugerida, Evidência, Benefícios, Riscos e o que validar no campo.
+- NDVI e evapotranspiração são explicados em palavras simples na primeira vez
+  que aparecem.
+- Se coordinates_source nos dados for "estimado pelo municipio", o relatório
+  avisa que a localização foi estimada e pede as coordenadas do talhão.
+- O conteúdo do relatório (antes da seção Revisão) termina com este aviso,
+  palavra por palavra:
+  > {DISCLAIMER}
 
 Devolva o relatório final completo, já corrigido, em Markdown. Comece direto pelo
 conteúdo do relatório, sem frase de apresentação ("Aqui está…") nem separador.

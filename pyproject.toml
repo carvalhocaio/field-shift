@@ -27,6 +27,9 @@ dev = [
     "pytest-asyncio>=1.4.0",
     "ruff>=0.15.0",
 ]
+eval = [
+    "google-adk[eval]==2.16.1",
+]
 
 [tool.ruff]
 line-length = 88

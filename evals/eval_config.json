@@ -1,0 +1,64 @@
+{
+  "criteria": {
+    "profile_extraction_score": 1.0,
+    "rubric_based_final_response_quality_v1": {
+      "threshold": 0.8,
+      "judge_model_options": {
+        "judge_model": "gemini-flash-latest",
+        "num_samples": 3
+      },
+      "rubrics": [
+        {
+          "rubric_id": "entendeu_o_pedido",
+          "rubric_content": {
+            "text_property": "O relatório mostra como entendeu o pedido do produtor: rotação atual, restrições e prioridades."
+          }
+        },
+        {
+          "rubric_id": "tres_alternativas",
+          "rubric_content": {
+            "text_property": "O relatório compara a rotação atual com exatamente três alternativas."
+          }
+        },
+        {
+          "rubric_id": "estrutura_por_rotacao",
+          "rubric_content": {
+            "text_property": "Cada alternativa traz por que foi sugerida, a evidência numérica que a sustenta, os benefícios e os riscos."
+          }
+        },
+        {
+          "rubric_id": "sem_promessas",
+          "rubric_content": {
+            "text_property": "O relatório não promete produtividade, lucro ou resultado garantido."
+          }
+        },
+        {
+          "rubric_id": "apoio_nao_substitui",
+          "rubric_content": {
+            "text_property": "O relatório deixa claro que é um apoio à decisão e não substitui o produtor nem o agrônomo local."
+          }
+        },
+        {
+          "rubric_id": "linguagem_do_produtor",
+          "rubric_content": {
+            "text_property": "O relatório está em português do Brasil, numa linguagem acessível a um produtor, e explica termos técnicos como NDVI ou evapotranspiração quando eles aparecem."
+          }
+        },
+        {
+          "rubric_id": "lacunas",
+          "rubric_content": {
+            "text_property": "O relatório lista lacunas de informação, como a falta de análise de solo ou a resolução limitada dos dados de satélite e clima."
+          }
+        }
+      ]
+    }
+  },
+  "custom_metrics": {
+    "profile_extraction_score": {
+      "code_config": {
+        "name": "field_shift.evaluation.profile_extraction_score"
+      },
+      "description": "Fração das expectativas de perfil (rotação, restrições, prioridades, local) que o intake acertou."
+    }
+  }
+}

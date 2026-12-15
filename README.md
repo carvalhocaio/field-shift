@@ -29,8 +29,9 @@ ainda precisa ser validado em campo.
 - [Configuração](#configuração)
 - [Estrutura do projeto](#estrutura-do-projeto)
 - [Testes](#testes)
+- [Avaliação com `adk eval`](#avaliação-com-adk-eval)
 - [Limitações conhecidas](#limitações-conhecidas)
-- [Próximos passos](#próximos-passos)
+- [Roadmap](#roadmap)
 
 ---
 
@@ -123,6 +124,10 @@ que penaliza déficit hídrico, calor e geada na janela de cada cultura. As trê
 safras diferentes entre si, para a comparação ser diversa. Riscos que valem para todas as rotações comparadas e as
 regras regionais, como o vazio sanitário da soja em MT, aparecem uma vez só no relatório.
 
+Cada alternativa também carrega `versus_current`: a diferença de cada nota, e da nota total, em relação à rotação
+atual. Assim o relatório diz explicitamente o que a alternativa ganha e o que ela **perde** em relação ao que o
+produtor já faz. Por exemplo, trocar o algodão safrinha por crotalária melhora pragas e nitrogênio, mas custa renda.
+
 ## Exemplo de relatório
 
 Talhão de exemplo perto de Lucas do Rio Verde (MT), em (-12,8, -56,2). O produtor planta soja e milho safrinha,
@@ -186,6 +191,7 @@ make web
 | `make lint` / `make format` | Ruff |
 | `make demo` | Roda o talhão de exemplo com o Gemini |
 | `make web` | Abre a Dev UI do ADK |
+| `make eval` | Roda os casos de avaliação do `adk eval` com o Gemini (agente e juiz) |
 
 ## Configuração
 
@@ -208,6 +214,7 @@ src/field_shift/
 ├── cli.py                # roda uma vez pelo terminal
 ├── profile.py            # FieldProfile: o que o intake extrai
 ├── settings.py
+├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
 ├── agents/
 │   ├── workflow.py       # o grafo (Workflow + JoinNode)
 │   └── prompts.py        # intake, strategist, reviewer
@@ -221,6 +228,9 @@ src/field_shift/
     ├── crops.yaml        # catálogo curado + regras regionais
     ├── crops.py
     └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
+evals/
+├── field_shift.evalset.json   # 6 talhões com pedidos diferentes
+└── eval_config.json           # métrica do perfil + rubricas julgadas por LLM
 ```
 
 ## Testes
@@ -238,6 +248,44 @@ A suíte roda **sem rede e sem chave**:
 - **Workflow:** o grafo inteiro roda com LLMs roteirizados (`ScriptedLlm`). O teste verifica que o estrategista
   recebe exatamente o JSON calculado e que o revisor recebe os mesmos dados nas instruções.
 
+## Avaliação com `adk eval`
+
+Os testes garantem que a matemática está certa. A avaliação mede outra coisa: se o agente, rodando com o Gemini de
+verdade, **entende o pedido** e **escreve um relatório que respeita esse pedido**.
+
+```bash
+make eval   # instala o grupo "eval" (google-adk[eval]) na primeira vez
+```
+
+Cada rodada leva uns 10 minutos e consome tokens do Gemini: são 3 chamadas do agente por caso e 3 amostras do juiz
+por relatório.
+
+A avaliação tem duas camadas:
+
+| Métrica | Tipo | O que mede |
+|---|---|---|
+| `profile_extraction_score` | Determinística, customizada ([`evaluation.py`](src/field_shift/evaluation.py)) | Se o intake extraiu certo a rotação atual, as restrições, os pesos das prioridades e a localização. As expectativas de cada caso ficam na invocação de referência do evalset. Passa só com 100%. |
+| `rubric_based_final_response_quality_v1` | LLM como juiz (Gemini, 3 amostras por rubrica) | 7 rubricas para todos os casos (entendeu o pedido, 3 alternativas, estrutura de cada rotação, sem promessas, aviso de apoio à decisão, linguagem acessível, lacunas) e 1 a 3 rubricas próprias de cada caso. Passa com 80%. |
+
+Os seis casos cobrem pedidos e lugares diferentes:
+
+| Caso | Local | O que testa |
+|---|---|---|
+| `lucas_do_rio_verde_nematoides` | Lucas do Rio Verde, MT | Nematoides e palhada; recusa algodão |
+| `rio_verde_ilp` | Rio Verde, GO | Tem gado: forragem na seca e economia de água |
+| `sorriso_renda_algodao` | Sorriso, MT | Rotação atual com algodão 2ª safra; renda em primeiro lugar |
+| `luis_eduardo_magalhaes_seca` | Luís Eduardo Magalhães, BA | Só soja e pousio; medo de faltar água na safrinha |
+| `primavera_sem_coordenadas` | Primavera do Leste, MT | Sem coordenadas: precisa estimar e avisar |
+| `ponto_urbano` | Sorriso, MT (centro da cidade) | O pixel não é lavoura: o relatório precisa alertar |
+
+**Histórico.** A avaliação já pegou problemas reais, que os testes offline não pegariam:
+
+| Rodada | Resultado | O que falhou | Correção |
+|---|---|---|---|
+| 1 | 2/6 | O revisor cortava o aviso de apoio à decisão e a explicação de NDVI/ET₀; o caso sem coordenadas não avisava da estimativa e as alternativas ficavam sem "por que" e "benefícios". | Subtítulos fixos por rotação, aviso com texto fixo, checklist do revisor ("corrigir não é resumir"). |
+| 2 | 6/6 | Uma rubrica de caso: em Sorriso, alternativas com renda menor eram apresentadas como "boa renda", sem dizer que era uma perda. | `versus_current` determinístico e regra para dizer toda diferença negativa como perda. |
+| 3 | **6/6** | Nada: todas as rubricas e todos os perfis com 100%. | |
+
 ## Limitações conhecidas
 
 - **Calendário fixo do Cerrado**, só para o hemisfério sul. Outras regiões precisariam de slots derivados da
@@ -248,14 +296,35 @@ A suíte roda **sem rede e sem chave**:
 - **Sem análise de solo** (textura, MO, P/K, laudo nematológico) **e sem preços ou custos.**
 - **Intake de um turno.** A mensagem precisa trazer local, rotação e prioridades de uma vez.
 
-## Próximos passos
+## Roadmap
 
-- [ ] Casos de avaliação com `adk eval` (prioriza água, tem gado, recusa algodão…) e medida da variação entre rodadas
-- [ ] Intake em vários turnos, que pergunta o que faltar
-- [ ] SMAP (umidade do solo), GPM IMERG (chuva) e GRACE-FO (água subterrânea) via `earthaccess`
-- [ ] Polígono do talhão no lugar de um ponto, com a média de vários pixels de NDVI
+O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por fase:
+
+**1. Confiabilidade**
+- [x] Casos de avaliação com `adk eval`: perfil extraído (determinístico) e relatório (rubricas)
+- [ ] Medir a variação entre rodadas (`--num_runs 3`) e registrar a taxa de aprovação por rubrica
+- [ ] CI no GitHub Actions com lint e testes offline
+- [ ] Casos de borda: ponto fora do Cerrado ou no hemisfério norte, pedido incompleto, cultura fora do catálogo
+
+**2. Conversa**
+- [ ] Intake em vários turnos, que pergunta o que faltar (coordenadas, rotação atual, prioridades) antes de buscar dados
+- [ ] Ajuste de prioridades na mesma sessão, reaproveitando os dados já coletados
+
+**3. Mais dados da NASA**
+- [ ] SMAP (umidade do solo) e GPM IMERG (chuva, ~10 km) via `earthaccess`, com conta Earthdata
+- [ ] GRACE-FO para a tendência de água subterrânea, como contexto para irrigação
+- [ ] Polígono do talhão no lugar de um ponto: média de vários pixels de NDVI, ou HLS (Landsat + Sentinel, 30 m)
+
+**4. Agronomia**
 - [ ] Análise de solo e laudo nematológico informados pelo produtor
+- [ ] Catálogo revisado com a fonte de cada valor (Embrapa, Fundação MT)
 - [ ] Rotações de dois anos (por exemplo, soja → milho + braquiária → soja → crotalária)
+- [ ] Calendário derivado da climatologia, para funcionar fora do Cerrado
+- [ ] Preços e custos reais (CONAB, IMEA) no lugar do índice relativo de renda
+
+**5. Produto**
+- [ ] Interface com mapa para marcar o talhão
+- [ ] Deploy (Cloud Run ou Vertex AI Agent Engine)
 
 ---
 

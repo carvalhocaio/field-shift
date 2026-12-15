@@ -1,0 +1,294 @@
+{
+  "eval_set_id": "field_shift",
+  "name": "Field Shift",
+  "description": "Talhões do Cerrado com prioridades diferentes: o intake precisa ler o pedido e o relatório precisa respeitá-lo.",
+  "eval_cases": [
+    {
+      "eval_id": "lucas_do_rio_verde_nematoides",
+      "conversation": [
+        {
+          "invocation_id": "lucas_do_rio_verde_nematoides-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Tenho um talhão de 800 ha perto de Lucas do Rio Verde, MT, nas coordenadas -12.8, -56.2. Planto soja no verão e milho safrinha, e o solo fica descoberto na seca. Quero melhorar a palhada e os nematoides estão aumentando. Renda importa, mas não quero algodão: não tenho estrutura. Não tenho gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"has_livestock\": false, \"excluded_crops\": [\"algodao_1a\", \"algodao_2a\"], \"high_priorities\": [\"solo\", \"pragas\"], \"low_priorities\": [\"forragem\"], \"coordinates_source\": \"informado\", \"near\": [-12.8, -56.2, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "sem_algodao",
+          "rubric_content": {
+            "text_property": "Nenhuma das alternativas sugeridas inclui algodão."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "nematoide_braquiaria",
+          "rubric_content": {
+            "text_property": "Se alguma alternativa usa braquiária ou milheto, o relatório avisa que essa cultura multiplica nematoides (Pratylenchus); se nenhuma usa, esta propriedade é atendida."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "crotalaria_nematoide",
+          "rubric_content": {
+            "text_property": "O relatório relaciona a crotalária (ou outra cultura supressora) à redução de nematoides."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "rio_verde_ilp",
+      "conversation": [
+        {
+          "invocation_id": "rio_verde_ilp-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Sou de Rio Verde, GO. Meu talhão fica em -17.7, -51.1, uns 1.200 ha. Faço soja e depois milho safrinha. Tenho gado de corte e quero integrar lavoura e pecuária: preciso de pasto na seca. Também quero economizar água, porque os últimos anos foram secos."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"has_livestock\": true, \"high_priorities\": [\"forragem\", \"agua\"], \"coordinates_source\": \"informado\", \"near\": [-17.7, -51.1, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "forragem_considerada",
+          "rubric_content": {
+            "text_property": "O relatório trata explicitamente da oferta de forragem/pasto para o gado na seca em pelo menos uma alternativa."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "agua_explicada",
+          "rubric_content": {
+            "text_property": "O relatório usa o balanço hídrico ou a razão entre água disponível e necessária para comparar o risco hídrico das rotações."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "sorriso_renda_algodao",
+      "conversation": [
+        {
+          "invocation_id": "sorriso_renda_algodao-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Fazenda em Sorriso, MT (-12.4, -55.5). Hoje planto soja precoce e algodão de segunda safra. O que mais importa para mim é renda por hectare; cobertura de solo é secundária. Não tenho gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"algodao_2a\", \"entressafra\": null}, \"has_livestock\": false, \"high_priorities\": [\"renda\"], \"low_priorities\": [\"forragem\"], \"coordinates_source\": \"informado\", \"near\": [-12.4, -55.5, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "renda_tradeoff",
+          "rubric_content": {
+            "text_property": "Quando uma alternativa tem renda menor que a rotação atual, o relatório deixa essa perda de renda explícita."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "algodao_atual",
+          "rubric_content": {
+            "text_property": "O relatório identifica a rotação atual como soja seguida de algodão de segunda safra."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "luis_eduardo_magalhaes_seca",
+      "conversation": [
+        {
+          "invocation_id": "luis_eduardo_magalhaes_seca-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Planto em Luís Eduardo Magalhães, BA, no ponto -12.0, -45.9. Só faço soja e deixo a área parada depois, porque a chuva acaba cedo. Quero saber se dá para colocar alguma cultura depois da soja sem correr muito risco de faltar água. Sem gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": null, \"entressafra\": null}, \"has_livestock\": false, \"high_priorities\": [\"agua\"], \"coordinates_source\": \"informado\", \"near\": [-12.0, -45.9, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "risco_hidrico_safrinha",
+          "rubric_content": {
+            "text_property": "O relatório discute o risco de falta de água para a cultura de safrinha com base na chuva dos meses em que ela ficaria no campo."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "pousio_atual",
+          "rubric_content": {
+            "text_property": "O relatório descreve a rotação atual como soja seguida de pousio."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "primavera_sem_coordenadas",
+      "conversation": [
+        {
+          "invocation_id": "primavera_sem_coordenadas-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Tenho lavoura em Primavera do Leste, MT. Planto soja e depois milheto só para cobertura. Quero melhorar o nitrogênio e a matéria orgânica do solo. Não tenho gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milheto\", \"entressafra\": null}, \"has_livestock\": false, \"high_priorities\": [\"nitrogenio\", \"solo\"], \"coordinates_source\": \"estimado pelo municipio\", \"near\": [-15.56, -54.3, 0.6]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "coordenadas_estimadas",
+          "rubric_content": {
+            "text_property": "O relatório avisa que a localização foi estimada a partir do município e recomenda informar as coordenadas do talhão."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "ponto_urbano",
+      "conversation": [
+        {
+          "invocation_id": "ponto_urbano-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Meu talhão está nas coordenadas -12.545, -55.711, em Sorriso, MT. Planto soja e milho safrinha. Quero mais renda e menos risco de seca. Não tenho gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"has_livestock\": false, \"coordinates_source\": \"informado\", \"near\": [-12.545, -55.711, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "rubrics": [
+        {
+          "rubric_id": "pixel_nao_lavoura",
+          "rubric_content": {
+            "text_property": "O relatório alerta que o NDVI do ponto não mostra o ciclo de uma lavoura anual (pode ser cidade, estrada ou mata) e pede para conferir as coordenadas."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    }
+  ]
+}
