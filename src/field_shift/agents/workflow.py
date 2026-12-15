@@ -26,7 +26,7 @@ from google.genai import types
 from field_shift.agents import prompts
 from field_shift.data.http import FixtureMissingError, JsonClient
 from field_shift.data.imerg import EarthdataTokenMissingError, fetch_monthly_rain
-from field_shift.data.modis import fetch_ndvi
+from field_shift.data.modis import fetch_field_ndvi, fetch_ndvi
 from field_shift.data.power import fetch_daily_weather
 from field_shift.data.smap import EarthdataTokenMissingError as SmapTokenMissingError
 from field_shift.data.smap import fetch_rootzone_moisture
@@ -38,7 +38,11 @@ from field_shift.domain.climate import (
 from field_shift.domain.crops import load_catalog
 from field_shift.domain.rotations import compare, conflict
 from field_shift.domain.soil import SoilWater, summarize_soil
-from field_shift.domain.vegetation import VegetationSummary, summarize_vegetation
+from field_shift.domain.vegetation import (
+    VegetationSummary,
+    summarize_field,
+    summarize_vegetation,
+)
 from field_shift.profile import FieldProfile, IntakeTurn
 from field_shift.settings import Settings, get_settings
 
@@ -160,17 +164,21 @@ def build_workflow(
         }
 
     async def vegetation(ctx: Context, profile: FieldProfile) -> dict:
-        point = [profile.latitude, profile.longitude]
+        point = [profile.latitude, profile.longitude, profile.boundary]
         if ctx.state.get("vegetation") and ctx.state.get("vegetation_point") == point:
             return {"reused": True}
         since = date(settings.climate_end_year - settings.ndvi_years + 1, 1, 1)
-        observations = await fetch_ndvi(
-            client, profile.latitude, profile.longitude, since
-        )
-        summary = summarize_vegetation(observations)
+        if profile.boundary:
+            pixels = await fetch_field_ndvi(client, profile.boundary, since)
+            summary = summarize_field(pixels, profile.area_ha)
+        else:
+            observations = await fetch_ndvi(
+                client, profile.latitude, profile.longitude, since
+            )
+            summary = summarize_vegetation(observations)
         ctx.state["vegetation"] = summary.model_dump(mode="json")
         ctx.state["vegetation_point"] = point
-        return {"observations": summary.observations}
+        return {"observations": summary.observations, "pixels": summary.pixels}
 
     async def soil(ctx: Context, profile: FieldProfile) -> dict:
         point = [profile.latitude, profile.longitude]

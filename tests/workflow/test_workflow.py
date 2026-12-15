@@ -128,3 +128,26 @@ async def test_a_later_change_of_priorities_reuses_the_nasa_data(
         == 1.0
     )
     assert reply_text(second) == "relatório 2"
+
+
+async def test_a_field_boundary_averages_the_pixels_inside_it(
+    replay_settings: Settings,
+) -> None:
+    square = [
+        [-12.793, -56.207],
+        [-12.793, -56.193],
+        [-12.807, -56.193],
+        [-12.807, -56.207],
+    ]
+    with_boundary = PROFILE | {"latitude": -13.0, "boundary": square}
+    models = _models([READY], [with_boundary])
+
+    run = await Conversation(build_workflow(replay_settings, models)).say("...")
+
+    analysis = json.loads(run.state["analysis_json"])
+    assert analysis["perfil"]["latitude"] == DEMO_LAT  # centroid, not the model's
+    assert analysis["vegetacao"]["pixels"] == 39
+    assert analysis["vegetacao"]["area_ha"] == 236.3
+    assert run.outputs_of("vegetation") == [
+        {"observations": analysis["vegetacao"]["observations"], "pixels": 39}
+    ]

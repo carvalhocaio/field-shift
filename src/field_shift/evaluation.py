@@ -32,6 +32,8 @@ from google.adk.evaluation.eval_case import (
 from google.adk.evaluation.eval_metrics import EvalMetric, EvalStatus
 from google.adk.evaluation.evaluator import EvaluationResult, PerInvocationResult
 
+from field_shift.profile import FieldProfile
+
 HIGH = 0.7
 LOW = 0.3
 EXPECTATION_AUTHOR = "expected_profile"
@@ -90,6 +92,12 @@ def check_profile(profile: dict[str, Any], expected: dict[str, Any]) -> list[str
             f"coordinates_source {profile['coordinates_source']!r} != "
             f"{expected['coordinates_source']!r}"
         )
+    if "boundary_vertices" in expected:
+        got = len(profile.get("boundary") or [])
+        if got != expected["boundary_vertices"]:
+            failures.append(
+                f"contorno com {got} vértices != {expected['boundary_vertices']}"
+            )
     if "near" in expected:
         lat, lon, tolerance = expected["near"]
         if (
@@ -101,6 +109,15 @@ def check_profile(profile: dict[str, Any], expected: dict[str, Any]) -> list[str
                 f"longe de ({lat}, {lon}) ± {tolerance}°"
             )
     return failures
+
+
+def _as_validated(raw: dict[str, Any]) -> dict[str, Any]:
+    """The profile as the graph uses it (with a boundary, the point is its
+    centroid); the raw output if it does not validate."""
+    try:
+        return FieldProfile.model_validate(raw).model_dump(mode="json")
+    except ValueError:
+        return raw
 
 
 def check_turn(
@@ -147,7 +164,7 @@ def profile_extraction_score(
         else:
             failures = check_turn(
                 json.loads(decisions[-1]).get("status", ""),
-                json.loads(extracted[-1]) if extracted else None,
+                _as_validated(json.loads(extracted[-1])) if extracted else None,
                 expected,
             )
             checks = len(expected) + ("status" not in expected)

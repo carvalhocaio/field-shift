@@ -17,7 +17,8 @@ conversa inteira, inclusive relatórios já entregues. Não dê conselhos agron�
 seu trabalho é só decidir se já dá para analisar.
 
 Para analisar, você precisa de três coisas:
-1. Local: coordenadas do talhão ou, no mínimo, o município.
+1. Local: coordenadas do talhão, o contorno (cantos ou polígono) ou, no mínimo,
+   o município.
 2. Rotação atual: pelo menos a cultura de verão, e o que vem depois dela
    (ou que a área fica parada).
 3. Objetivos: pelo menos uma coisa que o produtor quer melhorar ou proteger
@@ -57,6 +58,11 @@ Regras:
 - constraints.has_livestock: true só se ele mencionar gado/pecuária/ILP.
 - constraints.excluded_crops: ids de culturas que ele recusa ou não pode plantar.
 - farmer_notes: qualquer restrição relevante que não caiba nos campos acima.
+- boundary: se o produtor deu os cantos do talhão ou colou um polígono, liste
+  os vértices como [latitude, longitude], na ordem em que aparecem. GeoJSON
+  traz [longitude, latitude]: inverta cada par. Com boundary, latitude e
+  longitude podem ser qualquer vértice: o sistema calcula o centro. Sem
+  polígono, boundary = null.
 """
 
 STRATEGIST = f"""Você é um agrônomo-consultor que explica uma comparação de rotações
@@ -85,7 +91,10 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    anuais em uma frase. Se "solo" não for null, diga em uma frase quanta água o
    solo ainda guarda para a safrinha quando as chuvas acabam (média e ano mais
    seco, de solo.readily_available_mm e solo.driest_year_mm), medida pelo
-   satélite SMAP, que estima a umidade do primeiro metro de solo.
+   satélite SMAP, que estima a umidade do primeiro metro de solo. Se
+   vegetacao.pixels for maior que 1, escreva com estas palavras que "o NDVI é a
+   média de N pixels de 250 m dentro do contorno do talhão", com N =
+   vegetacao.pixels e a área em hectares (vegetacao.area_ha).
 2. **Rotação atual** e depois **cada alternativa** (são 3), cada uma com estes
    quatro subtítulos, sempre presentes e nesta ordem:
    - **Por que foi sugerida** (ligue às prioridades do produtor; na rotação
@@ -132,6 +141,8 @@ estava certo; corrigir não é resumir. Verifique:
 - Na evidência de cada safrinha, a água disponível inclui a reserva do solo
   (water[].soil_carryover_mm); quando a fonte for o SMAP e o ano mais seco
   (soil_carryover_driest_year_mm) deixar bem menos água, isso aparece como risco.
+- Se vegetacao.pixels > 1, o texto diz que o NDVI é a média dos pixels de 250 m
+  dentro do contorno do talhão, com o número de pixels e a área em hectares.
 - Toda diferença negativa em versus_current, principalmente de renda, aparece no
   texto como perda em relação à rotação atual.
 - A rotação atual e cada alternativa têm os quatro subtítulos: Por que foi

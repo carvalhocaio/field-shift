@@ -289,6 +289,48 @@
         "user_id": "eval",
         "state": {}
       }
+    },
+    {
+      "eval_id": "lucas_contorno_geojson",
+      "rubrics": [
+        {
+          "rubric_id": "ndvi_do_contorno",
+          "rubric_content": {
+            "text_property": "O relatório diz que o NDVI é a média dos pixels dentro do contorno do talhão e informa a área do talhão (cerca de 236 ha)."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "conversation": [
+        {
+          "invocation_id": "lucas_contorno_geojson-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Segue o contorno do meu talhão em Lucas do Rio Verde, MT, exportado do GPS: {\"type\": \"Polygon\", \"coordinates\": [[[-56.207, -12.793], [-56.193, -12.793], [-56.193, -12.807], [-56.207, -12.807], [-56.207, -12.793]]]} Planto soja e depois milho safrinha. Quero mais palhada e menos nematoide. Não tenho gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"has_livestock\": false, \"high_priorities\": [\"solo\", \"pragas\"], \"coordinates_source\": \"informado\", \"boundary_vertices\": 4, \"near\": [-12.8, -56.2, 0.002]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
     }
   ]
 }

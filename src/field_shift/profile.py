@@ -1,7 +1,8 @@
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
+from field_shift.domain.field import area_ha, centroid
 from field_shift.domain.rotations import Constraints, Priorities, RotationSystem
 
 
@@ -22,6 +23,42 @@ class FieldProfile(BaseModel):
     farmer_notes: str = Field(
         "", description="Restrições ou contexto que o catálogo não captura"
     )
+    # list[list[float]], not tuples: Gemini's response schema rejects
+    # prefixItems. Pairs are checked in the validator below.
+    boundary: list[list[float]] | None = Field(
+        None,
+        description=(
+            "Contorno do talhão como lista de vértices [latitude, longitude], "
+            "só se o produtor informou os cantos ou um polígono (GeoJSON vem "
+            "como [longitude, latitude]: inverta). null se deu só um ponto."
+        ),
+    )
+
+    @model_validator(mode="after")
+    def _point_is_the_boundary_centroid(self) -> "FieldProfile":
+        """With a boundary, the point used for climate and soil is its
+        centroid, computed here rather than trusted to the model."""
+        if self.boundary and any(len(vertex) != 2 for vertex in self.boundary):
+            self.boundary = None
+        if (
+            self.boundary
+            and len(self.boundary) > 3
+            and self.boundary[0] == self.boundary[-1]
+        ):
+            self.boundary = self.boundary[:-1]  # GeoJSON closes the ring
+        if self.boundary:
+            try:
+                lat, lon = centroid([tuple(v) for v in self.boundary])
+            except ValueError:
+                self.boundary = None
+                return self
+            self.latitude, self.longitude = round(lat, 5), round(lon, 5)
+            self.coordinates_source = "informado"
+        return self
+
+    @property
+    def area_ha(self) -> float | None:
+        return area_ha([tuple(v) for v in self.boundary]) if self.boundary else None
 
 
 class IntakeTurn(BaseModel):

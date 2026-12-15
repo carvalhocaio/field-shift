@@ -1,0 +1,81 @@
+import pytest
+
+from field_shift.domain.field import area_ha, centroid, contains, sinusoidal_to_latlon
+from field_shift.profile import FieldProfile
+
+# ~1.55 x 1.52 km around the demo point
+SQUARE = [
+    (-12.793, -56.207),
+    (-12.793, -56.193),
+    (-12.807, -56.193),
+    (-12.807, -56.207),
+]
+
+
+def test_area_and_centroid_of_a_square_field() -> None:
+    assert area_ha(SQUARE) == pytest.approx(236.3, abs=0.5)
+    lat, lon = centroid(SQUARE)
+    assert (lat, lon) == pytest.approx((-12.8, -56.2), abs=1e-6)
+
+
+def test_a_geojson_closing_vertex_does_not_change_anything() -> None:
+    assert area_ha([*SQUARE, SQUARE[0]]) == pytest.approx(area_ha(SQUARE))
+
+
+def test_points_inside_and_outside_an_l_shaped_field() -> None:
+    l_shape = [(0, 0), (0, 2), (1, 2), (1, 1), (2, 1), (2, 0)]
+
+    assert contains(l_shape, (0.5, 1.5))
+    assert contains(l_shape, (1.5, 0.5))
+    assert not contains(l_shape, (1.5, 1.5))
+
+
+def test_sinusoidal_round_trip_at_the_equator() -> None:
+    assert sinusoidal_to_latlon(0.0, 0.0) == (0.0, 0.0)
+
+
+def test_with_a_boundary_the_profile_point_is_its_centroid() -> None:
+    profile = FieldProfile(
+        field_name="T",
+        latitude=-13.5,  # whatever the model said
+        longitude=-55.0,
+        coordinates_source="estimado pelo municipio",
+        current_rotation={"verao": "soja"},
+        priorities={},
+        constraints={},
+        boundary=SQUARE,
+    )
+
+    assert (profile.latitude, profile.longitude) == pytest.approx((-12.8, -56.2))
+    assert profile.coordinates_source == "informado"
+    assert profile.area_ha == pytest.approx(236.3, abs=0.5)
+
+
+def test_a_degenerate_boundary_is_dropped_instead_of_failing() -> None:
+    profile = FieldProfile(
+        field_name="T",
+        latitude=-12.8,
+        longitude=-56.2,
+        coordinates_source="informado",
+        current_rotation={"verao": "soja"},
+        priorities={},
+        constraints={},
+        boundary=[(-12.8, -56.2), (-12.8, -56.2), (-12.8, -56.2)],
+    )
+
+    assert profile.boundary is None
+
+
+def test_the_closing_vertex_of_a_geojson_ring_is_dropped() -> None:
+    profile = FieldProfile(
+        field_name="T",
+        latitude=-12.8,
+        longitude=-56.2,
+        coordinates_source="informado",
+        current_rotation={"verao": "soja"},
+        priorities={},
+        constraints={},
+        boundary=[list(v) for v in [*SQUARE, SQUARE[0]]],
+    )
+
+    assert len(profile.boundary) == 4

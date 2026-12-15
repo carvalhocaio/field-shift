@@ -49,9 +49,7 @@ class JsonClient:
             transport=self._transport,
             headers={"Accept": "application/json"},
         ) as client:
-            response = await client.get(url, params=params)
-            response.raise_for_status()
-            payload = response.json()
+            payload = json.loads(await self._fetch_text(client, url, params=params))
 
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(payload, separators=(",", ":")))
@@ -103,15 +101,18 @@ class JsonClient:
 
     @staticmethod
     async def _fetch_text(
-        client: httpx.AsyncClient, url: str, attempts: int = 7
+        client: httpx.AsyncClient,
+        url: str,
+        attempts: int = 7,
+        params: dict[str, Any] | None = None,
     ) -> str:
         """Retries 5xx, 429, 403 and network errors with jittered backoff,
-        honoring Retry-After: GES DISC answers 503 when busy and the Earthdata
-        cloud OPeNDAP an occasional 403 under load."""
+        honoring Retry-After: GES DISC answers 503 when busy, the Earthdata
+        cloud OPeNDAP an occasional 403 under load and ORNL a 502."""
         for attempt in range(attempts):
             delay = min(60.0, 2.0 * 2**attempt) * (0.5 + random.random())
             try:
-                response = await client.get(url)
+                response = await client.get(url, params=params)
             except httpx.TransportError:
                 if attempt == attempts - 1:
                     raise

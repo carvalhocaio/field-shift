@@ -135,6 +135,14 @@ satélite SMAP num modelo de solo: a umidade da zona radicular menos o ponto de 
 primeiro mês da safrinha com balanço hídrico negativo. No talhão de exemplo são cerca de 91 mm em maio, na média,
 e 67 mm no ano mais seco. Sem o SMAP, o agente volta aos 80 mm e avisa nas lacunas.
 
+**Ponto ou contorno.** O produtor pode dar um ponto, o município ou o contorno do talhão (os cantos, ou um
+GeoJSON exportado do GPS ou do Google Earth). Com contorno, o agente pede ao MODIS uma grade em volta do talhão e
+faz a média, data a data, dos pixels de 250 m cujo centro cai dentro do polígono. No talhão de teste de 236 ha são
+39 pixels. Ele também conta os pixels de dentro que não têm ciclo de lavoura (uma reserva, a sede ou um contorno
+largo demais) e avisa nas lacunas. Chuva (IMERG, 10 km), solo (SMAP, 9 km) e temperatura (POWER, 50 km) usam o
+centroide do polígono, calculado pelo código e não pelo LLM: um talhão típico cabe num único pixel desses
+produtos.
+
 Duas checagens usam o satélite contra o que o produtor declarou:
 
 - **Calendário:** os meses no meio de cada ciclo precisam aparecer verdes no NDVI e os meses de pousio declarados
@@ -281,11 +289,12 @@ src/field_shift/
     ├── climate.py        # climatologia, ET₀, veranicos, início das chuvas
     ├── vegetation.py     # resumo do NDVI
     ├── soil.py           # água prontamente disponível para a safrinha (SMAP)
+    ├── field.py          # contorno do talhão: área, centroide, pixels dentro
     ├── crops.yaml        # catálogo curado + regras regionais
     ├── crops.py
     └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
 evals/
-├── field_shift.evalset.json   # 6 talhões com pedidos completos numa só mensagem
+├── field_shift.evalset.json   # 7 talhões com pedidos completos numa só mensagem
 ├── eval_config.json           # métrica do perfil + rubricas julgadas por LLM
 ├── conversa.evalset.json      # 4 conversas de vários turnos
 └── conversa_config.json       # status de cada turno + perfil final
@@ -341,7 +350,7 @@ São dois conjuntos (`make eval` roda os dois; `make eval-report` e `make eval-c
 | `fora_do_tema` | Pergunta sobre preço da soja: explica o que faz em vez de analisar |
 | `muda_prioridade_depois_do_relatorio` | Depois do relatório, "renda é o que mais importa" atualiza o perfil e mantém o resto |
 
-Os seis casos de relatório cobrem pedidos e lugares diferentes:
+Os sete casos de relatório cobrem pedidos e lugares diferentes:
 
 | Caso | Local | O que testa |
 |---|---|---|
@@ -351,6 +360,7 @@ Os seis casos de relatório cobrem pedidos e lugares diferentes:
 | `luis_eduardo_magalhaes_seca` | Luís Eduardo Magalhães, BA | Só soja e pousio; medo de faltar água na safrinha |
 | `primavera_sem_coordenadas` | Primavera do Leste, MT | Sem coordenadas: precisa estimar e avisar |
 | `ponto_urbano` | Sorriso, MT (centro da cidade) | O pixel não é lavoura: o relatório precisa alertar |
+| `lucas_contorno_geojson` | Lucas do Rio Verde, MT | GeoJSON colado na conversa: inverter [lon, lat], 4 vértices, NDVI médio do contorno e área |
 
 **Histórico.** A avaliação já pegou problemas reais, que os testes offline não pegariam:
 
@@ -364,6 +374,10 @@ Os seis casos de relatório cobrem pedidos e lugares diferentes:
 | 6 | Conversa 4/4, relatório 6/6 | Com o GPM IMERG, 7 dos 10 talhões caíram para o POWER sem dizer por quê: a GES DISC respondeu 503 a 154 de 254 requisições, porque os dois conjuntos em paralelo abriam até 48 conexões. | Limite de conexões por processo, novas tentativas com espera e motivo do fallback no log. |
 | 7 | **Conversa 4/4, relatório 6/6** | Nada; todos os talhões com chuva do IMERG. | |
 | 8 | **Conversa 4/4, relatório 6/6** | Nada; todos os talhões com chuva do IMERG e água no solo do SMAP. | |
+| 9 | Relatório 0/7 | Com o contorno do talhão, o schema do perfil tinha uma tupla (`prefixItems`), que o Gemini recusa. Os testes offline não pegaram porque o LLM roteirizado não envia schema. | `list[list[float]]` e um teste que converte os schemas como o Gemini. |
+| 10 | Relatório 6/7 | O caso do GeoJSON: o `extract` manteve o vértice que fecha o anel (5 em vez de 4), e o relatório não disse que o NDVI é a média dos pixels. | O perfil descarta o vértice repetido; frase exigida pelo estrategista e conferida pelo revisor. |
+| 11 | Relatório 6/7 | A API do MODIS (ORNL) respondeu 502 no caso com coordenadas estimadas, que sempre busca um ponto novo. | O cliente JSON ganhou as mesmas novas tentativas do cliente de texto. |
+| 12 | **Conversa 4/4, relatório 7/7** | Nada. | |
 
 ## Limitações conhecidas
 
@@ -395,7 +409,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] SMAP (umidade do solo observada) para medir a reserva de água que sobra para a safrinha
 - [ ] IMERG diário para o início das chuvas e os veranicos, quando o serviço de séries (data rods) da GES DISC voltar
 - [ ] GRACE-FO para a tendência de água subterrânea, como contexto para irrigação
-- [ ] Polígono do talhão no lugar de um ponto: média de vários pixels de NDVI, ou HLS (Landsat + Sentinel, 30 m)
+- [x] Contorno do talhão no lugar de um ponto: média dos pixels de NDVI de 250 m dentro do polígono
+- [ ] HLS (Landsat + Sentinel-2, 30 m) para talhões pequenos e para ver manchas dentro do talhão
 
 **4. Agronomia**
 - [ ] Análise de solo e laudo nematológico informados pelo produtor

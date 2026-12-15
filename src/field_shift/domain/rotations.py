@@ -19,14 +19,15 @@ from field_shift.domain.crops import (
     regional_rules,
 )
 from field_shift.domain.soil import SoilWater
-from field_shift.domain.vegetation import VegetationSummary
+from field_shift.domain.vegetation import (
+    VegetationSummary,
+    looks_like_cropland,
+)
 
 EFFECTIVE_RAIN = 0.8
 SAFRINHA_SOIL_CARRYOVER_MM = 80.0
 """Water stored in the profile at the end of the rains that a second crop can use."""
 WATER_RISK_RATIO = 0.8
-CROPLAND_PEAK_NDVI = 0.6
-CROPLAND_AMPLITUDE_NDVI = 0.25
 """An annual-crop pixel greens up in the rains and browns in the dry season;
 one that never greens (city, road) or never browns (forest) is not a field."""
 MAX_TRANSITION_OVERLAP = 1
@@ -120,14 +121,6 @@ class Comparison(BaseModel):
     """Risks that every compared rotation shares (usually from the summer crop
     they all keep), lifted out so the report states them once."""
     data_gaps: list[str]
-
-
-def looks_like_cropland(vegetation: VegetationSummary) -> bool:
-    values = vegetation.monthly_ndvi.values()
-    return (
-        max(values) >= CROPLAND_PEAK_NDVI
-        and max(values) - min(values) >= CROPLAND_AMPLITUDE_NDVI
-    )
 
 
 def occupied_months(system: RotationSystem) -> dict[str, list[int]]:
@@ -434,6 +427,13 @@ def compare(
             f"{max(values):.2f} ao longo do ano, sem o ciclo verde-seco de uma "
             "lavoura anual: o pixel pode "
             "ser cidade, estrada ou mata. Conferir as coordenadas."
+        )
+    if vegetation and vegetation.pixels_not_cropland:
+        gaps.append(
+            f"{vegetation.pixels_not_cropland} dos {vegetation.pixels} pixels de "
+            "250 m dentro do contorno do talhão não têm o ciclo de uma lavoura "
+            "anual (reserva, sede, estrada ou contorno desenhado largo demais). "
+            "O NDVI médio mistura essas áreas."
         )
     if climate.rainy_season is None:
         gaps.append("Não foi possível estimar o início das chuvas por ano.")
