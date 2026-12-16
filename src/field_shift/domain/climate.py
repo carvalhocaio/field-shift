@@ -256,3 +256,28 @@ def with_satellite_rain(
             "power_annual_rain_mm": summary.annual_rain_mm,
         }
     )
+
+
+DRY_WINTER_MM = 40.0
+"""Mean June-August rain below which a point has the Cerrado's dry winter.
+Recorded Cerrado fields get 4 to 14 mm a month in those months."""
+
+
+def calendar_warning(climate: ClimateSummary) -> str | None:
+    """Why the catalog's Cerrado calendar (rainy summer, safrinha until the
+    dry season, dry winter fallow) may not hold here, or None if it does."""
+    if climate.latitude >= 0:
+        return (
+            "O ponto fica no hemisfério norte, onde as estações são invertidas: "
+            "o calendário do catálogo, que é o do Cerrado, não vale aqui."
+        )
+    winter = fmean(climate.month(m).rain_mm for m in (6, 7, 8))
+    if winter < DRY_WINTER_MM:
+        return None
+    return (
+        "O catálogo usa o calendário do Cerrado: verão chuvoso e inverno seco, com "
+        f"menos de {DRY_WINTER_MM:.0f} mm por mês de junho a agosto. Aqui chovem "
+        f"{winter:.0f} mm por mês nesses meses, então as janelas de plantio e o "
+        "pousio de inverno podem ser outros, e culturas de inverno (trigo, aveia) "
+        "não estão no catálogo. Use a comparação com cautela."
+    )

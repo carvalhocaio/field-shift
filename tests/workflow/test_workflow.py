@@ -151,3 +151,32 @@ async def test_a_field_boundary_averages_the_pixels_inside_it(
     assert run.outputs_of("vegetation") == [
         {"observations": analysis["vegetacao"]["observations"], "pixels": 39}
     ]
+
+
+async def test_a_crop_outside_the_catalog_is_named_not_asked_again(
+    replay_settings: Settings,
+) -> None:
+    wheat = PROFILE | {
+        "current_rotation": {"verao": "soja"},
+        "unknown_crops": ["trigo"],
+    }
+    models = _models([READY], [wheat])
+
+    run = await Conversation(build_workflow(replay_settings, models)).say("...")
+
+    reply = reply_text(run)
+    assert "Ainda não sei avaliar trigo" in reply
+    assert "Milho safrinha" in reply
+    assert run.outputs_of("climate") == []
+
+
+async def test_a_northern_hemisphere_field_stops_before_the_nasa_data(
+    replay_settings: Settings,
+) -> None:
+    iowa = PROFILE | {"latitude": 42.03, "longitude": -93.62}
+    models = _models([READY], [iowa])
+
+    run = await Conversation(build_workflow(replay_settings, models)).say("...")
+
+    assert "hemisfério norte" in reply_text(run)
+    assert run.outputs_of("climate") == []

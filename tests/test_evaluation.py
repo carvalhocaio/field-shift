@@ -113,3 +113,16 @@ def test_a_case_that_expects_a_question_fails_when_the_intake_goes_ahead() -> No
 
     assert check_turn("perguntar", None, {"status": "perguntar"}) == []
     assert check_turn("pronto", PROFILE, {"status": "perguntar"})
+
+
+def test_crops_outside_the_catalog_and_the_reply_are_checked() -> None:
+    from field_shift.evaluation import check_turn
+
+    wheat = PROFILE | {"unknown_crops": ["Trigo de sequeiro"]}
+
+    assert check_turn("pronto", wheat, {"unknown_crops": ["trigo"]}) == []
+    assert check_turn("pronto", PROFILE, {"unknown_crops": ["trigo"]})
+    assert check_turn("pronto", wheat, {"unknown_crops": []})
+    asked = {"reply_contains": "não sei avaliar trigo"}
+    assert check_turn("pronto", wheat, asked, "Ainda não sei avaliar trigo: …") == []
+    assert check_turn("pronto", wheat, asked, "Aqui está o relatório")

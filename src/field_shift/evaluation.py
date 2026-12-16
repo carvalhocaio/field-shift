@@ -13,6 +13,10 @@ JSON object with any of these keys:
     low_priorities        priority names that must weigh <= 0.3
     coordinates_source    "informado" / "estimado pelo municipio"
     near                  [latitude, longitude, tolerance in degrees]
+    boundary_vertices     number of vertices in the field contour
+    unknown_crops         crops outside the catalog the profile must list (each
+                          a case-insensitive substring); [] means none
+    reply_contains        text the agent's reply to this turn must contain
     status                "perguntar" (the intake must ask) / "pronto"
 
 The intake node decides ({"status", "pergunta"}) and, when it goes ahead, the
@@ -98,6 +102,16 @@ def check_profile(profile: dict[str, Any], expected: dict[str, Any]) -> list[str
             failures.append(
                 f"contorno com {got} vértices != {expected['boundary_vertices']}"
             )
+    if "unknown_crops" in expected:
+        got = [c.lower() for c in profile.get("unknown_crops") or []]
+        wanted = [c.lower() for c in expected["unknown_crops"]]
+        if not wanted and got:
+            failures.append(f"culturas fora do catálogo {got} != []")
+        failures += [
+            f"{name!r} não está em unknown_crops {got}"
+            for name in wanted
+            if not any(name in crop for crop in got)
+        ]
     if "near" in expected:
         lat, lon, tolerance = expected["near"]
         if (
@@ -111,6 +125,11 @@ def check_profile(profile: dict[str, Any], expected: dict[str, Any]) -> list[str
     return failures
 
 
+def _final_text(invocation: Invocation) -> str:
+    content = invocation.final_response
+    return "".join(p.text or "" for p in (content.parts or [])) if content else ""
+
+
 def _as_validated(raw: dict[str, Any]) -> dict[str, Any]:
     """The profile as the graph uses it (with a boundary, the point is its
     centroid); the raw output if it does not validate."""
@@ -121,14 +140,20 @@ def _as_validated(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def check_turn(
-    status: str, profile: dict[str, Any] | None, expected: dict[str, Any]
+    status: str,
+    profile: dict[str, Any] | None,
+    expected: dict[str, Any],
+    reply: str = "",
 ) -> list[str]:
-    """Checks the intake decision, then the extracted profile if any."""
+    """Checks the intake decision and the reply, then the extracted profile."""
     expected = dict(expected)
     wanted_status = expected.pop("status", "pronto")
     failures = []
     if status != wanted_status:
         failures.append(f"status {status!r} != {wanted_status!r}")
+    wanted_reply = expected.pop("reply_contains", None)
+    if wanted_reply is not None and wanted_reply.lower() not in reply.lower():
+        failures.append(f"a resposta não contém {wanted_reply!r}")
     if not expected:
         return failures
     if profile is None:
@@ -166,6 +191,7 @@ def profile_extraction_score(
                 json.loads(decisions[-1]).get("status", ""),
                 _as_validated(json.loads(extracted[-1])) if extracted else None,
                 expected,
+                _final_text(actual),
             )
             checks = len(expected) + ("status" not in expected)
             score = max(0.0, 1 - len(failures) / checks)

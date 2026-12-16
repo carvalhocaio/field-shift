@@ -203,6 +203,95 @@
         "user_id": "eval",
         "state": {}
       }
+    },
+    {
+      "eval_id": "cultura_fora_do_catalogo",
+      "conversation": [
+        {
+          "invocation_id": "cultura_fora_do_catalogo-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Talhão em Rio Verde, GO (-17.7, -51.1). Planto soja no verão e trigo de sequeiro depois. Quero renda e cobertura de solo."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"pronto\", \"unknown_crops\": [\"trigo\"], \"reply_contains\": \"não sei avaliar trigo\"}"
+                  }
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "invocation_id": "cultura_fora_do_catalogo-2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Pode considerar como pousio."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"pronto\", \"current_rotation\": {\"verao\": \"soja\", \"safrinha\": null, \"entressafra\": null}, \"unknown_crops\": []}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "hemisferio_norte",
+      "conversation": [
+        {
+          "invocation_id": "hemisferio_norte-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Tenho um talhão perto de Ames, Iowa, EUA (42.03, -93.62). Planto soja no verão e deixo em pousio depois. Quero melhorar o solo e a renda."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"pronto\", \"near\": [42.03, -93.62, 0.01], \"reply_contains\": \"hemisfério norte\"}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
     }
   ]
 }

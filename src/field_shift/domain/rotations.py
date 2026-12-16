@@ -10,7 +10,7 @@ from itertools import product
 
 from pydantic import BaseModel, Field
 
-from field_shift.domain.climate import POWER_SOURCE, ClimateSummary
+from field_shift.domain.climate import POWER_SOURCE, ClimateSummary, calendar_warning
 from field_shift.domain.crops import (
     Crop,
     Slot,
@@ -20,6 +20,7 @@ from field_shift.domain.crops import (
 )
 from field_shift.domain.soil import SoilWater
 from field_shift.domain.vegetation import (
+    MODIS_PIXEL_HA,
     VegetationSummary,
     looks_like_cropland,
 )
@@ -412,15 +413,19 @@ def compare(
         if len(chosen) == alternatives:
             break
 
+    warning = calendar_warning(climate)
     gaps = [
+        *([warning] if warning else []),
         "Sem análise de solo do talhão (textura, MO, P/K, nematoides): pesos de "
         "solo e pragas são genéricos do catálogo.",
-        "NASA POWER tem grade de ~0,5° (~50 km): chuva local pode diferir; "
-        "comparar com pluviômetro da fazenda.",
+        "Início das chuvas e veranicos vêm do NASA POWER, com grade de ~0,5° "
+        "(~50 km): comparar com o pluviômetro da fazenda.",
         "NDVI MODIS de 250 m mistura talhões vizinhos, estradas e reservas.",
         "Renda é um índice relativo do catálogo, sem preços nem custos atuais.",
     ]
-    if vegetation and not looks_like_cropland(vegetation):
+    # The cropland test expects the Cerrado's bare dry season; where winter
+    # crops keep the field green it would call a farm a forest.
+    if vegetation and not warning and not looks_like_cropland(vegetation):
         values = vegetation.monthly_ndvi.values()
         gaps.append(
             f"O NDVI médio do ponto varia só entre {min(values):.2f} e "
@@ -434,6 +439,12 @@ def compare(
             "250 m dentro do contorno do talhão não têm o ciclo de uma lavoura "
             "anual (reserva, sede, estrada ou contorno desenhado largo demais). "
             "O NDVI médio mistura essas áreas."
+        )
+    if vegetation and vegetation.area_ha and vegetation.area_ha < MODIS_PIXEL_HA:
+        gaps.append(
+            f"O talhão tem {vegetation.area_ha:.1f} ha, menos que um pixel do "
+            f"MODIS ({MODIS_PIXEL_HA:.1f} ha): o NDVI vem do pixel mais próximo "
+            "do centro e inclui áreas vizinhas, então diz pouco sobre este talhão."
         )
     if climate.rainy_season is None:
         gaps.append("Não foi possível estimar o início das chuvas por ano.")

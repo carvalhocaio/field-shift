@@ -353,6 +353,8 @@ São dois conjuntos (`make eval` roda os dois; `make eval-report` e `make eval-c
 | `falta_a_rotacao` | Pergunta só o que falta (a rotação), sem pedir de novo local e objetivos |
 | `fora_do_tema` | Pergunta sobre preço da soja: explica o que faz em vez de analisar |
 | `muda_prioridade_depois_do_relatorio` | Depois do relatório, "renda é o que mais importa" atualiza o perfil e mantém o resto |
+| `cultura_fora_do_catalogo` | "Soja e trigo de sequeiro": nomeia o trigo como fora do catálogo em vez de trocá-lo em silêncio; "pode considerar como pousio" segue com soja → pousio |
+| `hemisferio_norte` | Talhão em Iowa: para antes de buscar dados e explica que o calendário é o do Cerrado |
 
 Os sete casos de relatório cobrem pedidos e lugares diferentes:
 
@@ -365,6 +367,8 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | `primavera_sem_coordenadas` | Primavera do Leste, MT | Sem coordenadas: precisa estimar e avisar |
 | `ponto_urbano` | Sorriso, MT (centro da cidade) | O pixel não é lavoura: o relatório precisa alertar |
 | `lucas_contorno_geojson` | Lucas do Rio Verde, MT | GeoJSON colado na conversa: inverter [lon, lat], 4 vértices, NDVI médio do contorno e área |
+| `guarapuava_inverno_chuvoso` | Entre Rios, Guarapuava, PR | Fora do Cerrado, com inverno chuvoso: o relatório abre avisando que o calendário pode não valer |
+| `talhao_menor_que_pixel` | Lucas do Rio Verde, MT | Talhão de 2,7 ha, menor que um pixel do MODIS (5,4 ha): o NDVI inclui a vizinhança |
 
 **Histórico.** A avaliação já pegou problemas reais, que os testes offline não pegariam:
 
@@ -382,6 +386,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 10 | Relatório 6/7 | O caso do GeoJSON: o `extract` manteve o vértice que fecha o anel (5 em vez de 4), e o relatório não disse que o NDVI é a média dos pixels. | O perfil descarta o vértice repetido; frase exigida pelo estrategista e conferida pelo revisor. |
 | 11 | Relatório 6/7 | A API do MODIS (ORNL) respondeu 502 no caso com coordenadas estimadas, que sempre busca um ponto novo. | O cliente JSON ganhou as mesmas novas tentativas do cliente de texto. |
 | 12 | **Conversa 4/4, relatório 7/7** | Nada. | |
+| 13 | **Conversa 6/6, relatório 9/9** | Nada nos casos de borda novos. Antes deles, testes ao vivo mostraram o agente analisando Iowa com o calendário do Cerrado, trocando trigo por pousio em silêncio e entrando em círculo com cana ("o que você planta no verão?"). | Parada no hemisfério norte, aviso de inverno chuvoso, `unknown_crops` no perfil, aviso de talhão menor que um pixel. |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -393,11 +398,15 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 
 ## Limitações conhecidas
 
-- **Calendário fixo do Cerrado**, só para o hemisfério sul. Outras regiões precisariam de slots derivados da
-  própria climatologia.
+- **Calendário fixo do Cerrado.** No hemisfério norte o agente não analisa; onde chove no inverno (mais de
+  40 mm por mês de junho a agosto) o relatório abre com um aviso. Outras regiões precisariam de slots
+  derivados da própria climatologia e de culturas de inverno (trigo, aveia).
+- **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
+  pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
 - **Catálogo indicativo.** Necessidade hídrica, palha, hospedabilidade e renda precisam ser validados com
   pesquisa local, como Embrapa e Fundação MT.
-- **Um ponto, não um talhão.** O POWER tem grade de ~50 km e o NDVI de 250 m mistura talhões vizinhos.
+- **Resolução dos satélites.** Chuva e solo vêm do centro do talhão (IMERG ~10 km, SMAP 9 km, POWER ~50 km), e
+  o NDVI de 250 m mistura talhões vizinhos; abaixo de 5,4 ha o talhão cabe dentro de um pixel.
 - **Sem análise de solo** (textura, MO, P/K, laudo nematológico) **e sem preços ou custos.**
 
 ## Roadmap
@@ -409,7 +418,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Medir a variação entre rodadas (`make eval-variacao`) e registrar a taxa de aprovação por rubrica
 - [x] CI no GitHub Actions com lint e testes offline
 - [x] Pedido incompleto: o intake pergunta o que falta
-- [ ] Casos de borda: ponto fora do Cerrado ou no hemisfério norte, cultura fora do catálogo
+- [x] Casos de borda: hemisfério norte, inverno chuvoso fora do Cerrado, cultura fora do catálogo, talhão menor que um pixel
 
 **2. Conversa**
 - [x] Intake em vários turnos, que pergunta o que faltar (local, rotação atual, objetivos) antes de buscar dados

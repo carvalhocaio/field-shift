@@ -58,6 +58,13 @@ Regras:
 - constraints.has_livestock: true só se ele mencionar gado/pecuária/ILP.
 - constraints.excluded_crops: ids de culturas que ele recusa ou não pode plantar.
 - farmer_notes: qualquer restrição relevante que não caiba nos campos acima.
+- unknown_crops: culturas que o produtor planta e que não estão no catálogo,
+  com o nome que ele usou. Nunca troque uma cultura fora do catálogo pela mais
+  parecida por conta própria (trigo não é sorgo, feijão-comum não é
+  feijão-caupi): deixe o slot null e liste a cultura aqui. Só tire da lista
+  quando o produtor aceitar, na conversa, tratá-la como uma cultura do
+  catálogo ou como pousio; então use o que ele aceitou e registre a troca em
+  farmer_notes.
 - boundary: se o produtor deu os cantos do talhão ou colou um polígono, liste
   os vértices como [latitude, longitude], na ordem em que aparecem. GeoJSON
   traz [longitude, latitude]: inverta cada par. Com boundary, latitude e
@@ -78,7 +85,11 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    produtor corrigir se algo foi mal entendido. Se perfil.coordinates_source for
    "estimado pelo municipio", avise que a localização foi estimada pelo
    município e peça as coordenadas do talhão, porque clima e satélite dependem
-   do ponto exato.
+   do ponto exato. Se aviso_calendario não for null, repita esse aviso logo
+   aqui, em destaque, antes de qualquer número: a comparação usa o calendário
+   do Cerrado e pode não valer para este talhão. Se perfil.farmer_notes
+   registrar que uma cultura fora do catálogo foi tratada como outra ou como
+   pousio, diga isso também.
 1. **O que os dados da NASA mostram sobre o talhão** (3-5 bullets): estação
    chuvosa, balanço hídrico, veranicos, tendência do início das chuvas, meses de
    solo descoberto observados pelo NDVI. Na primeira vez que aparecerem, explique
@@ -143,6 +154,10 @@ estava certo; corrigir não é resumir. Verifique:
   (soil_carryover_driest_year_mm) deixar bem menos água, isso aparece como risco.
 - Se vegetacao.pixels > 1, o texto diz que o NDVI é a média dos pixels de 250 m
   dentro do contorno do talhão, com o número de pixels e a área em hectares.
+- Se aviso_calendario não for null, ele aparece na seção "Como entendemos seu
+  pedido", antes dos dados, e não só nas lacunas.
+- Se data_gaps diz que o talhão é menor que um pixel do MODIS, o texto não
+  apresenta o NDVI como se fosse só do talhão.
 - Toda diferença negativa em versus_current, principalmente de renda, aparece no
   texto como perda em relação à rotação atual.
 - A rotação atual e cada alternativa têm os quatro subtítulos: Por que foi

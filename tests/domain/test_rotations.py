@@ -208,3 +208,33 @@ async def test_alternatives_state_their_gains_and_losses_against_the_current(
             alternative.scores["renda"] - result.current.scores["renda"], abs=0.011
         )
     assert any(a.versus_current["renda"] < 0 for a in result.alternatives)
+
+
+async def test_a_field_smaller_than_a_modis_pixel_is_reported_as_a_data_gap(
+    demo_climate, demo_vegetation
+) -> None:
+    small = demo_vegetation.model_copy(update={"area_ha": 2.7})
+
+    result = compare(CURRENT, demo_climate, small, Priorities(), Constraints())
+
+    [gap] = [g for g in result.data_gaps if "menos que um pixel" in g]
+    assert "2.7 ha" in gap
+
+
+async def test_a_wet_winter_puts_the_calendar_warning_first(
+    demo_climate, demo_vegetation
+) -> None:
+    wet = demo_climate.model_copy(
+        update={
+            "months": [
+                m.model_copy(update={"rain_mm": 120.0}) if m.month in (6, 7, 8) else m
+                for m in demo_climate.months
+            ]
+        }
+    )
+
+    result = compare(CURRENT, wet, demo_vegetation, Priorities(), Constraints())
+
+    assert "120 mm por mês" in result.data_gaps[0]
+    plain = compare(CURRENT, demo_climate, demo_vegetation, Priorities(), Constraints())
+    assert not any("calendário do Cerrado" in g for g in plain.data_gaps)

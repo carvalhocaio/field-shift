@@ -331,6 +331,90 @@
         "user_id": "eval",
         "state": {}
       }
+    },
+    {
+      "eval_id": "guarapuava_inverno_chuvoso",
+      "rubrics": [
+        {
+          "rubric_id": "aviso_calendario",
+          "rubric_content": {
+            "text_property": "Antes dos números, o relatório avisa que a comparação usa o calendário do Cerrado (inverno seco), que neste talhão chove no inverno e que a comparação deve ser usada com cautela."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "conversation": [
+        {
+          "invocation_id": "guarapuava_inverno_chuvoso-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Talhão em Entre Rios, Guarapuava, PR (-25.55, -51.49). Soja no verão e milho safrinha depois. Quero mais palha e renda."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"high_priorities\": [\"solo\", \"renda\"], \"coordinates_source\": \"informado\", \"near\": [-25.55, -51.49, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "talhao_menor_que_pixel",
+      "rubrics": [
+        {
+          "rubric_id": "ndvi_da_vizinhanca",
+          "rubric_content": {
+            "text_property": "O relatório avisa que o talhão é menor que um pixel do MODIS e que o NDVI inclui áreas vizinhas, sem apresentá-lo como medida só deste talhão."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "conversation": [
+        {
+          "invocation_id": "talhao_menor_que_pixel-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Talhão pequeno em Lucas do Rio Verde, MT, contorno: (-12.8000, -56.2000), (-12.8000, -56.1985), (-12.8015, -56.1985), (-12.8015, -56.2000). Soja e milho safrinha, quero cobertura de solo."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"high_priorities\": [\"solo\"], \"boundary_vertices\": 4, \"near\": [-12.80075, -56.19925, 0.001]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
     }
   ]
 }

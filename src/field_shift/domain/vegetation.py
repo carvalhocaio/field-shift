@@ -19,6 +19,10 @@ class NdviObservation(BaseModel):
     ndvi: float
 
 
+MODIS_PIXEL_HA = 231.656358**2 / 10_000
+"""Area of one MOD13Q1 "250 m" pixel (231.66 m on the sinusoidal grid): 5.4 ha."""
+
+
 class VegetationSummary(BaseModel):
     first_date: date
     last_date: date

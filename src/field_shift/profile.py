@@ -23,6 +23,14 @@ class FieldProfile(BaseModel):
     farmer_notes: str = Field(
         "", description="Restrições ou contexto que o catálogo não captura"
     )
+    unknown_crops: list[str] = Field(
+        default_factory=list,
+        description=(
+            "Culturas que o produtor planta e que não estão no catálogo, como ele "
+            "as chamou (ex.: 'trigo', 'cana-de-açúcar'). Vazia se ele já aceitou "
+            "tratá-las como outra cultura do catálogo ou como pousio."
+        ),
+    )
     # list[list[float]], not tuples: Gemini's response schema rejects
     # prefixItems. Pairs are checked in the validator below.
     boundary: list[list[float]] | None = Field(

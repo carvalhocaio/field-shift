@@ -80,3 +80,11 @@ def test_too_few_imerg_years_leave_the_power_climatology(demo_climate) -> None:
     one_year = {date(2020, m, 1): 100.0 for m in range(1, 13)}
 
     assert with_satellite_rain(demo_climate, one_year).rain_source == POWER_SOURCE
+
+
+async def test_the_cerrado_calendar_holds_only_with_a_dry_winter(demo_climate) -> None:
+    from field_shift.domain.climate import calendar_warning
+
+    assert calendar_warning(demo_climate) is None
+    north = demo_climate.model_copy(update={"latitude": 42.0})
+    assert "hemisfério norte" in calendar_warning(north)
