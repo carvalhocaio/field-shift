@@ -7,6 +7,8 @@ from importlib.resources import files
 import yaml
 from pydantic import BaseModel, Field
 
+from field_shift.domain.lab import Nematode
+
 
 class Slot(StrEnum):
     VERAO = "verao"
@@ -32,7 +34,18 @@ class Crop(BaseModel):
     forage: float
     nematode_suppressor: bool
     nematode_host: float = Field(ge=0, le=1)
+    """Root-lesion nematode (Pratylenchus brachyurus), the default species."""
+    heterodera_host: float = Field(ge=0, le=1)
+    meloidogyne_host: float = Field(ge=0, le=1)
     notes: list[str] = Field(default_factory=list)
+
+    def host(self, species: Nematode) -> float:
+        """How well this crop multiplies one of the scored nematode species."""
+        return {
+            Nematode.PRATYLENCHUS: self.nematode_host,
+            Nematode.HETERODERA: self.heterodera_host,
+            Nematode.MELOIDOGYNE: self.meloidogyne_host,
+        }[species]
 
 
 @lru_cache

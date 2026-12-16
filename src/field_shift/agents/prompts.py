@@ -58,6 +58,16 @@ Regras:
 - constraints.has_livestock: true só se ele mencionar gado/pecuária/ILP.
 - constraints.excluded_crops: ids de culturas que ele recusa ou não pode plantar.
 - farmer_notes: qualquer restrição relevante que não caiba nos campos acima.
+- soil_test: só se o produtor deu resultados de análise de solo; senão null.
+  Converta as unidades: matéria orgânica em g/dm³ ou g/kg vira % (divida por
+  10); potássio em cmolc/dm³ vira mg/dm³ (multiplique por 391). Deixe null o
+  que ele não informou. Não estime valores a partir da textura ou do município.
+- nematodes: um item por nematoide que o laudo detectou, com as contagens que
+  ele deu (por 10 g de raízes e/ou por 200 cm³ de solo). Espécies:
+  pratylenchus_brachyurus (nematoide das lesões), heterodera_glycines (de
+  cisto), meloidogyne (de galhas: M. javanica, M. incognita),
+  rotylenchulus_reniformis (reniforme), outro. Sem laudo, lista vazia; não
+  inclua nematoide que o produtor só suspeita, sem laudo.
 - unknown_crops: culturas que o produtor planta e que não estão no catálogo,
   com o nome que ele usou. Nunca troque uma cultura fora do catálogo pela mais
   parecida por conta própria (trigo não é sorgo, feijão-comum não é
@@ -89,7 +99,10 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    aqui, em destaque, antes de qualquer número: a comparação usa o calendário
    do Cerrado e pode não valer para este talhão. Se perfil.farmer_notes
    registrar que uma cultura fora do catálogo foi tratada como outra ou como
-   pousio, diga isso também.
+   pousio, diga isso também. Se perfil.nematodes não estiver vazio, cite cada
+   nematoide do laudo com as contagens e diga que a nota de pragas usa essas
+   espécies. Se perfil.soil_test existir, cite os valores informados (argila,
+   MO, pH, V%, P, K) em uma linha, sem recomendar doses de corretivo ou adubo.
 1. **O que os dados da NASA mostram sobre o talhão** (3-5 bullets): estação
    chuvosa, balanço hídrico, veranicos, tendência do início das chuvas, meses de
    solo descoberto observados pelo NDVI. Na primeira vez que aparecerem, explique
@@ -154,6 +167,13 @@ estava certo; corrigir não é resumir. Verifique:
   (soil_carryover_driest_year_mm) deixar bem menos água, isso aparece como risco.
 - Se vegetacao.pixels > 1, o texto diz que o NDVI é a média dos pixels de 250 m
   dentro do contorno do talhão, com o número de pixels e a área em hectares.
+- Se perfil.nematodes não estiver vazio, cada nematoide do laudo aparece com
+  sua contagem, e o texto não fala de outra espécie como se estivesse no laudo.
+- Uma cultura só aparece multiplicando um nematoide se um risco dos dados diz
+  isso para aquela espécie; o texto não junta as espécies do laudo ("essas
+  populações") quando a cultura hospeda só uma delas.
+- Nenhuma dose de calcário, gesso ou adubo aparece no texto: os dados não
+  trazem doses.
 - Se aviso_calendario não for null, ele aparece na seção "Como entendemos seu
   pedido", antes dos dados, e não só nas lacunas.
 - Se data_gaps diz que o talhão é menor que um pixel do MODIS, o texto não

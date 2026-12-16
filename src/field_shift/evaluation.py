@@ -17,6 +17,8 @@ JSON object with any of these keys:
     unknown_crops         crops outside the catalog the profile must list (each
                           a case-insensitive substring); [] means none
     reply_contains        text the agent's reply to this turn must contain
+    nematodes             species ids the lab report must yield; [] means none
+    soil_test             {field: value} the soil test must yield (within 2%)
     status                "perguntar" (the intake must ask) / "pronto"
 
 The intake node decides ({"status", "pergunta"}) and, when it goes ahead, the
@@ -112,6 +114,14 @@ def check_profile(profile: dict[str, Any], expected: dict[str, Any]) -> list[str
             for name in wanted
             if not any(name in crop for crop in got)
         ]
+    if "nematodes" in expected:
+        got = sorted({n["species"] for n in profile.get("nematodes") or []})
+        if got != sorted(expected["nematodes"]):
+            failures.append(f"nematoides {got} != {sorted(expected['nematodes'])}")
+    for name, value in expected.get("soil_test", {}).items():
+        got = (profile.get("soil_test") or {}).get(name)
+        if got is None or abs(got - value) > 0.02 * abs(value) + 1e-9:
+            failures.append(f"análise de solo {name}={got} != {value}")
     if "near" in expected:
         lat, lon, tolerance = expected["near"]
         if (

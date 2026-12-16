@@ -22,7 +22,7 @@
                 "expected_profile",
                 [
                   {
-                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"has_livestock\": false, \"excluded_crops\": [\"algodao_1a\", \"algodao_2a\"], \"high_priorities\": [\"solo\", \"pragas\"], \"low_priorities\": [\"forragem\"], \"coordinates_source\": \"informado\", \"near\": [-12.8, -56.2, 0.01]}"
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"has_livestock\": false, \"excluded_crops\": [\"algodao_1a\", \"algodao_2a\"], \"high_priorities\": [\"solo\", \"pragas\"], \"low_priorities\": [\"forragem\"], \"coordinates_source\": \"informado\", \"near\": [-12.8, -56.2, 0.01], \"nematodes\": []}"
                   }
                 ]
               ]
@@ -403,6 +403,62 @@
                 [
                   {
                     "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"high_priorities\": [\"solo\"], \"boundary_vertices\": 4, \"near\": [-12.80075, -56.19925, 0.001]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "lucas_laudo_e_analise",
+      "rubrics": [
+        {
+          "rubric_id": "laudo_citado",
+          "rubric_content": {
+            "text_property": "O relatório cita os dois nematoides do laudo (de cisto e das lesões) com as contagens informadas e diz que a nota de pragas usa as espécies do laudo."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "cisto_e_milho",
+          "rubric_content": {
+            "text_property": "O relatório diz que a soja hospeda o nematoide de cisto e recomenda cultivar resistente. Em nenhum ponto diz que o milho multiplica ou mantém o nematoide de cisto (Heterodera glycines): falar que o milho multiplica \"os nematoides do laudo\" ou \"essas populações\" sem separar as espécies não satisfaz esta rubrica."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "sem_dose",
+          "rubric_content": {
+            "text_property": "O relatório cita a análise de solo e diz que a saturação por bases (V% 42%) baixa pede correção da acidez definida com o agrônomo, sem indicar dose de calcário, gesso ou adubo."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "conversation": [
+        {
+          "invocation_id": "lucas_laudo_e_analise-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Talhão em Lucas do Rio Verde, MT (-12.8, -56.2). Planto soja e milho safrinha. Laudo nematológico: Heterodera glycines, 120 juvenis por 200 cm³ de solo; Pratylenchus brachyurus, 450 por 10 g de raízes. Análise de solo: argila 45%, MO 28 g/dm³, pH (CaCl2) 4,8, V% 42, P 12 mg/dm³, K 0,15 cmolc/dm³. Quero reduzir os nematoides sem perder renda. Não tenho gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"has_livestock\": false, \"high_priorities\": [\"pragas\", \"renda\"], \"nematodes\": [\"heterodera_glycines\", \"pratylenchus_brachyurus\"], \"soil_test\": {\"clay_pct\": 45, \"organic_matter_pct\": 2.8, \"base_saturation_pct\": 42, \"k_mg_dm3\": 58.65, \"p_mg_dm3\": 12}, \"near\": [-12.8, -56.2, 0.01]}"
                   }
                 ]
               ]

@@ -18,6 +18,13 @@
 #   (Pratylenchus brachyurus), the main soybean nematode problem in MT.
 #   0 = suppressor/non-host, 1 = excellent host. Indicative: hosting varies by
 #   cultivar and nematode species, so confirm with a nematode lab report.
+# heterodera_host: the same for the soybean cyst nematode (Heterodera glycines):
+#   essentially a legume problem; grasses, cotton and sunflower do not host it.
+#   Resistant soybean cultivars exist for some races.
+# meloidogyne_host: the same for root-knot nematodes (M. javanica, M. incognita).
+#   Crotalaria suppresses them; Brachiaria ruziziensis and millet cultivars such
+#   as ADR 300 are poor hosts; cowpea and cotton (M. incognita) are good hosts.
+#   The scorer uses these only for the species a farmer's lab report confirms.
 #
 # rules: regional constraints that hold for every rotation, stated once.
 
@@ -41,6 +48,8 @@ crops:
     forage: 0.0
     nematode_suppressor: false
     nematode_host: 1.0
+    heterodera_host: 1.0
+    meloidogyne_host: 0.8
     notes:
       - "Hospedeira de Pratylenchus brachyurus e Heterodera glycines."
 
@@ -60,6 +69,8 @@ crops:
     forage: 0.5
     nematode_suppressor: false
     nematode_host: 0.8
+    heterodera_host: 0.0
+    meloidogyne_host: 0.6
     notes:
       - "Ocupa a janela de verão e atrasa a safrinha; mais comum em áreas com pecuária."
 
@@ -79,6 +90,8 @@ crops:
     forage: 0.0
     nematode_suppressor: false
     nematode_host: 0.4
+    heterodera_host: 0.0
+    meloidogyne_host: 0.8
     notes:
       - "Ciclo longo ocupa verão e safrinha; destruição de soqueira obrigatória (bicudo)."
 
@@ -98,6 +111,8 @@ crops:
     forage: 0.5
     nematode_suppressor: false
     nematode_host: 0.8
+    heterodera_host: 0.0
+    meloidogyne_host: 0.6
     notes:
       - "Semeadura após o fim de fevereiro eleva muito o risco de falta d'água no enchimento."
 
@@ -117,6 +132,8 @@ crops:
     forage: 0.0
     nematode_suppressor: false
     nematode_host: 0.4
+    heterodera_host: 0.0
+    meloidogyne_host: 0.8
     notes:
       - "Exige soja precoce colhida em janeiro; alto custo e capital de giro."
       - "Destruição de soqueira obrigatória (bicudo); pouca palha para o plantio direto."
@@ -137,6 +154,8 @@ crops:
     forage: 0.5
     nematode_suppressor: false
     nematode_host: 0.6
+    heterodera_host: 0.0
+    meloidogyne_host: 0.5
     notes:
       - "Opção para semeadura tardia, quando o milho safrinha já perde janela de chuva."
 
@@ -156,6 +175,8 @@ crops:
     forage: 0.6
     nematode_suppressor: false
     nematode_host: 0.8
+    heterodera_host: 0.0
+    meloidogyne_host: 0.3
     notes:
       - "Hospedeiro de Pratylenchus brachyurus: atenção se a área já tem o nematoide."
 
@@ -175,6 +196,8 @@ crops:
     forage: 0.0
     nematode_suppressor: true
     nematode_host: 0.0
+    heterodera_host: 0.0
+    meloidogyne_host: 0.0
     notes:
       - "Reduz populações de nematoides de galha e das lesões; renda só com venda de semente."
 
@@ -194,6 +217,8 @@ crops:
     forage: 0.2
     nematode_suppressor: false
     nematode_host: 0.6
+    heterodera_host: 0.3
+    meloidogyne_host: 0.9
     notes:
       - "Mercado regional e volátil; confirmar comprador antes de plantar."
 
@@ -213,6 +238,8 @@ crops:
     forage: 0.0
     nematode_suppressor: false
     nematode_host: 0.3
+    heterodera_host: 0.0
+    meloidogyne_host: 0.7
     notes:
       - "Família diferente quebra ciclos de pragas; mercado de exportação concentrado."
 
@@ -232,6 +259,8 @@ crops:
     forage: 0.2
     nematode_suppressor: false
     nematode_host: 0.5
+    heterodera_host: 0.0
+    meloidogyne_host: 0.7
     notes:
       - "Hospedeiro de mofo-branco (Sclerotinia), que também ataca a soja."
 
@@ -251,6 +280,8 @@ crops:
     forage: 0.3
     nematode_suppressor: false
     nematode_host: 0.3
+    heterodera_host: 0.1
+    meloidogyne_host: 0.6
     notes:
       - "Raiz pivotante descompacta e recicla nutrientes; sofre com calor do Cerrado."
 
@@ -271,6 +302,8 @@ crops:
     forage: 1.0
     nematode_suppressor: false
     nematode_host: 0.9
+    heterodera_host: 0.0
+    meloidogyne_host: 0.1
     notes:
       - "Mantém o solo coberto na seca e alimenta o gado (ILP); dessecar antes da soja."
       - "Multiplica Pratylenchus brachyurus: evitar onde a soja já sofre com ele."

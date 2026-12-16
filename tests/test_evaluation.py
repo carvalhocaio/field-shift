@@ -126,3 +126,25 @@ def test_crops_outside_the_catalog_and_the_reply_are_checked() -> None:
     asked = {"reply_contains": "não sei avaliar trigo"}
     assert check_turn("pronto", wheat, asked, "Ainda não sei avaliar trigo: …") == []
     assert check_turn("pronto", wheat, asked, "Aqui está o relatório")
+
+
+def test_lab_reports_are_checked() -> None:
+    from field_shift.evaluation import check_profile
+
+    lab = PROFILE | {
+        "nematodes": [{"species": "heterodera_glycines"}],
+        "soil_test": {"clay_pct": 45.0, "k_mg_dm3": 58.7},
+    }
+
+    assert (
+        check_profile(
+            lab,
+            {
+                "nematodes": ["heterodera_glycines"],
+                "soil_test": {"clay_pct": 45, "k_mg_dm3": 58.65},
+            },
+        )
+        == []
+    )
+    assert check_profile(lab, {"nematodes": []})
+    assert check_profile(PROFILE, {"soil_test": {"clay_pct": 45}})

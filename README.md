@@ -174,7 +174,7 @@ objetivos:
 | **Água** | Razão entre a chuva efetiva nos meses da cultura (mais a reserva do solo, para a safrinha) e a necessidade hídrica da cultura, atenuada pela tolerância à seca e pela demanda total do sistema. |
 | **Solo** | Cobertura viva ponderada pela chuva (protege contra chuva erosiva), meses cobertos e palha (t/ha). |
 | **Nitrogênio** | Fornecimento de N (leguminosas) menos a demanda (milho, algodão). |
-| **Pragas** | Diversidade de famílias, presença de cultura supressora e, principalmente, a **hospedabilidade a *Pratylenchus*** do que cresce na entressafra (o pousio conta como 0,5). |
+| **Pragas** | Diversidade de famílias, presença de cultura supressora e, principalmente, a **hospedabilidade aos nematoides** do que cresce depois do verão (o pousio conta como 0,5). Sem laudo, vale o nematoide das lesões (*Pratylenchus*); com laudo, as espécies confirmadas. |
 | **Renda** | Índice relativo de valor por hectare do catálogo. |
 | **Forragem** | Só conta se o produtor tem gado. |
 
@@ -186,6 +186,21 @@ regras regionais, como o vazio sanitário da soja em MT, aparecem uma vez só no
 Cada alternativa também carrega `versus_current`: a diferença de cada nota, e da nota total, em relação à rotação
 atual. Assim o relatório diz explicitamente o que a alternativa ganha e o que ela **perde** em relação ao que o
 produtor já faz. Por exemplo, trocar o algodão safrinha por crotalária melhora pragas e nitrogênio, mas custa renda.
+
+### Análise de solo e laudo nematológico
+
+O produtor pode colar na conversa os resultados da análise de solo e do laudo nematológico. O `extract` converte
+as unidades (MO em g/dm³ vira %, K em cmolc/dm³ vira mg/dm³) e nunca registra nematoide que o produtor só suspeita.
+
+| Dado | O que muda |
+|---|---|
+| **Laudo nematológico** | A nota de pragas usa as espécies confirmadas: nematoide das lesões (*Pratylenchus brachyurus*), de cisto (*Heterodera glycines*) e de galhas (*Meloidogyne*). O milho multiplica o das lesões, mas não o de cisto; com cisto no laudo, a soja ganha o aviso de cultivar resistente. Espécie confirmada vira risco mesmo sem ser prioridade. O reniforme e outras espécies vão para as lacunas. |
+| **Argila** | Confere o solo que o SMAP supõe: se o ponto de murcha do modelo não bate com a textura da análise, o relatório avisa que a reserva de água da safrinha pode não representar o talhão. |
+| **V%** | Abaixo de 50%, um aviso para o talhão todo: a correção da acidez vem antes da escolha da rotação e é definida com o agrônomo. O relatório nunca traz doses. |
+| **MO, P, K, pH** | Contexto citado no relatório, sem mudar a pontuação. |
+
+A hospedabilidade de cada cultura a cada nematoide é **indicativa**, como o resto do catálogo, e varia com a
+cultivar (há soja resistente a raças do nematoide de cisto e milheto, como o ADR 300, que hospeda mal o de galhas).
 
 ## Exemplo de relatório
 
@@ -293,6 +308,7 @@ src/field_shift/
     ├── climate.py        # climatologia, ET₀, veranicos, início das chuvas
     ├── vegetation.py     # resumo do NDVI
     ├── soil.py           # água prontamente disponível para a safrinha (SMAP)
+    ├── lab.py            # análise de solo e laudo nematológico informados pelo produtor
     ├── field.py          # contorno do talhão: área, centroide, pixels dentro
     ├── crops.yaml        # catálogo curado + regras regionais
     ├── crops.py
@@ -369,6 +385,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | `lucas_contorno_geojson` | Lucas do Rio Verde, MT | GeoJSON colado na conversa: inverter [lon, lat], 4 vértices, NDVI médio do contorno e área |
 | `guarapuava_inverno_chuvoso` | Entre Rios, Guarapuava, PR | Fora do Cerrado, com inverno chuvoso: o relatório abre avisando que o calendário pode não valer |
 | `talhao_menor_que_pixel` | Lucas do Rio Verde, MT | Talhão de 2,7 ha, menor que um pixel do MODIS (5,4 ha): o NDVI inclui a vizinhança |
+| `lucas_laudo_e_analise` | Lucas do Rio Verde, MT | Laudo com cisto e lesões e análise de solo completa: extrai e converte as unidades, cita as contagens, não diz que o milho multiplica o nematoide de cisto, V% baixo sem dose |
 
 **Histórico.** A avaliação já pegou problemas reais, que os testes offline não pegariam:
 
@@ -387,6 +404,8 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 11 | Relatório 6/7 | A API do MODIS (ORNL) respondeu 502 no caso com coordenadas estimadas, que sempre busca um ponto novo. | O cliente JSON ganhou as mesmas novas tentativas do cliente de texto. |
 | 12 | **Conversa 4/4, relatório 7/7** | Nada. | |
 | 13 | **Conversa 6/6, relatório 9/9** | Nada nos casos de borda novos. Antes deles, testes ao vivo mostraram o agente analisando Iowa com o calendário do Cerrado, trocando trigo por pousio em silêncio e entrando em círculo com cana ("o que você planta no verão?"). | Parada no hemisfério norte, aviso de inverno chuvoso, `unknown_crops` no perfil, aviso de talhão menor que um pixel. |
+| 14 | Conversa 6/6, relatório 10/10 | Aprovado, mas lendo o caso do laudo: o relatório dizia que o milho multiplica "essas populações", juntando o nematoide de cisto, que o milho não hospeda. O juiz deixou passar. A frase de risco que montei juntava as espécies do laudo. | Uma frase de risco por espécie, hospedabilidade por espécie na evidência, checagem no revisor e rubrica mais explícita. |
+| 15 | **Relatório 10/10** | Nada; o milho aparece multiplicando só o nematoide das lesões. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -407,7 +426,8 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   pesquisa local, como Embrapa e Fundação MT.
 - **Resolução dos satélites.** Chuva e solo vêm do centro do talhão (IMERG ~10 km, SMAP 9 km, POWER ~50 km), e
   o NDVI de 250 m mistura talhões vizinhos; abaixo de 5,4 ha o talhão cabe dentro de um pixel.
-- **Sem análise de solo** (textura, MO, P/K, laudo nematológico) **e sem preços ou custos.**
+- **Laudos opcionais e catálogo indicativo.** Sem análise de solo e laudo, solo e pragas usam valores genéricos do
+  catálogo; com eles, a hospedabilidade por espécie ainda precisa de validação local. **Sem preços ou custos.**
 
 ## Roadmap
 
@@ -435,7 +455,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [ ] HLS (Landsat + Sentinel-2, 30 m) para talhões pequenos e para ver manchas dentro do talhão
 
 **4. Agronomia**
-- [ ] Análise de solo e laudo nematológico informados pelo produtor
+- [x] Análise de solo e laudo nematológico informados pelo produtor
 - [ ] Catálogo revisado com a fonte de cada valor (Embrapa, Fundação MT)
 - [ ] Rotações de dois anos (por exemplo, soja → milho + braquiária → soja → crotalária)
 - [ ] Calendário derivado da climatologia, para funcionar fora do Cerrado

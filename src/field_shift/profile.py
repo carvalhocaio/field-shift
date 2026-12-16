@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field, model_validator
 
 from field_shift.domain.field import area_ha, centroid
+from field_shift.domain.lab import NematodeCount, SoilTest
 from field_shift.domain.rotations import Constraints, Priorities, RotationSystem
 
 
@@ -30,6 +31,13 @@ class FieldProfile(BaseModel):
             "as chamou (ex.: 'trigo', 'cana-de-açúcar'). Vazia se ele já aceitou "
             "tratá-las como outra cultura do catálogo ou como pousio."
         ),
+    )
+    soil_test: SoilTest | None = Field(
+        None, description="Análise de solo do talhão, se o produtor informou"
+    )
+    nematodes: list[NematodeCount] = Field(
+        default_factory=list,
+        description="Nematoides do laudo nematológico, se o produtor informou",
     )
     # list[list[float]], not tuples: Gemini's response schema rejects
     # prefixItems. Pairs are checked in the validator below.

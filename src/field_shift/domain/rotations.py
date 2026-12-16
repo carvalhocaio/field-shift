@@ -6,6 +6,7 @@ checked for calendar conflicts, scored against the field's NASA-derived
 climatology, then ranked by the farmer's priority weights.
 """
 
+from collections.abc import Sequence
 from itertools import product
 
 from pydantic import BaseModel, Field
@@ -17,6 +18,17 @@ from field_shift.domain.crops import (
     crops_for,
     load_catalog,
     regional_rules,
+)
+from field_shift.domain.lab import (
+    LOW_BASE_SATURATION_PCT,
+    NEMATODE_NAMES,
+    SCORED_NEMATODES,
+    WILTING_POINT_MISMATCH,
+    Nematode,
+    NematodeCount,
+    SoilTest,
+    texture,
+    wilting_point_from_clay,
 )
 from field_shift.domain.soil import SoilWater
 from field_shift.domain.vegetation import (
@@ -214,6 +226,7 @@ def assess(
     constraints: Constraints,
     is_current: bool = False,
     soil: SoilWater | None = None,
+    nematodes: Sequence[NematodeCount] = (),
 ) -> RotationAssessment:
     catalog = load_catalog()
     crops = [catalog[c] for c in system.crop_ids()]
@@ -274,28 +287,66 @@ def assess(
     # Pests: family diversity, a suppressor crop, and above all what grows in the
     # break after the summer crop: a good nematode host there keeps the soybean
     # nematode population fed all year instead of breaking its cycle.
+    # Without a lab report, the root-lesion nematode stands for them all.
+    confirmed = confirmed_nematodes(nematodes)
+    species = confirmed or [Nematode.PRATYLENCHUS]
     families = {c.family for c in crops}
     suppressor = any(c.nematode_suppressor for c in crops)
     break_crops = [catalog[c] for c in (system.safrinha, system.entressafra) if c]
-    break_host = max(
-        (c.nematode_host for c in break_crops), default=FALLOW_NEMATODE_HOST
-    )
+
+    def crop_host(crop: Crop) -> float:
+        return max(crop.host(s) for s in species)
+
+    break_host = max(map(crop_host, break_crops), default=FALLOW_NEMATODE_HOST)
     pragas = min(
         1.0,
         0.25 * (len(families) - 1)
         + (0.4 if suppressor else 0.0)
         + 0.35 * (1 - break_host),
     )
+
+    def species_host(s: Nematode) -> float:
+        return max((c.host(s) for c in break_crops), default=FALLOW_NEMATODE_HOST)
+
     evidence.append(
-        f"Hospedabilidade a nematoides das lesões na entressafra: {break_host:.1f} "
-        "(0 = não hospeda/supressora, 1 = ótima hospedeira)."
+        "Hospedabilidade depois do verão"
+        f"{' (espécies do laudo)' if confirmed else ''}: "
+        + "; ".join(f"{NEMATODE_NAMES[s]} {species_host(s):.1f}" for s in species)
+        + " (0 = não hospeda/supressora, 1 = ótima hospedeira)."
     )
-    if priorities.pragas >= NEMATODE_PRIORITY and break_host >= NEMATODE_HOST_RISK:
-        hosts = [c.name for c in break_crops if c.nematode_host >= NEMATODE_HOST_RISK]
+    cares = confirmed or priorities.pragas >= NEMATODE_PRIORITY
+    if cares and break_host >= NEMATODE_HOST_RISK:
+        hosts = ", ".join(
+            c.name for c in break_crops if crop_host(c) >= NEMATODE_HOST_RISK
+        )
+        if confirmed:
+            # One sentence per species, naming only the crops that feed it:
+            # corn feeds the root-lesion nematode, not the cyst nematode.
+            for s in confirmed:
+                feeding = [
+                    c.name for c in break_crops if c.host(s) >= NEMATODE_HOST_RISK
+                ]
+                if feeding:
+                    risks.append(
+                        f"O laudo confirma {NEMATODE_NAMES[s]}, e "
+                        f"{', '.join(feeding)} multiplica(m) esse nematoide depois "
+                        "do verão: o sistema tende a manter ou aumentar a população."
+                    )
+        else:
+            risks.append(
+                f"Nematoides são prioridade, mas {hosts} multiplica(m) "
+                "Pratylenchus na entressafra: o sistema tende a manter ou aumentar a "
+                "população. Confirmar a espécie com análise nematológica."
+            )
+    summer = catalog[system.verao] if system.verao else None
+    if (
+        summer
+        and Nematode.HETERODERA in confirmed
+        and summer.heterodera_host >= NEMATODE_HOST_RISK
+    ):
         risks.append(
-            f"Nematoides são prioridade, mas {', '.join(hosts)} multiplica(m) "
-            "Pratylenchus na entressafra: o sistema tende a manter ou aumentar a "
-            "população. Confirmar a espécie com análise nematológica."
+            f"{summer.name} é hospedeira do nematoide de cisto, confirmado no laudo: "
+            "usar cultivar resistente à raça presente na área."
         )
 
     renda = min(1.0, sum(c.income for c in crops) / 2.0)
@@ -378,6 +429,49 @@ def enumerate_systems(constraints: Constraints) -> list[RotationSystem]:
     return systems
 
 
+def confirmed_nematodes(nematodes: Sequence[NematodeCount]) -> list[Nematode]:
+    """Species in the lab report that the catalog can score, in report order."""
+    species = dict.fromkeys(n.species for n in nematodes)
+    return [s for s in species if s in SCORED_NEMATODES]
+
+
+def lab_gaps(
+    nematodes: Sequence[NematodeCount],
+    soil_test: SoilTest | None,
+    soil: SoilWater | None,
+) -> list[str]:
+    """What the missing (or partial) lab reports leave generic."""
+    gaps = []
+    if not nematodes:
+        gaps.append(
+            "Sem laudo nematológico: a nota de pragas usa a hospedabilidade ao "
+            "nematoide das lesões (Pratylenchus brachyurus), padrão do catálogo."
+        )
+    unscored = [n for n in nematodes if n.species not in SCORED_NEMATODES]
+    if unscored:
+        names = " e ".join(NEMATODE_NAMES[n.species] for n in unscored)
+        gaps.append(
+            f"O laudo cita {names}, que o catálogo ainda não pontua: confirmar com "
+            "o agrônomo quais culturas multiplicam esse nematoide."
+        )
+    if soil_test is None:
+        gaps.append(
+            "Sem análise de solo do talhão: textura e fertilidade (MO, P, K, V%) "
+            "não foram conferidas."
+        )
+    elif soil_test.clay_pct is not None and soil is not None:
+        expected = wilting_point_from_clay(soil_test.clay_pct)
+        if abs(expected - soil.wilting_point_m3_m3) > WILTING_POINT_MISMATCH:
+            gaps.append(
+                f"A análise de solo indica textura {texture(soil_test.clay_pct)} "
+                f"({soil_test.clay_pct:.0f}% de argila), mas o modelo do SMAP supõe "
+                f"um solo com ponto de murcha de {soil.wilting_point_m3_m3:.2f} "
+                f"m³/m³ (o esperado para essa argila seria ~{expected:.2f}): a "
+                "reserva de água da safrinha pode não representar este talhão."
+            )
+    return gaps
+
+
 def compare(
     current: RotationSystem,
     climate: ClimateSummary,
@@ -386,6 +480,8 @@ def compare(
     constraints: Constraints,
     alternatives: int = 3,
     soil: SoilWater | None = None,
+    nematodes: Sequence[NematodeCount] = (),
+    soil_test: SoilTest | None = None,
 ) -> Comparison:
     """Scores the current system and every feasible candidate, then keeps the
     best alternatives with distinct second crops so the comparison stays diverse."""
@@ -393,12 +489,30 @@ def compare(
     if problem:
         raise ValueError(f"rotação atual inválida: {problem}")
     current_assessment = assess(
-        current, climate, vegetation, priorities, constraints, True, soil=soil
+        current,
+        climate,
+        vegetation,
+        priorities,
+        constraints,
+        True,
+        soil=soil,
+        nematodes=nematodes,
     )
 
     systems = [s for s in enumerate_systems(constraints) if s != current]
     ranked = sorted(
-        (assess(s, climate, None, priorities, constraints, soil=soil) for s in systems),
+        (
+            assess(
+                s,
+                climate,
+                None,
+                priorities,
+                constraints,
+                soil=soil,
+                nematodes=nematodes,
+            )
+            for s in systems
+        ),
         key=lambda a: a.total,
         reverse=True,
     )
@@ -416,8 +530,7 @@ def compare(
     warning = calendar_warning(climate)
     gaps = [
         *([warning] if warning else []),
-        "Sem análise de solo do talhão (textura, MO, P/K, nematoides): pesos de "
-        "solo e pragas são genéricos do catálogo.",
+        *lab_gaps(nematodes, soil_test, soil),
         "Início das chuvas e veranicos vêm do NASA POWER, com grade de ~0,5° "
         "(~50 km): comparar com o pluviômetro da fazenda.",
         "NDVI MODIS de 250 m mistura talhões vizinhos, estradas e reservas.",
@@ -471,6 +584,17 @@ def compare(
     ]
     for assessment in compared:
         assessment.risks = [r for r in assessment.risks if r not in common]
+    if (
+        soil_test
+        and soil_test.base_saturation_pct is not None
+        and soil_test.base_saturation_pct < LOW_BASE_SATURATION_PCT
+    ):
+        common.append(
+            f"Saturação por bases (V%) de {soil_test.base_saturation_pct:.0f}%, "
+            f"abaixo de {LOW_BASE_SATURATION_PCT:.0f}%: corrigir a acidez do solo "
+            "vem antes da escolha da rotação; a calagem deve ser definida com o "
+            "agrônomo."
+        )
 
     return Comparison(
         current=current_assessment,

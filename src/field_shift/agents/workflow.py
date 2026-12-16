@@ -226,6 +226,8 @@ def build_workflow(
             profile.priorities,
             profile.constraints,
             soil=soil_water,
+            nematodes=profile.nematodes,
+            soil_test=profile.soil_test,
         )
         analysis = {
             "perfil": profile.model_dump(mode="json"),
