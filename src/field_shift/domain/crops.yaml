@@ -27,9 +27,34 @@
 #   The scorer uses these only for the species a farmer's lab report confirms.
 #
 # rules: regional constraints that hold for every rotation, stated once.
+#
+# sources: the publications behind the values, cited once by id.
+# refs (per crop): field -> list of {source, page, stance, note}.
+#   page   = page of the linked PDF (not the printed page number).
+#   stance = apoia (the source backs the value) or diverge (the source points
+#            elsewhere and the note says why the value was kept).
+#   A field with no ref is a project estimate: docs/catalogo-fontes.md lists
+#   which values are sourced and which are estimates (make catalogo-fontes).
 
 rules:
   - "Vazio sanitário da soja (MT: jun-set): soja só no verão, nunca na safrinha."
+
+sources:
+  embrapa_ct202_2024:
+    citation: "CASTRO, J. M. C.; MEYER, M. C.; SEIXAS, C. D. S. Principais nematoides em áreas produtoras de soja no Brasil. Londrina: Embrapa Soja, 2024. (Circular Técnica, 202)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1164703/1/Circ-Tec-202.pdf
+  asmus_2016:
+    citation: "ASMUS, G. L.; INOMOTO, M. M.; BORGES, E. P. Manejo de Pratylenchus brachyurus com crotalária ou milheto em área de produção de soja. Dourados: Embrapa Agropecuária Oeste, 2016. (Boletim de Pesquisa e Desenvolvimento, 73)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1054764/1/BP732016.pdf
+  debiasi_2013:
+    citation: "DEBIASI, H. et al. Manejo do solo durante a entressafra para redução da população e danos do nematoide das lesões radiculares em soja. In: CONGRESSO BRASILEIRO DE CIÊNCIA DO SOLO, 34., 2013, Florianópolis. Anais... Florianópolis: SBCS, 2013. 4 p. (Embrapa Soja, experimento em Vera, MT)."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/986687/1/Manejodosoloduranteaentressafraparareducaodapopulacaoedanosdonematoidedaslesoesradicularesemsoja.pdf
+  fernandes_2015:
+    citation: "FERNANDES, C. D. et al. Hospedabilidade de gramíneas e leguminosas forrageiras a Pratylenchus brachyurus. In: CONGRESSO BRASILEIRO DE FITOPATOLOGIA, 48., 2015, São Pedro, SP. Anais. Sociedade Brasileira de Fitopatologia, 2015. Resumo (Embrapa Gado de Corte, ensaio em Chapadão do Sul, MS)."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1166807/1/Hospedabilidade-gramineas-leguminosas-2015.pdf
+  fao66_2012:
+    citation: "STEDUTO, P.; HSIAO, T. C.; FERERES, E.; RAES, D. Crop yield response to water. Roma: FAO, 2012. (FAO Irrigation and Drainage Paper, 66). Seção 3.4, Herbaceous crops."
+    url: https://www.fao.org/4/i2800e/i2800e07.pdf
 
 crops:
   soja:
@@ -50,6 +75,13 @@ crops:
     nematode_host: 1.0
     heterodera_host: 1.0
     meloidogyne_host: 0.8
+    refs:
+      water_need_mm:
+        - {source: fao66_2012, page: 40, stance: apoia, note: "ET da soja entre 300 e 800 mm conforme clima, solo e cultivar."}
+      nematode_host:
+        - {source: asmus_2016, page: 9, stance: apoia, note: "Cultivo sucessivo de soja suscetível explica a alta frequência do nematoide no Cerrado."}
+      heterodera_host:
+        - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "O NCS parasita as raízes da soja; controle por rotação com não hospedeiras e cultivar resistente."}
     notes:
       - "Hospedeira de Pratylenchus brachyurus e Heterodera glycines."
 
@@ -71,6 +103,16 @@ crops:
     nematode_host: 0.8
     heterodera_host: 0.0
     meloidogyne_host: 0.6
+    refs:
+      water_need_mm:
+        - {source: fao66_2012, page: 29, stance: apoia, note: "ET sazonal do milho bem irrigado de menos de 500 a mais de 800 mm; típico 650 mm (clima temperado)."}
+      nematode_host:
+        - {source: embrapa_ct202_2024, page: 7, stance: apoia, note: "Milho está na lista de hospedeiras de P. brachyurus."}
+        - {source: fernandes_2015, page: 1, stance: apoia, note: "Milho BRS-2020 com 2372 espécimes/10 g de raízes, bem acima das forrageiras."}
+      heterodera_host:
+        - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
+      meloidogyne_host:
+        - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Indica milho resistente na rotação contra M. javanica e M. incognita: a hospedabilidade depende do híbrido."}
     notes:
       - "Ocupa a janela de verão e atrasa a safrinha; mais comum em áreas com pecuária."
 
@@ -89,9 +131,19 @@ crops:
     income: 1.0
     forage: 0.0
     nematode_suppressor: false
-    nematode_host: 0.4
+    nematode_host: 0.7
     heterodera_host: 0.0
     meloidogyne_host: 0.8
+    refs:
+      water_need_mm:
+        - {source: fao66_2012, page: 69, stance: apoia, note: "Necessidade de água do algodão de 700 a 1.200 mm conforme ciclo, clima e cultivar."}
+      nematode_host:
+        - {source: embrapa_ct202_2024, page: 7, stance: apoia, note: "Algodão está na lista de hospedeiras de P. brachyurus."}
+        - {source: asmus_2016, page: 9, stance: apoia, note: "Milho e algodoeiro são tidos como boas hospedeiras do nematoide."}
+      heterodera_host:
+        - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
+      meloidogyne_host:
+        - {source: embrapa_ct202_2024, page: 6, stance: diverge, note: "Indica algodão na rotação contra M. javanica, mas não contra M. incognita. O valor alto foi mantido porque o laudo não separa as espécies de galha: é o caso conservador (M. incognita)."}
     notes:
       - "Ciclo longo ocupa verão e safrinha; destruição de soqueira obrigatória (bicudo)."
 
@@ -113,6 +165,16 @@ crops:
     nematode_host: 0.8
     heterodera_host: 0.0
     meloidogyne_host: 0.6
+    refs:
+      water_need_mm:
+        - {source: fao66_2012, page: 29, stance: apoia, note: "ET sazonal do milho de menos de 500 a mais de 800 mm; a safrinha fica na ponta de baixo por ciclo mais curto."}
+      nematode_host:
+        - {source: asmus_2016, page: 7, stance: apoia, note: "Milho safrinha não foi eficiente para o manejo do nematoide (sucessão soja e milho como padrão)."}
+        - {source: embrapa_ct202_2024, page: 7, stance: apoia, note: "Milho está na lista de hospedeiras de P. brachyurus."}
+      heterodera_host:
+        - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
+      meloidogyne_host:
+        - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Indica milho resistente na rotação contra M. javanica e M. incognita: a hospedabilidade depende do híbrido."}
     notes:
       - "Semeadura após o fim de fevereiro eleva muito o risco de falta d'água no enchimento."
 
@@ -131,9 +193,19 @@ crops:
     income: 1.0
     forage: 0.0
     nematode_suppressor: false
-    nematode_host: 0.4
+    nematode_host: 0.7
     heterodera_host: 0.0
     meloidogyne_host: 0.8
+    refs:
+      water_need_mm:
+        - {source: fao66_2012, page: 69, stance: apoia, note: "Uso de água medido de 410 a 780 mm por safra, conforme irrigação e déficit."}
+      nematode_host:
+        - {source: embrapa_ct202_2024, page: 7, stance: apoia, note: "Algodão está na lista de hospedeiras de P. brachyurus."}
+        - {source: asmus_2016, page: 9, stance: apoia, note: "Milho e algodoeiro são tidos como boas hospedeiras do nematoide."}
+      heterodera_host:
+        - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
+      meloidogyne_host:
+        - {source: embrapa_ct202_2024, page: 6, stance: diverge, note: "Indica algodão na rotação contra M. javanica, mas não contra M. incognita. O valor alto foi mantido porque o laudo não separa as espécies de galha: é o caso conservador (M. incognita)."}
     notes:
       - "Exige soja precoce colhida em janeiro; alto custo e capital de giro."
       - "Destruição de soqueira obrigatória (bicudo); pouca palha para o plantio direto."
@@ -142,7 +214,7 @@ crops:
     name: Sorgo granífero
     family: Poaceae
     slots: {safrinha: [2, 3, 4, 5, 6]}
-    water_need_mm: 380
+    water_need_mm: 450
     n_supply: 0.0
     n_demand: 0.4
     residue_t_ha: 5
@@ -156,6 +228,15 @@ crops:
     nematode_host: 0.6
     heterodera_host: 0.0
     meloidogyne_host: 0.5
+    refs:
+      water_need_mm:
+        - {source: fao66_2012, page: 60, stance: apoia, note: "Consumo (ET) do sorgo de 110 a 130 dias entre 450 e 750 mm, conforme a demanda evaporativa."}
+      nematode_host:
+        - {source: embrapa_ct202_2024, page: 7, stance: apoia, note: "Alguns híbridos de sorgo têm fator de reprodução abaixo de 1: valor intermediário."}
+      heterodera_host:
+        - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
+      meloidogyne_host:
+        - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Indica sorgo resistente na rotação contra M. javanica e M. incognita: a hospedabilidade depende do híbrido."}
     notes:
       - "Opção para semeadura tardia, quando o milho safrinha já perde janela de chuva."
 
@@ -174,11 +255,20 @@ crops:
     income: 0.1
     forage: 0.6
     nematode_suppressor: false
-    nematode_host: 0.8
+    nematode_host: 0.5
     heterodera_host: 0.0
     meloidogyne_host: 0.3
+    refs:
+      nematode_host:
+        - {source: debiasi_2013, page: 2, stance: apoia, note: "No bioensaio, milheto ADR 300 ficou em nível intermediário, abaixo das braquiárias e acima das crotalárias."}
+        - {source: fernandes_2015, page: 1, stance: apoia, note: "Milheto ADR 300 usado como testemunha resistente frente às forrageiras."}
+        - {source: asmus_2016, page: 7, stance: apoia, note: "Milheto no outono não foi eficiente contra o nematoide; na primavera, sim."}
+      heterodera_host:
+        - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
+      meloidogyne_host:
+        - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Indica milheto resistente na rotação contra M. javanica e M. incognita."}
     notes:
-      - "Hospedeiro de Pratylenchus brachyurus: atenção se a área já tem o nematoide."
+      - "Hospeda Pratylenchus brachyurus menos que milho e braquiária; depende da cultivar (ADR 300 se comporta como resistente)."
 
   crotalaria:
     name: Crotalária (spectabilis/ochroleuca)
@@ -198,6 +288,13 @@ crops:
     nematode_host: 0.0
     heterodera_host: 0.0
     meloidogyne_host: 0.0
+    refs:
+      nematode_host:
+        - {source: debiasi_2013, page: 2, stance: apoia, note: "C. spectabilis, C. ochroleuca e C. juncea tiveram as menores populações na soja seguinte."}
+        - {source: fernandes_2015, page: 1, stance: apoia, note: "C. spectabilis como testemunha resistente: 17,5 espécimes/10 g de raízes."}
+        - {source: asmus_2016, page: 7, stance: apoia, note: "A rotação da soja com crotalária deu a maior redução do nematoide."}
+      meloidogyne_host:
+        - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Crotalaria spectabilis contribui para reduzir M. javanica e M. incognita."}
     notes:
       - "Reduz populações de nematoides de galha e das lesões; renda só com venda de semente."
 
@@ -261,6 +358,13 @@ crops:
     nematode_host: 0.5
     heterodera_host: 0.0
     meloidogyne_host: 0.7
+    refs:
+      water_need_mm:
+        - {source: fao66_2012, page: 79, stance: apoia, note: "ET abaixo de 450 mm em cultivares de ciclo curto; típico de 500 a 650 mm."}
+      nematode_host:
+        - {source: embrapa_ct202_2024, page: 7, stance: apoia, note: "Girassol está na lista de hospedeiras de P. brachyurus."}
+      heterodera_host:
+        - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
     notes:
       - "Hospedeiro de mofo-branco (Sclerotinia), que também ataca a soja."
 
@@ -281,7 +385,10 @@ crops:
     nematode_suppressor: false
     nematode_host: 0.3
     heterodera_host: 0.1
-    meloidogyne_host: 0.6
+    meloidogyne_host: 0.2
+    refs:
+      meloidogyne_host:
+        - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "O nabo-forrageiro contribui para reduzir M. javanica e M. incognita."}
     notes:
       - "Raiz pivotante descompacta e recicla nutrientes; sofre com calor do Cerrado."
 
@@ -304,6 +411,10 @@ crops:
     nematode_host: 0.9
     heterodera_host: 0.0
     meloidogyne_host: 0.1
+    refs:
+      nematode_host:
+        - {source: debiasi_2013, page: 2, stance: apoia, note: "B. ruziziensis e B. brizantha tiveram as maiores populações no bioensaio, acima do milho."}
+        - {source: fernandes_2015, page: 1, stance: diverge, note: "Forrageiras hospedaram o nematoide (230 espécimes/10 g) muito abaixo do milho (2372). Mantido alto porque o ensaio de campo em soja (Debiasi) mediu o efeito na cultura seguinte."}
     notes:
       - "Mantém o solo coberto na seca e alimenta o gado (ILP); dessecar antes da soja."
       - "Multiplica Pratylenchus brachyurus: evitar onde a soja já sofre com ele."

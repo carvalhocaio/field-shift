@@ -3,6 +3,7 @@
 from enum import StrEnum
 from functools import lru_cache
 from importlib.resources import files
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -14,6 +15,41 @@ class Slot(StrEnum):
     VERAO = "verao"
     SAFRINHA = "safrinha"
     ENTRESSAFRA = "entressafra"
+
+
+class Source(BaseModel):
+    """A publication cited by the catalog."""
+
+    id: str
+    citation: str
+    url: str
+
+
+class Ref(BaseModel):
+    """Where one catalog value comes from."""
+
+    source: str
+    page: int
+    """Page of the linked PDF, not the printed page number."""
+    stance: Literal["apoia", "diverge"]
+    note: str
+
+
+SOURCED_FIELDS = (
+    "water_need_mm",
+    "n_supply",
+    "n_demand",
+    "residue_t_ha",
+    "heat_sensitivity",
+    "frost_sensitivity",
+    "drought_tolerance",
+    "income",
+    "forage",
+    "nematode_host",
+    "heterodera_host",
+    "meloidogyne_host",
+)
+"""The numeric values that score a rotation: each is either sourced or an estimate."""
 
 
 class Crop(BaseModel):
@@ -38,6 +74,7 @@ class Crop(BaseModel):
     heterodera_host: float = Field(ge=0, le=1)
     meloidogyne_host: float = Field(ge=0, le=1)
     notes: list[str] = Field(default_factory=list)
+    refs: dict[str, list[Ref]] = Field(default_factory=dict)
 
     def host(self, species: Nematode) -> float:
         """How well this crop multiplies one of the scored nematode species."""
@@ -58,6 +95,12 @@ def _raw_catalog() -> dict:
 @lru_cache
 def load_catalog() -> dict[str, Crop]:
     return {cid: Crop(id=cid, **spec) for cid, spec in _raw_catalog()["crops"].items()}
+
+
+@lru_cache
+def load_sources() -> dict[str, Source]:
+    raw = _raw_catalog().get("sources", {})
+    return {sid: Source(id=sid, **spec) for sid, spec in raw.items()}
 
 
 def regional_rules() -> list[str]:

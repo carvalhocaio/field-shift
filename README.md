@@ -16,7 +16,8 @@ ainda precisa ser validado em campo.
 
 > [!IMPORTANT]
 > É uma ferramenta de **apoio à decisão**, feita para explorar a ideia. Ela não substitui o produtor nem o
-> agrônomo local. Os valores agronômicos do catálogo são indicativos.
+> agrônomo local. Os valores agronômicos do catálogo são indicativos: [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md)
+> mostra quais têm fonte publicada e quais são estimativas do projeto.
 
 ---
 
@@ -202,6 +203,32 @@ as unidades (MO em g/dm³ vira %, K em cmolc/dm³ vira mg/dm³) e nunca registra
 A hospedabilidade de cada cultura a cada nematoide é **indicativa**, como o resto do catálogo, e varia com a
 cultivar (há soja resistente a raças do nematoide de cisto e milheto, como o ADR 300, que hospeda mal o de galhas).
 
+### Fontes do catálogo
+
+Cada valor que pontua uma rotação tem fonte publicada ou fica marcado como estimativa do projeto. As fontes ficam
+registradas uma vez no topo do [`crops.yaml`](src/field_shift/domain/crops.yaml), e cada cultura diz, campo a
+campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **apoia** ou **diverge**. Quando
+diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
+[`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
+
+Hoje 33 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Gado de Corte) e água no ciclo das culturas de grão (FAO Irrigation and Drainage Paper 66). Nitrogênio, palha,
+sensibilidade a calor e geada, tolerância à seca, renda e forragem continuam estimativas. A fonte confirma a
+direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
+
+A revisão mudou quatro valores que as fontes contradiziam:
+
+| Cultura | Valor | Antes | Agora | Por quê |
+|---|---|---|---|---|
+| Milheto | Pratylenchus | 0,8 | 0,5 | Hospeda menos que milho e braquiária; o ADR 300 serve de testemunha resistente |
+| Algodão (1ª e 2ª) | Pratylenchus | 0,4 | 0,7 | A Embrapa o lista, junto com o milho, entre as boas hospedeiras |
+| Nabo forrageiro | Meloidogyne | 0,6 | 0,2 | A Embrapa o indica para reduzir M. javanica e M. incognita |
+| Sorgo | Água no ciclo | 380 mm | 450 mm | A FAO dá de 450 a 750 mm para o sorgo de 110 a 130 dias |
+
+Duas divergências ficaram registradas sem mudar o valor. O algodão é indicado contra M. javanica, mas hospeda
+M. incognita, e o laudo não separa as espécies de galha. Na braquiária, um ensaio de campo em soja a põe acima do
+milho, e um resumo de casa de vegetação a põe bem abaixo.
+
 ## Exemplo de relatório
 
 Talhão de exemplo perto de Lucas do Rio Verde (MT), em (-12,8, -56,2). O produtor planta soja e milho safrinha,
@@ -269,6 +296,7 @@ make web
 | `make web` | Abre a Dev UI do ADK |
 | `make eval` | Roda os dois conjuntos de avaliação do `adk eval` com o Gemini (`eval-report` e `eval-conversa`) |
 | `make eval-variacao` | Roda os dois conjuntos três vezes e resume a aprovação por caso e por rubrica |
+| `make catalogo-fontes` | Regera `docs/catalogo-fontes.md`, com a fonte ou a marca de estimativa de cada valor do catálogo |
 
 ## Configuração
 
@@ -310,8 +338,9 @@ src/field_shift/
     ├── soil.py           # água prontamente disponível para a safrinha (SMAP)
     ├── lab.py            # análise de solo e laudo nematológico informados pelo produtor
     ├── field.py          # contorno do talhão: área, centroide, pixels dentro
-    ├── crops.yaml        # catálogo curado + regras regionais
+    ├── crops.yaml        # catálogo curado + regras regionais + fontes de cada valor
     ├── crops.py
+    ├── catalog_sources.py # relatório de cobertura das fontes (docs/catalogo-fontes.md)
     └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
 evals/
 ├── field_shift.evalset.json   # 7 talhões com pedidos completos numa só mensagem
@@ -406,6 +435,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 13 | **Conversa 6/6, relatório 9/9** | Nada nos casos de borda novos. Antes deles, testes ao vivo mostraram o agente analisando Iowa com o calendário do Cerrado, trocando trigo por pousio em silêncio e entrando em círculo com cana ("o que você planta no verão?"). | Parada no hemisfério norte, aviso de inverno chuvoso, `unknown_crops` no perfil, aviso de talhão menor que um pixel. |
 | 14 | Conversa 6/6, relatório 10/10 | Aprovado, mas lendo o caso do laudo: o relatório dizia que o milho multiplica "essas populações", juntando o nematoide de cisto, que o milho não hospeda. O juiz deixou passar. A frase de risco que montei juntava as espécies do laudo. | Uma frase de risco por espécie, hospedabilidade por espécie na evidência, checagem no revisor e rubrica mais explícita. |
 | 15 | **Relatório 10/10** | Nada; o milho aparece multiplicando só o nematoide das lesões. | |
+| 16 | **Relatório 10/10** | Nada depois de o catálogo ganhar fontes e mudar quatro valores (milheto, algodão, nabo, sorgo). | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -422,8 +452,9 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   derivados da própria climatologia e de culturas de inverno (trigo, aveia).
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo indicativo.** Necessidade hídrica, palha, hospedabilidade e renda precisam ser validados com
-  pesquisa local, como Embrapa e Fundação MT.
+- **Catálogo parcialmente sustentado.** 33 de 156 valores têm fonte publicada (hospedabilidade e água); palha,
+  nitrogênio, sensibilidades e renda são estimativas. Nenhum valor passou por um agrônomo, e a Fundação MT
+  ainda não está entre as fontes.
 - **Resolução dos satélites.** Chuva e solo vêm do centro do talhão (IMERG ~10 km, SMAP 9 km, POWER ~50 km), e
   o NDVI de 250 m mistura talhões vizinhos; abaixo de 5,4 ha o talhão cabe dentro de um pixel.
 - **Laudos opcionais e catálogo indicativo.** Sem análise de solo e laudo, solo e pragas usam valores genéricos do
@@ -456,7 +487,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 **4. Agronomia**
 - [x] Análise de solo e laudo nematológico informados pelo produtor
-- [ ] Catálogo revisado com a fonte de cada valor (Embrapa, Fundação MT)
+- [x] Fonte de cada valor no catálogo, com estimativas marcadas (`make catalogo-fontes`)
+- [ ] Fontes para palha, nitrogênio e sensibilidades (Fundação MT, Embrapa Cerrados) e revisão por agrônomo
 - [ ] Rotações de dois anos (por exemplo, soja → milho + braquiária → soja → crotalária)
 - [ ] Calendário derivado da climatologia, para funcionar fora do Cerrado
 - [ ] Preços e custos reais (CONAB, IMEA) no lugar do índice relativo de renda
