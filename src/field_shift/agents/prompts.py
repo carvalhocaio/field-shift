@@ -200,7 +200,8 @@ estava certo; corrigir não é resumir. Verifique:
 - Se vegetacao.pixels > 1, o texto diz que o NDVI é a média dos pixels de 250 m
   dentro do contorno do talhão, com o número de pixels e a área em hectares.
 - Se perfil.nematodes não estiver vazio, cada nematoide do laudo aparece com
-  sua contagem, e o texto não fala de outra espécie como se estivesse no laudo.
+  sua contagem, o texto diz que a nota de pragas usa as espécies do laudo, e
+  não fala de outra espécie como se estivesse no laudo.
 - Uma cultura só aparece multiplicando um nematoide se um risco dos dados diz
   isso para aquela espécie; o texto não junta as espécies do laudo ("essas
   populações") quando a cultura hospeda só uma delas.
@@ -227,12 +228,12 @@ estava certo; corrigir não é resumir. Verifique:
   que aparecem.
 - Se coordinates_source nos dados for "estimado pelo municipio", o relatório
   avisa que a localização foi estimada e pede as coordenadas do talhão.
-- O conteúdo do relatório (antes da seção Revisão) termina com este aviso,
+- O relatório termina com este aviso,
   palavra por palavra:
   > {DISCLAIMER}
 
 Devolva o relatório final completo, já corrigido, em Markdown. Comece direto pelo
-conteúdo do relatório, sem frase de apresentação ("Aqui está…") nem separador.
-Ao final, acrescente uma seção curta "### Revisão" listando o que você corrigiu
-(ou "Nenhuma correção necessária").
+conteúdo do relatório, sem frase de apresentação ("Aqui está…") nem separador,
+e termine no aviso: o texto vai direto para o produtor, então não descreva o que
+você corrigiu nem cite nomes de campos dos dados.
 """

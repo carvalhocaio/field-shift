@@ -286,12 +286,13 @@ milho, e um resumo de casa de vegetação a põe bem abaixo.
 Talhão de exemplo perto de Lucas do Rio Verde (MT), em (-12,8, -56,2). O produtor planta soja e milho safrinha,
 quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para algodão.
 
-| Rotação | Viabilidade | Nota | Água | Solo | Nitrogênio | Pragas | Renda | Margem (R$/ha/ano) |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Soja → Milho safrinha → pousio *(atual)* | 0,90 | 0,587 | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | 3.566 |
-| Soja → Crotalária → pousio | 0,91 | **0,646** | 0,76 | 0,79 | 1,00 | 0,75 | 0,42 | 1.484 |
-| Soja → Gergelim → pousio | 0,91 | 0,580 | 0,76 | 0,71 | 0,50 | 0,49 | 0,72 | 2.557 |
-| Soja → Girassol → pousio | 0,90 | 0,567 | 0,73 | 0,73 | 0,45 | 0,42 | 0,76 | 2.715 |
+| Rotação | Nota | Água | Solo | Nitrogênio | Pragas | Renda | Margem (R$/ha/ano) |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Soja → Milho safrinha → pousio *(atual)* | 0,597 | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | 3.566 |
+| Soja → Crotalária → pousio | **0,645** | 0,76 | 0,79 | 1,00 | 0,75 | 0,42 | 1.484 |
+| Soja → Gergelim → pousio | 0,584 | 0,76 | 0,71 | 0,50 | 0,49 | 0,72 | 2.557 |
+| Soja → Girassol → pousio | 0,572 | 0,73 | 0,73 | 0,45 | 0,42 | 0,76 | 2.715 |
+| Plano de dois anos: soja e milho, depois soja e crotalária | 0,643 | 0,73 | 0,79 | 0,68 | 0,62 | 0,71 | 2.525 |
 
 Sem algodão, a rotação atual tem a maior margem do talhão. A crotalária ganha em pragas e nitrogênio e custa
 cerca de R$ 2,1 mil por hectare ao ano, com soja e milho a preços médios de MT em 2025.
@@ -506,6 +507,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 18 | **Caso dos nematoides 1,0** | Nada; o relatório explica o ano de quebra na linguagem do produtor. | |
 | 19 | **Relatório 10/10** | Duas rodadas tinham travado esperando o Gemini (uma por dez horas): a chamada não tinha tempo limite. Com o limite de 180 s nenhuma chamada precisou de nova tentativa. A rubrica `laudo_citado` tirou 0 no caso do laudo (o relatório usou as espécies, mas não disse que a nota de pragas vem delas); o caso passou e os prompts não mudaram. | Tempo limite e nova tentativa em cada chamada ao Gemini, também no juiz. |
 | 20 | **Relatório 10/10, conversa 6/6** | Nada depois de a renda virar margem em reais (custos da CONAB, preços do IBGE ou do produtor). A rubrica nova `margem_em_reais` só foi avaliada na segunda rodada do caso de Sorriso: sem o campo `type`, o ADK a ignorava sem aviso. Com ela, 1,0. | |
+| 21 | **Relatório 10/10** | Sem a seção "Revisão" no fim do relatório, que citava nomes de campos dos dados. `laudo_citado` caiu para 0 numa rodada: o revisor não conferia a frase de que a nota de pragas usa as espécies do laudo. Com essa conferência no checklist, 1,0. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
