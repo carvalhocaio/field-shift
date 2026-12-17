@@ -23,6 +23,13 @@ class Settings(BaseSettings):
     agent_model: str = Field(
         default="gemini-flash-latest", validation_alias="FIELD_SHIFT_MODEL"
     )
+    model_timeout_seconds: float = Field(
+        default=180.0, gt=0, validation_alias="FIELD_SHIFT_MODEL_TIMEOUT_SECONDS"
+    )
+    """Time limit for one Gemini call; past it the call is made again."""
+    model_attempts: int = Field(
+        default=3, ge=1, validation_alias="FIELD_SHIFT_MODEL_ATTEMPTS"
+    )
     data_mode: DataMode = Field(
         default=DataMode.LIVE, validation_alias="FIELD_SHIFT_DATA_MODE"
     )

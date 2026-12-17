@@ -322,6 +322,8 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 |---|---|---|
 | `GOOGLE_API_KEY` | | Chave do Gemini |
 | `FIELD_SHIFT_MODEL` | `gemini-flash-latest` | Modelo dos três nós LLM |
+| `FIELD_SHIFT_MODEL_TIMEOUT_SECONDS` | `180` | Tempo limite de cada chamada ao Gemini, nos nós do agente e no juiz das avaliações; passado o limite, a chamada é refeita |
+| `FIELD_SHIFT_MODEL_ATTEMPTS` | `3` | Tentativas por chamada ao Gemini, contando a primeira, para tempo esgotado e erros 429 e 503 |
 | `FIELD_SHIFT_DATA_MODE` | `live` | `live` chama a NASA e grava as respostas; `replay` só lê as gravações |
 | `FIELD_SHIFT_CLIMATE_START_YEAR` / `_END_YEAR` | `2005` / `2024` | Janela do NASA POWER |
 | `FIELD_SHIFT_NDVI_YEARS` | `3` | Anos de NDVI, contados até o fim da janela climática |
@@ -341,7 +343,8 @@ src/field_shift/
 ├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
 ├── agents/
 │   ├── workflow.py       # o grafo (Workflow + JoinNode)
-│   └── prompts.py        # intake, strategist, reviewer
+│   ├── prompts.py        # intake, strategist, reviewer
+│   └── model.py          # Gemini com tempo limite e nova tentativa
 ├── data/
 │   ├── http.py           # cliente JSON com gravação/replay
 │   ├── power.py          # NASA POWER diário
@@ -454,6 +457,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 16 | **Relatório 10/10** | Nada depois de o catálogo ganhar fontes e mudar quatro valores (milheto, algodão, nabo, sorgo). | |
 | 17 | Relatório 10/10, rubrica nova em 0 | Com os planos de dois anos, o caso dos nematoides passou (0,91), mas a rubrica `plano_de_dois_anos` falhou: o relatório citava o peso de 70% da fórmula em vez de explicar o efeito no campo. A evidência e o prompt mencionavam o peso. | Evidência e prompt falam só do efeito (o ano de quebra reduz os nematoides e a soja volta com menos pressão) e o prompt proíbe citar pesos da fórmula. |
 | 18 | **Caso dos nematoides 1,0** | Nada; o relatório explica o ano de quebra na linguagem do produtor. | |
+| 19 | **Relatório 10/10** | Duas rodadas tinham travado esperando o Gemini (uma por dez horas): a chamada não tinha tempo limite. Com o limite de 180 s nenhuma chamada precisou de nova tentativa. A rubrica `laudo_citado` tirou 0 no caso do laudo (o relatório usou as espécies, mas não disse que a nota de pragas vem delas); o caso passou e os prompts não mudaram. | Tempo limite e nova tentativa em cada chamada ao Gemini, também no juiz. |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 

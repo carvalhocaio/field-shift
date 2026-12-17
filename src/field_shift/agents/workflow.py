@@ -23,7 +23,7 @@ from google.adk.models import BaseLlm
 from google.adk.workflow import JoinNode
 from google.genai import types
 
-from field_shift.agents import prompts
+from field_shift.agents import model, prompts
 from field_shift.data.http import FixtureMissingError, JsonClient
 from field_shift.data.imerg import EarthdataTokenMissingError, fetch_monthly_rain
 from field_shift.data.modis import fetch_field_ndvi, fetch_ndvi
@@ -56,6 +56,7 @@ def build_workflow(
 ) -> Workflow:
     """`models` swaps the model of a named LLM node (tests script them)."""
     settings = settings or get_settings()
+    model.register()
     client = JsonClient(settings)
     config = types.GenerateContentConfig(temperature=0.2)
     models = models or {}
