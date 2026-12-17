@@ -37,6 +37,7 @@ from field_shift.domain.climate import (
     with_satellite_rain,
 )
 from field_shift.domain.crops import Slot, crops_for, load_catalog
+from field_shift.domain.economics import crop_economics
 from field_shift.domain.rotations import compare, conflict
 from field_shift.domain.soil import SoilWater, summarize_soil
 from field_shift.domain.vegetation import (
@@ -229,6 +230,9 @@ def build_workflow(
             soil=soil_water,
             nematodes=profile.nematodes,
             soil_test=profile.soil_test,
+            economics=crop_economics(
+                profile.latitude, profile.longitude, profile.prices
+            ),
         )
         analysis = {
             "perfil": profile.model_dump(mode="json"),

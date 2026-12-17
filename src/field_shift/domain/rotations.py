@@ -8,7 +8,7 @@ the current year with another one and are reported when alternating beats
 repeating the current rotation.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from itertools import product
 
 from pydantic import BaseModel, Field
@@ -21,6 +21,7 @@ from field_shift.domain.crops import (
     load_catalog,
     regional_rules,
 )
+from field_shift.domain.economics import FAR_PANEL_KM, CropEconomics
 from field_shift.domain.lab import (
     LOW_BASE_SATURATION_PCT,
     NEMATODE_NAMES,
@@ -59,6 +60,15 @@ most of a break every year."""
 MIN_TWO_YEAR_GAIN = 0.01
 """Shown only if it beats repeating the current rotation by this much."""
 TWO_YEAR_PLANS = 2
+REFERENCE_MARGIN_R_HA = 10_000.0
+"""Margin that scores 1 on income when no comparison sets one (assess called
+alone). compare() uses the best margin among this field's candidates instead,
+so income reads as "share of the most profitable rotation here"."""
+
+
+def reais(value: float) -> str:
+    """R$ with the Brazilian thousands separator."""
+    return f"R$ {value:,.0f}".replace(",", ".")
 
 
 class Priorities(BaseModel):
@@ -132,6 +142,9 @@ class RotationAssessment(BaseModel):
     versus_current: dict[str, float] | None = None
     """Alternatives only: each goal score minus the current rotation's (and the
     total), so gains and losses are stated, not inferred."""
+    margin_r_ha: float | None = None
+    """Yearly margin over variable cost (R$/ha), when prices and costs exist."""
+    margin_versus_current_r_ha: float | None = None
 
 
 class TwoYearAssessment(BaseModel):
@@ -151,6 +164,9 @@ class TwoYearAssessment(BaseModel):
     versus_best_one_year: float
     """Total minus the best single rotation repeated every year: negative when
     some alternative, repeated, would score higher than alternating."""
+    margin_r_ha: float | None = None
+    """Mean yearly margin over the two years (R$/ha)."""
+    margin_versus_current_r_ha: float | None = None
 
 
 class Comparison(BaseModel):
@@ -166,6 +182,8 @@ class Comparison(BaseModel):
     """Risks that every compared rotation shares (usually from the summer crop
     they all keep), lifted out so the report states them once."""
     data_gaps: list[str]
+    economics: list[CropEconomics] = Field(default_factory=list)
+    """Margin of each crop in the compared rotations, with price and cost source."""
 
 
 def occupied_months(system: RotationSystem) -> dict[str, list[int]]:
@@ -259,6 +277,8 @@ def assess(
     is_current: bool = False,
     soil: SoilWater | None = None,
     nematodes: Sequence[NematodeCount] = (),
+    economics: Mapping[str, CropEconomics] | None = None,
+    reference_margin: float = REFERENCE_MARGIN_R_HA,
 ) -> RotationAssessment:
     catalog = load_catalog()
     crops = [catalog[c] for c in system.crop_ids()]
@@ -381,7 +401,17 @@ def assess(
             "usar cultivar resistente à raça presente na área."
         )
 
-    renda = min(1.0, sum(c.income for c in crops) / 2.0)
+    margins = crop_margins(crops, economics)
+    margin = sum(m.margin_r_ha for m in margins) if margins is not None else None
+    if margin is not None:
+        renda = min(1.0, max(0.0, margin / max(reference_margin, 1.0)))
+        parts = "; ".join(f"{m.name} {reais(m.margin_r_ha)}" for m in margins)
+        evidence.append(
+            f"Renda: margem sobre o custo variável ≈ {reais(margin)}/ha/ano "
+            f"({parts or 'pousio'})."
+        )
+    else:
+        renda = min(1.0, sum(c.income for c in crops) / 2.0)
     forragem = (
         max((c.forage for c in crops), default=0.0)
         if constraints.has_livestock
@@ -440,7 +470,31 @@ def assess(
         water=water,
         evidence=evidence,
         risks=risks,
+        margin_r_ha=margin,
     )
+
+
+def crop_margins(
+    crops: Sequence[Crop], economics: Mapping[str, CropEconomics] | None
+) -> list[CropEconomics] | None:
+    """Each crop's margin, or None when any crop of the system has none."""
+    if not economics or not all(c.id in economics for c in crops):
+        return None
+    return [economics[c.id] for c in crops]
+
+
+def best_margin(
+    systems: Sequence[RotationSystem], economics: Mapping[str, CropEconomics] | None
+) -> float:
+    """The highest yearly margin among the systems: income 1 on this field."""
+    catalog = load_catalog()
+    totals = [
+        sum(m.margin_r_ha for m in margins)
+        for s in systems
+        if (margins := crop_margins([catalog[c] for c in s.crop_ids()], economics))
+        is not None
+    ]
+    return max(totals, default=REFERENCE_MARGIN_R_HA)
 
 
 def _weighted(scores: dict[str, float], priorities: Priorities) -> float:
@@ -473,11 +527,20 @@ def assess_two_years(
         + f" (nota do plano {scores['pragas']:.2f}): uma safra de verão sem "
         "hospedeira reduz a população de nematoides e deixa a soja voltar no ano "
         "seguinte com menos pressão (Embrapa Soja, Circular Técnica 202).",
-        by_year("renda", "Renda") + f" (média {scores['renda']:.2f}).",
+        by_year("renda", "Renda")
+        + f" (média {scores['renda']:.2f})"
+        + (
+            f"; margem de {reais(first.margin_r_ha)}/ha no ano 1 e "
+            f"{reais(second.margin_r_ha)}/ha no ano 2."
+            if first.margin_r_ha is not None and second.margin_r_ha is not None
+            else "."
+        ),
         by_year("agua", "Água") + f" (média {scores['agua']:.2f}).",
     ]
     risks = list(dict.fromkeys([*first.risks, *second.risks]))
+    margins = [a.margin_r_ha for a in years]
     return TwoYearAssessment(
+        margin_r_ha=(round(sum(margins) / 2) if None not in margins else None),
         years=[first.system, second.system],
         label=label,
         total=round(_weighted(scores, priorities) * viability, 3),
@@ -592,12 +655,15 @@ def compare(
     soil: SoilWater | None = None,
     nematodes: Sequence[NematodeCount] = (),
     soil_test: SoilTest | None = None,
+    economics: Mapping[str, CropEconomics] | None = None,
 ) -> Comparison:
     """Scores the current system and every feasible candidate, then keeps the
     best alternatives with distinct second crops so the comparison stays diverse."""
     problem = conflict(current)
     if problem:
         raise ValueError(f"rotação atual inválida: {problem}")
+    systems = [s for s in enumerate_systems(constraints) if s != current]
+    reference = best_margin([current, *systems], economics)
     current_assessment = assess(
         current,
         climate,
@@ -607,9 +673,10 @@ def compare(
         True,
         soil=soil,
         nematodes=nematodes,
+        economics=economics,
+        reference_margin=reference,
     )
 
-    systems = [s for s in enumerate_systems(constraints) if s != current]
     ranked = sorted(
         (
             assess(
@@ -620,6 +687,8 @@ def compare(
                 constraints,
                 soil=soil,
                 nematodes=nematodes,
+                economics=economics,
+                reference_margin=reference,
             )
             for s in systems
         ),
@@ -644,7 +713,6 @@ def compare(
         "Início das chuvas e veranicos vêm do NASA POWER, com grade de ~0,5° "
         "(~50 km): comparar com o pluviômetro da fazenda.",
         "NDVI MODIS de 250 m mistura talhões vizinhos, estradas e reservas.",
-        "Renda é um índice relativo do catálogo, sem preços nem custos atuais.",
     ]
     # The cropland test expects the Cerrado's bare dry season; where winter
     # crops keep the field green it would call a farm a forest.
@@ -683,6 +751,10 @@ def compare(
             "(~10 km) não estava disponível para este ponto."
         )
     for alternative in chosen:
+        if alternative.margin_r_ha is not None and current_assessment.margin_r_ha:
+            alternative.margin_versus_current_r_ha = round(
+                alternative.margin_r_ha - current_assessment.margin_r_ha
+            )
         alternative.versus_current = {
             goal: round(score - current_assessment.scores[goal], 2)
             for goal, score in alternative.scores.items()
@@ -690,6 +762,10 @@ def compare(
 
     two_year = best_two_year_plans(current_assessment, ranked, priorities)
     for plan in two_year:
+        if plan.margin_r_ha is not None and current_assessment.margin_r_ha:
+            plan.margin_versus_current_r_ha = round(
+                plan.margin_r_ha - current_assessment.margin_r_ha
+            )
         plan.versus_current = {
             goal: round(score - current_assessment.scores[goal], 2)
             for goal, score in plan.scores.items()
@@ -713,6 +789,15 @@ def compare(
             "agrônomo."
         )
 
+    compared_crops = {
+        cid
+        for a in [*compared, *two_year]
+        for system in (a.years if isinstance(a, TwoYearAssessment) else [a.system])
+        for cid in system.crop_ids()
+    }
+    used = [e for cid, e in (economics or {}).items() if cid in compared_crops]
+    gaps.extend(income_gaps(used, priced=current_assessment.margin_r_ha is not None))
+
     return Comparison(
         current=current_assessment,
         alternatives=chosen,
@@ -721,4 +806,39 @@ def compare(
         regional_rules=regional_rules(),
         common_risks=common,
         data_gaps=gaps,
+        economics=used,
     )
+
+
+def income_gaps(used: Sequence[CropEconomics], priced: bool) -> list[str]:
+    """What the reader should know about the income numbers."""
+    if not priced:
+        return [
+            "Renda é um índice relativo do catálogo, sem preços nem custos: o "
+            "talhão está longe de todos os painéis de custo da CONAB."
+        ]
+    gaps = [
+        "Renda é a margem sobre o custo variável (sem depreciação, arrendamento "
+        "nem frete próprio), com produtividade e custo de referência, não os da "
+        "fazenda: o resultado real depende da produtividade e do preço de venda."
+    ]
+    if any(e.price_source.startswith("IBGE") for e in used):
+        gaps.append(
+            "Os preços são a média recebida no estado no último ano do IBGE; "
+            "informar o preço que a fazenda recebe deixa a renda mais certa."
+        )
+    far = [e for e in used if e.panel_km and e.panel_km > FAR_PANEL_KM]
+    if far:
+        gaps.append(
+            "Custo de painel da CONAB distante do talhão: "
+            + "; ".join(f"{e.name} ({e.cost_source})" for e in far)
+            + "."
+        )
+    estimated = [e.name for e in used if e.estimate]
+    if estimated:
+        gaps.append(
+            "Custo sem planilha da CONAB, estimado pelo projeto: "
+            + ", ".join(estimated)
+            + "."
+        )
+    return gaps

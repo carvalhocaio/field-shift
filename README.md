@@ -177,7 +177,7 @@ objetivos:
 | **Solo** | Cobertura viva ponderada pela chuva (protege contra chuva erosiva), meses cobertos e palha (t/ha). |
 | **Nitrogênio** | Fornecimento de N (leguminosas) menos a demanda (milho, algodão). |
 | **Pragas** | Diversidade de famílias, presença de cultura supressora e, principalmente, a **hospedabilidade aos nematoides** do que cresce depois do verão (o pousio conta como 0,5). Sem laudo, vale o nematoide das lesões (*Pratylenchus*); com laudo, as espécies confirmadas. |
-| **Renda** | Índice relativo de valor por hectare do catálogo. |
+| **Renda** | Margem por hectare no ano (receita menos custo variável), como fração da maior margem entre as rotações avaliadas para o talhão: 1 é a mais lucrativa dali. Veja [Preços e custos](#preços-e-custos). |
 | **Forragem** | Só conta se o produtor tem gado. |
 
 A **nota total** é a média ponderada pelas prioridades do produtor, multiplicada por uma **viabilidade climática**
@@ -188,6 +188,28 @@ regras regionais, como o vazio sanitário da soja em MT, aparecem uma vez só no
 Cada alternativa também carrega `versus_current`: a diferença de cada nota, e da nota total, em relação à rotação
 atual. Assim o relatório diz explicitamente o que a alternativa ganha e o que ela **perde** em relação ao que o
 produtor já faz. Por exemplo, trocar o algodão safrinha por crotalária melhora pragas e nitrogênio, mas custa renda.
+
+### Preços e custos
+
+A renda de cada cultura é uma margem em reais: produtividade esperada vezes o preço, menos o custo variável da
+lavoura (semente, adubo, defensivos, operações, juros do custeio). Custos fixos, como depreciação e arrendamento,
+ficam de fora porque não mudam com a rotação escolhida.
+
+| Dado | Fonte |
+|---|---|
+| Produtividade esperada e custo variável | Planilhas de custo de produção da [CONAB](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/planilhas-de-custos-de-producao), do painel mais próximo do talhão (Sorriso, Rio Verde, Barreiras, Primavera do Leste...), safra 2024 em diante |
+| Preço | O que o produtor informar na conversa; se não informar, o preço médio recebido no estado no último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade) |
+| Culturas sem planilha da CONAB | Gergelim, feijão-caupi e plantas de cobertura: custo estimado pelo projeto ([`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml)), dito no relatório |
+
+`make economia` baixa as planilhas e consulta o IBGE e grava
+[`economics.yaml`](src/field_shift/domain/economics.yaml), com o painel, a safra e o mês de referência de cada
+custo. O agente só lê esse arquivo, então uma análise não depende de a CONAB ou o IBGE estarem no ar. O portal de
+dados da CONAB, onde estaria a série de preços por estado, apresenta um certificado de outro domínio, por isso os
+preços vêm do IBGE.
+
+Um preço de milho dito pelo produtor vale para milho verão e safrinha. Algodão é cotado em arroba de pluma, com a
+produtividade de pluma da CONAB; sem preço do produtor, usa o preço e a produtividade do algodão em caroço do IBGE.
+Quando um custo vem de painel a mais de 400 km ou de estimativa, o relatório põe isso nas lacunas.
 
 ### Planos de dois anos
 
@@ -250,12 +272,15 @@ milho, e um resumo de casa de vegetação a põe bem abaixo.
 Talhão de exemplo perto de Lucas do Rio Verde (MT), em (-12,8, -56,2). O produtor planta soja e milho safrinha,
 quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para algodão.
 
-| Rotação | Viabilidade | Nota | Água | Solo | Nitrogênio | Pragas | Renda |
-|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Soja → Milho safrinha → pousio *(atual)* | 0,90 | 0,559 | 0,71 | 0,79 | 0,35 | 0,32 | 0,85 |
-| Soja → Crotalária → pousio | 0,91 | **0,672** | 0,76 | 0,79 | 1,00 | 0,75 | 0,55 |
-| Soja → Gergelim → pousio | 0,91 | 0,596 | 0,76 | 0,71 | 0,50 | 0,49 | 0,80 |
-| Soja → Sorgo → Braquiária (consórcio) | 0,87 | 0,565 | 0,65 | 1,00 | 0,35 | 0,28 | 0,80 |
+| Rotação | Viabilidade | Nota | Água | Solo | Nitrogênio | Pragas | Renda | Margem (R$/ha/ano) |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
+| Soja → Milho safrinha → pousio *(atual)* | 0,90 | 0,587 | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | 3.566 |
+| Soja → Crotalária → pousio | 0,91 | **0,646** | 0,76 | 0,79 | 1,00 | 0,75 | 0,42 | 1.484 |
+| Soja → Gergelim → pousio | 0,91 | 0,580 | 0,76 | 0,71 | 0,50 | 0,49 | 0,72 | 2.557 |
+| Soja → Girassol → pousio | 0,90 | 0,567 | 0,73 | 0,73 | 0,45 | 0,42 | 0,76 | 2.715 |
+
+Sem algodão, a rotação atual tem a maior margem do talhão. A crotalária ganha em pragas e nitrogênio e custa
+cerca de R$ 2,1 mil por hectare ao ano, com soja e milho a preços médios de MT em 2025.
 
 O que os dados da NASA mostram nesse ponto:
 
@@ -313,6 +338,7 @@ make web
 | `make eval` | Roda os dois conjuntos de avaliação do `adk eval` com o Gemini (`eval-report` e `eval-conversa`) |
 | `make eval-variacao` | Roda os dois conjuntos três vezes e resume a aprovação por caso e por rubrica |
 | `make catalogo-fontes` | Regera `docs/catalogo-fontes.md`, com a fonte ou a marca de estimativa de cada valor do catálogo |
+| `make economia` | Regera `economics.yaml` com os custos da CONAB e os preços do IBGE |
 
 ## Configuração
 
@@ -350,7 +376,8 @@ src/field_shift/
 │   ├── power.py          # NASA POWER diário
 │   ├── imerg.py          # GPM IMERG mensal via OPeNDAP (GES DISC)
 │   ├── smap.py           # SMAP L4 zona radicular via OPeNDAP (Earthdata Cloud)
-│   └── modis.py          # MODIS NDVI via ORNL DAAC
+│   ├── modis.py          # MODIS NDVI via ORNL DAAC
+│   └── economics_build.py # monta economics.yaml (CONAB + IBGE)
 └── domain/
     ├── climate.py        # climatologia, ET₀, veranicos, início das chuvas
     ├── vegetation.py     # resumo do NDVI
@@ -359,6 +386,9 @@ src/field_shift/
     ├── field.py          # contorno do talhão: área, centroide, pixels dentro
     ├── crops.yaml        # catálogo curado + regras regionais + fontes de cada valor
     ├── crops.py
+    ├── economics.yaml    # custos da CONAB e preços do IBGE (gerado por make economia)
+    ├── economics_estimates.yaml # custos estimados das culturas sem planilha da CONAB
+    ├── economics.py      # margem por cultura no ponto do talhão
     ├── catalog_sources.py # relatório de cobertura das fontes (docs/catalogo-fontes.md)
     └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
 evals/
@@ -426,7 +456,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 |---|---|---|
 | `lucas_do_rio_verde_nematoides` | Lucas do Rio Verde, MT | Nematoides e palhada; recusa algodão; plano de dois anos com a rotação atual no ano 1 |
 | `rio_verde_ilp` | Rio Verde, GO | Tem gado: forragem na seca e economia de água |
-| `sorriso_renda_algodao` | Sorriso, MT | Rotação atual com algodão 2ª safra; renda em primeiro lugar |
+| `sorriso_renda_algodao` | Sorriso, MT | Rotação atual com algodão 2ª safra; renda em primeiro lugar; preços da soja e do algodão informados pelo produtor |
 | `luis_eduardo_magalhaes_seca` | Luís Eduardo Magalhães, BA | Só soja e pousio; medo de faltar água na safrinha |
 | `primavera_sem_coordenadas` | Primavera do Leste, MT | Sem coordenadas: precisa estimar e avisar |
 | `ponto_urbano` | Sorriso, MT (centro da cidade) | O pixel não é lavoura: o relatório precisa alertar |
@@ -458,6 +488,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 17 | Relatório 10/10, rubrica nova em 0 | Com os planos de dois anos, o caso dos nematoides passou (0,91), mas a rubrica `plano_de_dois_anos` falhou: o relatório citava o peso de 70% da fórmula em vez de explicar o efeito no campo. A evidência e o prompt mencionavam o peso. | Evidência e prompt falam só do efeito (o ano de quebra reduz os nematoides e a soja volta com menos pressão) e o prompt proíbe citar pesos da fórmula. |
 | 18 | **Caso dos nematoides 1,0** | Nada; o relatório explica o ano de quebra na linguagem do produtor. | |
 | 19 | **Relatório 10/10** | Duas rodadas tinham travado esperando o Gemini (uma por dez horas): a chamada não tinha tempo limite. Com o limite de 180 s nenhuma chamada precisou de nova tentativa. A rubrica `laudo_citado` tirou 0 no caso do laudo (o relatório usou as espécies, mas não disse que a nota de pragas vem delas); o caso passou e os prompts não mudaram. | Tempo limite e nova tentativa em cada chamada ao Gemini, também no juiz. |
+| 20 | **Relatório 10/10, conversa 6/6** | Nada depois de a renda virar margem em reais (custos da CONAB, preços do IBGE ou do produtor). A rubrica nova `margem_em_reais` só foi avaliada na segunda rodada do caso de Sorriso: sem o campo `type`, o ADK a ignorava sem aviso. Com ela, 1,0. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -475,14 +506,18 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
 - **Catálogo parcialmente sustentado.** 33 de 156 valores têm fonte publicada (hospedabilidade e água); palha,
-  nitrogênio, sensibilidades e renda são estimativas. Nenhum valor passou por um agrônomo, e a Fundação MT
+  nitrogênio e sensibilidades são estimativas. Nenhum valor passou por um agrônomo, e a Fundação MT
   ainda não está entre as fontes.
 - **Dois anos, um efeito cruzado.** O plano de dois anos sempre parte da rotação atual, e só pragas passa de um
   ano para o outro: o nitrogênio deixado pela crotalária e a palha acumulada não beneficiam o ano seguinte.
 - **Resolução dos satélites.** Chuva e solo vêm do centro do talhão (IMERG ~10 km, SMAP 9 km, POWER ~50 km), e
   o NDVI de 250 m mistura talhões vizinhos; abaixo de 5,4 ha o talhão cabe dentro de um pixel.
 - **Laudos opcionais e catálogo indicativo.** Sem análise de solo e laudo, solo e pragas usam valores genéricos do
-  catálogo; com eles, a hospedabilidade por espécie ainda precisa de validação local. **Sem preços ou custos.**
+  catálogo; com eles, a hospedabilidade por espécie ainda precisa de validação local.
+- **Margem de referência, não da fazenda.** Produtividade e custo são os de um painel da CONAB, e o preço de
+  referência é a média do estado no último ano do IBGE, que pode estar um ano atrás do mercado. Algodão de 1ª e de
+  2ª safra recebem a mesma produtividade do IBGE, e o custo de gergelim, feijão-caupi e plantas de cobertura é
+  estimado.
 
 ## Roadmap
 
@@ -515,7 +550,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [ ] Fontes para palha, nitrogênio e sensibilidades (Fundação MT, Embrapa Cerrados) e revisão por agrônomo
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
 - [ ] Calendário derivado da climatologia, para funcionar fora do Cerrado
-- [ ] Preços e custos reais (CONAB, IMEA) no lugar do índice relativo de renda
+- [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)
+- [ ] Preço semanal por região do MT (IMEA) e série de preços da CONAB, quando o portal voltar a ter certificado válido
 
 **5. Produto**
 - [ ] Interface com mapa para marcar o talhão
@@ -523,4 +559,4 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 ---
 
-<sub>Dados: NASA POWER (NASA Langley Research Center), MODIS MOD13Q1 (ORNL DAAC), GPM IMERG (GES DISC) e SMAP L4 (NSIDC DAAC). Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>
+<sub>Dados: NASA POWER (NASA Langley Research Center), MODIS MOD13Q1 (ORNL DAAC), GPM IMERG (GES DISC), SMAP L4 (NSIDC DAAC); custos de produção da CONAB e preços da Produção Agrícola Municipal do IBGE. Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>

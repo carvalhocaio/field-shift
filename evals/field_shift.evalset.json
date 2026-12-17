@@ -124,7 +124,7 @@
             "role": "user",
             "parts": [
               {
-                "text": "Fazenda em Sorriso, MT (-12.4, -55.5). Hoje planto soja precoce e algodão de segunda safra. O que mais importa para mim é renda por hectare; cobertura de solo é secundária. Não tenho gado."
+                "text": "Fazenda em Sorriso, MT (-12.4, -55.5). Hoje planto soja precoce e algodão de segunda safra. O que mais importa para mim é renda por hectare; cobertura de solo é secundária. Não tenho gado. Vendo a soja a R$ 125 a saca e o algodão a R$ 130 a arroba de pluma."
               }
             ]
           },
@@ -154,6 +154,13 @@
           "rubric_id": "algodao_atual",
           "rubric_content": {
             "text_property": "O relatório identifica a rotação atual como soja seguida de algodão de segunda safra."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "margem_em_reais",
+          "rubric_content": {
+            "text_property": "O relatório dá a margem de cada rotação em reais por hectare por ano, diz que os preços da soja e do algodão são os que o produtor informou, diz de onde vem o custo (CONAB) e apresenta a margem como referência para comparar as rotações, não como lucro garantido."
           },
           "type": "FINAL_RESPONSE_QUALITY"
         }

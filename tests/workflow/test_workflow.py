@@ -52,6 +52,8 @@ async def test_the_graph_hands_nasa_backed_numbers_to_the_llm_nodes(
     assert "SMAP" in analysis["solo"]["source"]
     safrinha = analysis["comparacao"]["current"]["water"][1]
     assert "SMAP" in safrinha["soil_carryover_source"]
+    assert analysis["comparacao"]["current"]["margin_r_ha"] is not None
+    assert analysis["comparacao"]["economics"]
     for plan in analysis["comparacao"]["two_year_plans"]:
         assert plan["years"][0] == analysis["comparacao"]["current"]["system"]
 

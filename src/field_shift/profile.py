@@ -2,6 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
+from field_shift.domain.economics import FarmerPrice
 from field_shift.domain.field import area_ha, centroid
 from field_shift.domain.lab import NematodeCount, SoilTest
 from field_shift.domain.rotations import Constraints, Priorities, RotationSystem
@@ -34,6 +35,13 @@ class FieldProfile(BaseModel):
     )
     soil_test: SoilTest | None = Field(
         None, description="Análise de solo do talhão, se o produtor informou"
+    )
+    prices: list[FarmerPrice] = Field(
+        default_factory=list,
+        description=(
+            "Preços que o produtor disse receber, um por cultura (milho vale "
+            "para milho verão e safrinha). Vazia se ele não falou de preço."
+        ),
     )
     nematodes: list[NematodeCount] = Field(
         default_factory=list,

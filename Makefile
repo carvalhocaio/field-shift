@@ -1,4 +1,4 @@
-.PHONY: help sync test lint format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes clean
+.PHONY: help sync test lint format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes economia clean
 
 help: ## Lists all available Makefile commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -44,6 +44,9 @@ eval-variacao: ## Runs both eval sets RUNS times (default 3) and summarizes pass
 
 catalogo-fontes: ## Rewrites docs/catalogo-fontes.md (which catalog values have a published source)
 	uv run python -m field_shift.domain.catalog_sources
+
+economia: ## Rebuilds domain/economics.yaml from CONAB cost sheets and IBGE farm prices
+	uv run --group dados python -m field_shift.data.economics_build
 
 clean: ## Cleans caches
 	rm -rf .ruff_cache .pytest_cache

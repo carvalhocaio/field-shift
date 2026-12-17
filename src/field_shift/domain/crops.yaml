@@ -13,7 +13,8 @@
 # n_supply / n_demand: 0-1 relative nitrogen left to the system / taken from it.
 # residue_t_ha: dry straw left on the surface (organic matter and cover).
 # heat_sensitivity, frost_sensitivity, drought_tolerance: 0-1.
-# income: 0-1 relative cash value per hectare. forage: 0-1 grazing/silage value.
+# income: 0-1 relative cash value per hectare, used only where no CONAB panel is
+#   near (economics.yaml gives the margin in reais). forage: 0-1 grazing value.
 # nematode_host: 0-1 how well the crop multiplies root-lesion nematodes
 #   (Pratylenchus brachyurus), the main soybean nematode problem in MT.
 #   0 = suppressor/non-host, 1 = excellent host. Indicative: hosting varies by

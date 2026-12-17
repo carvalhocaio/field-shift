@@ -68,6 +68,11 @@ Regras:
   cisto), meloidogyne (de galhas: M. javanica, M. incognita),
   rotylenchulus_reniformis (reniforme), outro. Sem laudo, lista vazia; não
   inclua nematoide que o produtor só suspeita, sem laudo.
+- prices: um item por cultura cujo preço de venda o produtor informou, com o
+  id do catálogo, o valor em reais e a unidade: "saca de 60 kg" para grãos,
+  "arroba de pluma" para algodão, "tonelada" se ele falou em tonelada. Um preço
+  de milho vale para milho_verao e milho_safrinha: registre uma vez, com o id
+  do milho que ele planta. Sem preço informado, lista vazia; não estime preço.
 - unknown_crops: culturas que o produtor planta e que não estão no catálogo,
   com o nome que ele usou. Nunca troque uma cultura fora do catálogo pela mais
   parecida por conta própria (trigo não é sorgo, feijão-comum não é
@@ -131,11 +136,24 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    já faz. Toda diferença negativa é uma perda e deve ser dita como perda
    (ex.: "renda 0,45 abaixo da rotação atual"), mesmo que a nota absoluta pareça
    boa.
+   Renda em reais: quando margin_r_ha existir, diga a margem de cada rotação em
+   R$/ha por ano e, nas alternativas, a diferença para a rotação atual
+   (margin_versus_current_r_ha), com perda dita como perda. Explique uma vez,
+   na primeira menção, que margem é a receita (produtividade de referência
+   vezes o preço) menos o custo variável da lavoura, e diga de onde vêm o preço
+   e o custo de cada cultura (comparacao.economics: price_source e
+   cost_source). Se algum preço veio do IBGE, convide o produtor a informar o
+   preço que ele recebe para refazer a conta. Apresente a margem como
+   referência para comparar as rotações, nunca como lucro esperado da fazenda.
+   A nota de renda vai de 0 a 1, e 1 é a rotação de maior margem entre as
+   avaliadas para este talhão.
    Depois das alternativas, se comparacao.two_year_plans não estiver vazio, uma
    seção **Plano de dois anos**: a rotação atual no ano 1 e outra no ano 2,
    alternando. Para cada plano, diga o que entra no ano 2 e por quê, cite a
    evidência do plano (pragas e renda em cada ano), e use versus_current para
-   ganhos e perdas, com toda diferença negativa dita como perda. Explique em uma
+   ganhos e perdas, com toda diferença negativa dita como perda, e dê a
+   margem do plano em reais (margin_r_ha e margin_versus_current_r_ha) quando
+   existir. Explique em uma
    frase, na linguagem do produtor, o efeito no campo: o ano de quebra reduz a
    população de nematoides e a soja do ano seguinte volta com menos pressão. Não
    cite pesos nem percentuais da fórmula da nota. Se
@@ -143,7 +161,8 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    todo ano, tem nota maior, e que o plano troca parte dessa nota por manter a
    rotação atual em metade dos anos. Liste os riscos do plano. Se
    two_year_plans estiver vazio, não escreva essa seção.
-3. **Tabela-resumo**: rotação, nota total, água, solo, nitrogênio, pragas, renda.
+3. **Tabela-resumo**: rotação, nota total, água, solo, nitrogênio, pragas, renda
+   e, quando existir, margem em R$/ha por ano.
    Os planos de dois anos entram como linhas da tabela, com o rótulo do plano.
    Logo abaixo, **o que vale para todas as rotações**, uma única vez: as regras
    regionais (regional_rules) e os riscos comuns (common_risks). Não os repita
@@ -191,6 +210,10 @@ estava certo; corrigir não é resumir. Verifique:
   pedido", antes dos dados, e não só nas lacunas.
 - Se data_gaps diz que o talhão é menor que um pixel do MODIS, o texto não
   apresenta o NDVI como se fosse só do talhão.
+- Toda margem em reais citada é margin_r_ha, margin_versus_current_r_ha ou
+  margin_r_ha de comparacao.economics, e aparece como referência para comparar,
+  não como lucro garantido; o texto diz de onde vêm preço e custo, e, se algum
+  preço veio do IBGE, convida o produtor a informar o dele.
 - Toda diferença negativa em versus_current, principalmente de renda, aparece no
   texto como perda em relação à rotação atual.
 - A rotação atual e cada alternativa têm os quatro subtítulos: Por que foi

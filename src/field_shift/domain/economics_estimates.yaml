@@ -1,0 +1,29 @@
+# Custos das culturas sem planilha da CONAB: estimativas do projeto, sem fonte
+# publicada, e o relatório diz isso. A produtividade das culturas de venda
+# também é estimada; o preço vem do IBGE (economics.yaml) ou do produtor.
+#
+# variable_cost_r_ha: custo variável por hectare (semente, adubo, defensivos,
+# operações), como o "custo variável" das planilhas da CONAB.
+# yield_kg_ha: só para culturas vendidas; plantas de cobertura não têm receita.
+
+crops:
+  gergelim:
+    yield_kg_ha: 650
+    variable_cost_r_ha: 1500
+    note: "Safrinha de baixo investimento em adubo; produtividade comum no MT entre 500 e 800 kg/ha."
+  feijao_caupi:
+    yield_kg_ha: 1100
+    variable_cost_r_ha: 2400
+    note: "Caupi de safrinha mecanizado no MT; o preço do IBGE é do feijão em geral, não só do caupi."
+  milheto:
+    variable_cost_r_ha: 300
+    note: "Semente e semeadura de cobertura; sem venda de grão."
+  crotalaria:
+    variable_cost_r_ha: 650
+    note: "Semente de crotalária é cara (spectabilis e ochroleuca); sem venda."
+  nabo_forrageiro:
+    variable_cost_r_ha: 300
+    note: "Semente e semeadura de cobertura; sem venda."
+  braquiaria:
+    variable_cost_r_ha: 250
+    note: "Semente semeada junto com o milho; o valor de pastejo entra na nota de forragem, não na renda."

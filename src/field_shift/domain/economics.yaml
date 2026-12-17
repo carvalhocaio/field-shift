@@ -1,0 +1,1023 @@
+# Gerado por `make economia` (field_shift.data.economics_build). Não edite à mão:
+# rode o comando de novo para atualizar. Estimativas para culturas sem
+# planilha da CONAB ficam em economics_estimates.yaml.
+generated: '2026-12-16'
+sources:
+  conab_custos:
+    citation: CONAB, Custos de Produção, séries históricas por cultura (planilhas
+      por painel e safra)
+    url: https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas
+  ibge_pam:
+    citation: 'IBGE, Produção Agrícola Municipal 2025, tabela 5457: valor da produção
+      dividido pela quantidade produzida, por UF'
+    url: https://sidra.ibge.gov.br/tabela/5457
+panels:
+  balsas_ma:
+    name: Balsas-MA
+    uf: MA
+    ibge: 2101400
+    latitude: -8.2376
+    longitude: -46.3428
+  barreiras_ba:
+    name: Barreiras-BA
+    uf: BA
+    ibge: 2903201
+    latitude: -12.013
+    longitude: -45.5424
+  brasilia_df:
+    name: Brasília-DF
+    uf: DF
+    ibge: 5300108
+    latitude: -15.7812
+    longitude: -47.7969
+  campo_mourao_pr:
+    name: Campo Mourão-PR
+    uf: PR
+    ibge: 4104303
+    latitude: -24.1025
+    longitude: -52.3807
+  campo_novo_do_parecis_mt:
+    name: Campo Novo do Parecis-MT
+    uf: MT
+    ibge: 5102637
+    latitude: -13.6883
+    longitude: -57.931
+  campo_verde_mt:
+    name: Campo Verde-MT
+    uf: MT
+    ibge: 5102678
+    latitude: -15.3448
+    longitude: -54.9581
+  campos_novos_sc:
+    name: Campos Novos-SC
+    uf: SC
+    ibge: 4203600
+    latitude: -27.413
+    longitude: -51.2446
+  cangucu_rs:
+    name: Canguçu-RS
+    uf: RS
+    ibge: 4304507
+    latitude: -31.2174
+    longitude: -52.6695
+  carira_se:
+    name: Carira-SE
+    uf: SE
+    ibge: 2801405
+    latitude: -10.3638
+    longitude: -37.7106
+  cascavel_pr:
+    name: Cascavel-PR
+    uf: PR
+    ibge: 4104808
+    latitude: -25.0278
+    longitude: -53.3796
+  chapadao_do_sul_ms:
+    name: Chapadão do Sul-MS
+    uf: MS
+    ibge: 5002951
+    latitude: -18.9945
+    longitude: -52.698
+  crateus_ce:
+    name: Crateús-CE
+    uf: CE
+    ibge: 2304103
+    latitude: -5.1993
+    longitude: -40.7196
+  cristalina_go:
+    name: Cristalina-GO
+    uf: GO
+    ibge: 5206206
+    latitude: -16.6981
+    longitude: -47.5176
+  cruz_alta_rs:
+    name: Cruz Alta-RS
+    uf: RS
+    ibge: 4306106
+    latitude: -28.703
+    longitude: -53.5626
+  dourados_ms:
+    name: Dourados-MS
+    uf: MS
+    ibge: 5003702
+    latitude: -22.1449
+    longitude: -54.8389
+  francisco_beltrao_pr:
+    name: Francisco Beltrão-PR
+    uf: PR
+    ibge: 4108403
+    latitude: -26.0477
+    longitude: -53.1326
+  guarapuava_pr:
+    name: Guarapuava-PR
+    uf: PR
+    ibge: 4109401
+    latitude: -25.3714
+    longitude: -51.4912
+  ijui_rs:
+    name: Ijuí-RS
+    uf: RS
+    ibge: 4310207
+    latitude: -28.3204
+    longitude: -53.8949
+  londrina_pr:
+    name: Londrina-PR
+    uf: PR
+    ibge: 4113700
+    latitude: -23.5143
+    longitude: -51.1104
+  marechal_candido_rondon_pr:
+    name: Marechal Cândido Rondon-PR
+    uf: PR
+    ibge: 4114609
+    latitude: -24.5715
+    longitude: -54.1369
+  passo_fundo_rs:
+    name: Passo Fundo-RS
+    uf: RS
+    ibge: 4314100
+    latitude: -28.2689
+    longitude: -52.4525
+  pedro_afonso_to:
+    name: Pedro Afonso-TO
+    uf: TO
+    ibge: 1716505
+    latitude: -9.2269
+    longitude: -48.0342
+  ponta_grossa_pr:
+    name: Ponta Grossa-PR
+    uf: PR
+    ibge: 4119905
+    latitude: -25.1397
+    longitude: -50.0808
+  primavera_do_leste_mt:
+    name: Primavera do Leste-MT
+    uf: MT
+    ibge: 5107040
+    latitude: -15.0967
+    longitude: -54.22
+  rio_verde_go:
+    name: Rio Verde-GO
+    uf: GO
+    ibge: 5218805
+    latitude: -17.7392
+    longitude: -51.0385
+  sao_luiz_gonzaga_rs:
+    name: São Luiz Gonzaga-RS
+    uf: RS
+    ibge: 4318903
+    latitude: -28.4185
+    longitude: -54.8909
+  sorriso_mt:
+    name: Sorriso-MT
+    uf: MT
+    ibge: 5107925
+    latitude: -12.7373
+    longitude: -55.6814
+  tucuma_pa:
+    name: Tucumã-PA
+    uf: PA
+    ibge: 1508084
+    latitude: -6.8202
+    longitude: -51.3914
+  uberaba_mg:
+    name: Uberaba-MG
+    uf: MG
+    ibge: 3170107
+    latitude: -19.5809
+    longitude: -47.9772
+  ubirata_pr:
+    name: Ubiratã-PR
+    uf: PR
+    ibge: 4128005
+    latitude: -24.5049
+    longitude: -53.0217
+  unai_mg:
+    name: Unaí-MG
+    uf: MG
+    ibge: 3170404
+    latitude: -16.3758
+    longitude: -46.8196
+  urucui_pi:
+    name: Uruçuí-PI
+    uf: PI
+    ibge: 2211209
+    latitude: -7.7919
+    longitude: -44.5695
+  venancio_aires_rs:
+    name: Venâncio Aires-RS
+    uf: RS
+    ibge: 4322608
+    latitude: -29.5786
+    longitude: -52.1949
+costs:
+  soja:
+    barreiras_ba:
+      sheet: Barreiras-BA-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3660.0
+      variable_cost_r_ha: 4738.21
+    brasilia_df:
+      sheet: Brasília-DF-2024
+      safra: 2024/25
+      reference_month: Março/2024
+      yield_kg_ha: 3900.0
+      variable_cost_r_ha: 4429.11
+    cristalina_go:
+      sheet: Cristalina-GO-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 3300.0
+      variable_cost_r_ha: 3360.49
+    rio_verde_go:
+      sheet: Rio Verde-GO-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3900.0
+      variable_cost_r_ha: 4096.23
+    balsas_ma:
+      sheet: Balsas-MA-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3120.0
+      variable_cost_r_ha: 3770.65
+    unai_mg:
+      sheet: Unaí-MG-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3300.0
+      variable_cost_r_ha: 5081.8
+    dourados_ms:
+      sheet: Dourados-MS-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3480.0
+      variable_cost_r_ha: 4714.24
+    campo_novo_do_parecis_mt:
+      sheet: OGM-C. Novo do Parecis-MT-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 3480.0
+      variable_cost_r_ha: 3840.25
+    primavera_do_leste_mt:
+      sheet: OGM-P. do Leste-MT-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3240.0
+      variable_cost_r_ha: 4468.7
+    sorriso_mt:
+      sheet: OGM-Sorriso-MT-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3600.0
+      variable_cost_r_ha: 4347.41
+    urucui_pi:
+      sheet: Uruçuí-PI-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3300.0
+      variable_cost_r_ha: 4029.37
+    campo_mourao_pr:
+      sheet: OGM-Campo Mourão-PR-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 3800.0
+      variable_cost_r_ha: 4442.53
+    cascavel_pr:
+      sheet: Cascavel-PR-2025
+      safra: 2024/25
+      reference_month: Março/2025
+      yield_kg_ha: 4000.0
+      variable_cost_r_ha: 5320.56
+    guarapuava_pr:
+      sheet: Guarapuava-PR-2025
+      safra: 2024/25
+      reference_month: Março/2025
+      yield_kg_ha: 4000.0
+      variable_cost_r_ha: 5320.56
+    londrina_pr:
+      sheet: OGM-Londrina-PR-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3500.0
+      variable_cost_r_ha: 4823.57
+    ponta_grossa_pr:
+      sheet: Ponta Grossa-PR-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3800.0
+      variable_cost_r_ha: 4665.55
+    cruz_alta_rs:
+      sheet: Cruz Alta-RS-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 3840.0
+      variable_cost_r_ha: 4667.58
+    ijui_rs:
+      sheet: 2-Ijuí-RS-2024
+      safra: 2024/25
+      reference_month: Setembro/2024
+      yield_kg_ha: 3100.0
+      variable_cost_r_ha: 2533.92
+    sao_luiz_gonzaga_rs:
+      sheet: S. Luiz Gonzaga-RS-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 3480.0
+      variable_cost_r_ha: 5021.42
+    pedro_afonso_to:
+      sheet: Pedro Afonso-TO-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 2880.0
+      variable_cost_r_ha: 4081.32
+  milho_verao:
+    barreiras_ba:
+      sheet: Barreiras-BA-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 9840.0
+      variable_cost_r_ha: 9853.66
+    urucui_pi:
+      sheet: Uruçuí-PI-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 8400.0
+      variable_cost_r_ha: 7095.78
+    guarapuava_pr:
+      sheet: Guarapuava-PR-2025
+      safra: 2024/25
+      reference_month: Março/2025
+      yield_kg_ha: 11000.0
+      variable_cost_r_ha: 8997.1
+    ponta_grossa_pr:
+      sheet: Ponta Grossa-PR-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 12000.0
+      variable_cost_r_ha: 9656.06
+    passo_fundo_rs:
+      sheet: Passo Fundo-RS-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 9600.0
+      variable_cost_r_ha: 9158.73
+    sao_luiz_gonzaga_rs:
+      sheet: São Luiz Gonzaga-RS-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 7970.0
+      variable_cost_r_ha: 6646.75
+    cangucu_rs:
+      sheet: Canguçu-RS-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 4000.0
+      variable_cost_r_ha: 3418.77
+    venancio_aires_rs:
+      sheet: Venâncio Aires-RS-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 6500.0
+      variable_cost_r_ha: 5123.6
+    campos_novos_sc:
+      sheet: Campos Novos-SC-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 10800.0
+      variable_cost_r_ha: 9718.71
+    carira_se:
+      sheet: Carira-SE-2024
+      safra: 2024/24
+      reference_month: Março/2024
+      yield_kg_ha: 6000.0
+      variable_cost_r_ha: 4918.78
+  milho_safrinha:
+    crateus_ce:
+      sheet: Crateús-CE-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 1800.0
+      variable_cost_r_ha: 1644.29
+    rio_verde_go:
+      sheet: Rio Verde-GO-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 6000.0
+      variable_cost_r_ha: 4818.54
+    cristalina_go:
+      sheet: Cristalina-GO-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 4800.0
+      variable_cost_r_ha: 3044.28
+    balsas_ma:
+      sheet: Balsas-MA-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 4250.0
+      variable_cost_r_ha: 2678.04
+    unai_mg:
+      sheet: Unaí-MG-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 6000.0
+      variable_cost_r_ha: 4785.97
+    chapadao_do_sul_ms:
+      sheet: Chapadão do Sul-MS-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 6000.0
+      variable_cost_r_ha: 4209.67
+    dourados_ms:
+      sheet: Dourados-MS-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 5100.0
+      variable_cost_r_ha: 3241.65
+    primavera_do_leste_mt:
+      sheet: P. do Leste-MT-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 6000.0
+      variable_cost_r_ha: 3541.96
+    campo_verde_mt:
+      sheet: Campo Verde-MT-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 6000.0
+      variable_cost_r_ha: 3837.21
+    campo_novo_do_parecis_mt:
+      sheet: C. Novo do Parecis-MT-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 6000.0
+      variable_cost_r_ha: 3350.2
+    sorriso_mt:
+      sheet: Sorriso-MT-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 7200.0
+      variable_cost_r_ha: 3696.88
+    tucuma_pa:
+      sheet: Tucumã-PA-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 5700.0
+      variable_cost_r_ha: 5807.21
+    londrina_pr:
+      sheet: Londrina-PR-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 5700.0
+      variable_cost_r_ha: 4678.1
+    campo_mourao_pr:
+      sheet: Campo Mourão-PR-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 6500.0
+      variable_cost_r_ha: 4938.92
+    ubirata_pr:
+      sheet: Ubiratã-PR-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 6000.0
+      variable_cost_r_ha: 4849.15
+    francisco_beltrao_pr:
+      sheet: Francisco Beltrão-PR-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 7000.0
+      variable_cost_r_ha: 5258.43
+    marechal_candido_rondon_pr:
+      sheet: M. Cândido Rondon-PR-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 5500.0
+      variable_cost_r_ha: 4229.03
+    pedro_afonso_to:
+      sheet: Pedro Afonso-TO-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 4800.0
+      variable_cost_r_ha: 3891.76
+  algodao_1a:
+    barreiras_ba:
+      sheet: Barreiras-BA-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 1845.0
+      variable_cost_r_ha: 14619.64
+    cristalina_go:
+      sheet: Cristalina-GO-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 1890.0
+      variable_cost_r_ha: 11104.97
+    chapadao_do_sul_ms:
+      sheet: Chapadão do Sul-MS-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 1800.0
+      variable_cost_r_ha: 13279.52
+    campo_novo_do_parecis_mt:
+      sheet: C. N. do Parecis-MT-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 1845.0
+      variable_cost_r_ha: 14060.3
+    sorriso_mt:
+      sheet: Sorriso-MT-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 1650.0
+      variable_cost_r_ha: 10453.85
+    campo_verde_mt:
+      sheet: Campo Verde-MT-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 1650.0
+      variable_cost_r_ha: 8508.69
+  algodao_2a:
+    barreiras_ba:
+      sheet: Barreiras-BA-2026
+      safra: 2026/27
+      reference_month: Março/2026
+      yield_kg_ha: 1845.0
+      variable_cost_r_ha: 14619.64
+    cristalina_go:
+      sheet: Cristalina-GO-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 1890.0
+      variable_cost_r_ha: 11104.97
+    chapadao_do_sul_ms:
+      sheet: Chapadão do Sul-MS-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 1800.0
+      variable_cost_r_ha: 13279.52
+    campo_novo_do_parecis_mt:
+      sheet: C. N. do Parecis-MT-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 1845.0
+      variable_cost_r_ha: 14060.3
+    sorriso_mt:
+      sheet: Sorriso-MT-2025
+      safra: 2025/26
+      reference_month: Março/2025
+      yield_kg_ha: 1650.0
+      variable_cost_r_ha: 10453.85
+    campo_verde_mt:
+      sheet: Campo Verde-MT-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 1650.0
+      variable_cost_r_ha: 8508.69
+  sorgo:
+    barreiras_ba:
+      sheet: Barreiras-BA-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 3600.0
+      variable_cost_r_ha: 1645.29
+    rio_verde_go:
+      sheet: Rio Verde-GO-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 3600.0
+      variable_cost_r_ha: 2807.0
+    uberaba_mg:
+      sheet: Uberaba-MG-2026
+      safra: 2026/26
+      reference_month: Março/2026
+      yield_kg_ha: 4000.0
+      variable_cost_r_ha: 1887.01
+    pedro_afonso_to:
+      sheet: Pedro Afonso-TO-2025
+      safra: 2025/25
+      reference_month: Março/2025
+      yield_kg_ha: 1950.0
+      variable_cost_r_ha: 1468.9
+  girassol:
+    campo_novo_do_parecis_mt:
+      sheet: C. Novo do Parecis-MT-2024-03
+      safra: 2024/24
+      reference_month: Março/2024
+      yield_kg_ha: 1620.0
+      variable_cost_r_ha: 2526.62
+    sao_luiz_gonzaga_rs:
+      sheet: S. Luiz Gonzaga-RS-2024-03
+      safra: 2024/25
+      reference_month: Março/2024
+      yield_kg_ha: 1560.0
+      variable_cost_r_ha: 2155.22
+price_year: 2025
+prices:
+  soja:
+    AC:
+      r_per_kg: 1.9811
+      yield_kg_ha: 3738
+    AL:
+      r_per_kg: 2.0059
+      yield_kg_ha: 3534
+    AM:
+      r_per_kg: 1.4191
+      yield_kg_ha: 3119
+    AP:
+      r_per_kg: 1.3116
+      yield_kg_ha: 2618
+    BA:
+      r_per_kg: 1.9235
+      yield_kg_ha: 4123
+    CE:
+      r_per_kg: 2.2035
+      yield_kg_ha: 3687
+    DF:
+      r_per_kg: 1.9459
+      yield_kg_ha: 3780
+    ES:
+      r_per_kg: 2.165
+      yield_kg_ha: 2994
+    GO:
+      r_per_kg: 1.8589
+      yield_kg_ha: 3968
+    MA:
+      r_per_kg: 2.0169
+      yield_kg_ha: 3221
+    MG:
+      r_per_kg: 1.9555
+      yield_kg_ha: 3869
+    MS:
+      r_per_kg: 1.9117
+      yield_kg_ha: 3077
+    MT:
+      r_per_kg: 1.8005
+      yield_kg_ha: 3923
+    PA:
+      r_per_kg: 1.917
+      yield_kg_ha: 3302
+    PI:
+      r_per_kg: 1.9252
+      yield_kg_ha: 3356
+    PR:
+      r_per_kg: 1.9975
+      yield_kg_ha: 3646
+    RJ:
+      r_per_kg: 2.1053
+      yield_kg_ha: 4110
+    RN:
+      r_per_kg: 2.0
+      yield_kg_ha: 2400
+    RO:
+      r_per_kg: 1.8889
+      yield_kg_ha: 3754
+    RR:
+      r_per_kg: 1.8
+      yield_kg_ha: 3711
+    RS:
+      r_per_kg: 2.0694
+      yield_kg_ha: 2012
+    SC:
+      r_per_kg: 2.0443
+      yield_kg_ha: 3811
+    SP:
+      r_per_kg: 2.0579
+      yield_kg_ha: 3438
+    TO:
+      r_per_kg: 1.8959
+      yield_kg_ha: 3543
+  milho_verao: &id001
+    AC:
+      r_per_kg: 1.3911
+      yield_kg_ha: 3153
+    AL:
+      r_per_kg: 1.0794
+      yield_kg_ha: 2614
+    AM:
+      r_per_kg: 1.6771
+      yield_kg_ha: 2805
+    AP:
+      r_per_kg: 1.0402
+      yield_kg_ha: 969
+    BA:
+      r_per_kg: 0.9783
+      yield_kg_ha: 5021
+    CE:
+      r_per_kg: 1.3155
+      yield_kg_ha: 477
+    DF:
+      r_per_kg: 1.0167
+      yield_kg_ha: 7141
+    ES:
+      r_per_kg: 1.2381
+      yield_kg_ha: 3635
+    GO:
+      r_per_kg: 0.8614
+      yield_kg_ha: 6727
+    MA:
+      r_per_kg: 1.0972
+      yield_kg_ha: 5059
+    MG:
+      r_per_kg: 1.1313
+      yield_kg_ha: 6450
+    MS:
+      r_per_kg: 0.8076
+      yield_kg_ha: 6141
+    MT:
+      r_per_kg: 0.7124
+      yield_kg_ha: 7488
+    PA:
+      r_per_kg: 1.0621
+      yield_kg_ha: 3946
+    PB:
+      r_per_kg: 1.4435
+      yield_kg_ha: 257
+    PE:
+      r_per_kg: 1.3096
+      yield_kg_ha: 700
+    PI:
+      r_per_kg: 1.3068
+      yield_kg_ha: 4344
+    PR:
+      r_per_kg: 0.8992
+      yield_kg_ha: 6581
+    RJ:
+      r_per_kg: 1.3715
+      yield_kg_ha: 5585
+    RN:
+      r_per_kg: 1.6054
+      yield_kg_ha: 504
+    RO:
+      r_per_kg: 1.1076
+      yield_kg_ha: 4897
+    RR:
+      r_per_kg: 1.5753
+      yield_kg_ha: 5356
+    RS:
+      r_per_kg: 1.1155
+      yield_kg_ha: 7359
+    SC:
+      r_per_kg: 1.1229
+      yield_kg_ha: 9238
+    SE:
+      r_per_kg: 1.1557
+      yield_kg_ha: 6659
+    SP:
+      r_per_kg: 1.0859
+      yield_kg_ha: 5870
+    TO:
+      r_per_kg: 0.8696
+      yield_kg_ha: 4762
+  milho_safrinha: *id001
+  algodao_1a: &id002
+    AL:
+      r_per_kg: 1.7619
+      yield_kg_ha: 618
+    BA:
+      r_per_kg: 4.2875
+      yield_kg_ha: 4499
+    CE:
+      r_per_kg: 3.6613
+      yield_kg_ha: 1145
+    GO:
+      r_per_kg: 4.0685
+      yield_kg_ha: 4193
+    MA:
+      r_per_kg: 2.2079
+      yield_kg_ha: 4112
+    MG:
+      r_per_kg: 3.3621
+      yield_kg_ha: 4317
+    MS:
+      r_per_kg: 4.1438
+      yield_kg_ha: 5266
+    MT:
+      r_per_kg: 4.167
+      yield_kg_ha: 4684
+    PA:
+      r_per_kg: 8.2603
+      yield_kg_ha: 4500
+    PB:
+      r_per_kg: 3.3752
+      yield_kg_ha: 868
+    PE:
+      r_per_kg: 15.0
+      yield_kg_ha: 333
+    PI:
+      r_per_kg: 1.72
+      yield_kg_ha: 4659
+    PR:
+      r_per_kg: 4.4306
+      yield_kg_ha: 2143
+    RN:
+      r_per_kg: 5.7278
+      yield_kg_ha: 2090
+    RO:
+      r_per_kg: 4.3444
+      yield_kg_ha: 3800
+    SP:
+      r_per_kg: 3.4023
+      yield_kg_ha: 3834
+    TO:
+      r_per_kg: 1.1117
+      yield_kg_ha: 3521
+  algodao_2a: *id002
+  sorgo:
+    AL:
+      r_per_kg: 0.6503
+      yield_kg_ha: 2279
+    BA:
+      r_per_kg: 0.717
+      yield_kg_ha: 1905
+    CE:
+      r_per_kg: 1.3333
+      yield_kg_ha: 400
+    DF:
+      r_per_kg: 0.9167
+      yield_kg_ha: 4200
+    GO:
+      r_per_kg: 0.6794
+      yield_kg_ha: 3461
+    MA:
+      r_per_kg: 0.5783
+      yield_kg_ha: 2206
+    MG:
+      r_per_kg: 0.7025
+      yield_kg_ha: 3999
+    MS:
+      r_per_kg: 0.6706
+      yield_kg_ha: 4074
+    MT:
+      r_per_kg: 0.57
+      yield_kg_ha: 3025
+    PA:
+      r_per_kg: 0.6534
+      yield_kg_ha: 2504
+    PE:
+      r_per_kg: 1.2308
+      yield_kg_ha: 52
+    PI:
+      r_per_kg: 0.4833
+      yield_kg_ha: 3198
+    PR:
+      r_per_kg: 0.6976
+      yield_kg_ha: 3196
+    RO:
+      r_per_kg: 0.7837
+      yield_kg_ha: 2893
+    RS:
+      r_per_kg: 0.86
+      yield_kg_ha: 2000
+    SP:
+      r_per_kg: 0.8264
+      yield_kg_ha: 3498
+    TO:
+      r_per_kg: 0.5829
+      yield_kg_ha: 2335
+  girassol:
+    DF:
+      r_per_kg: 2.0
+      yield_kg_ha: 1800
+    GO:
+      r_per_kg: 1.9232
+      yield_kg_ha: 1674
+    MG:
+      r_per_kg: 2.0375
+      yield_kg_ha: 1733
+    MS:
+      r_per_kg: 2.0214
+      yield_kg_ha: 1777
+    MT:
+      r_per_kg: 1.9184
+      yield_kg_ha: 1805
+    PR:
+      r_per_kg: 3.0
+      yield_kg_ha: 1032
+    RO:
+      r_per_kg: 1.9
+      yield_kg_ha: 2000
+    RS:
+      r_per_kg: 1.9682
+      yield_kg_ha: 1701
+    SP:
+      r_per_kg: 2.0267
+      yield_kg_ha: 1758
+  gergelim:
+    CE:
+      r_per_kg: 11.7407
+      yield_kg_ha: 563
+    GO:
+      r_per_kg: 6.2194
+      yield_kg_ha: 943
+    MG:
+      r_per_kg: 5.5
+      yield_kg_ha: 500
+    MS:
+      r_per_kg: 3.4924
+      yield_kg_ha: 357
+    MT:
+      r_per_kg: 2.9581
+      yield_kg_ha: 655
+    PA:
+      r_per_kg: 3.2199
+      yield_kg_ha: 692
+    PE:
+      r_per_kg: 18.0
+      yield_kg_ha: 333
+    PI:
+      r_per_kg: 2.6667
+      yield_kg_ha: 500
+    PR:
+      r_per_kg: 1.3654
+      yield_kg_ha: 6500
+    RO:
+      r_per_kg: 4.5444
+      yield_kg_ha: 735
+    TO:
+      r_per_kg: 3.4124
+      yield_kg_ha: 596
+  feijao_caupi:
+    AC:
+      r_per_kg: 5.2337
+      yield_kg_ha: 562
+    AL:
+      r_per_kg: 3.8728
+      yield_kg_ha: 670
+    AM:
+      r_per_kg: 5.7749
+      yield_kg_ha: 1010
+    AP:
+      r_per_kg: 1.6044
+      yield_kg_ha: 964
+    BA:
+      r_per_kg: 3.7122
+      yield_kg_ha: 459
+    CE:
+      r_per_kg: 5.6429
+      yield_kg_ha: 178
+    DF:
+      r_per_kg: 3.3385
+      yield_kg_ha: 2605
+    ES:
+      r_per_kg: 5.0265
+      yield_kg_ha: 1096
+    GO:
+      r_per_kg: 3.3266
+      yield_kg_ha: 2613
+    MA:
+      r_per_kg: 4.1613
+      yield_kg_ha: 654
+    MG:
+      r_per_kg: 3.5986
+      yield_kg_ha: 1679
+    MS:
+      r_per_kg: 2.8861
+      yield_kg_ha: 1419
+    MT:
+      r_per_kg: 3.0051
+      yield_kg_ha: 1621
+    PA:
+      r_per_kg: 4.6869
+      yield_kg_ha: 717
+    PB:
+      r_per_kg: 4.8315
+      yield_kg_ha: 137
+    PE:
+      r_per_kg: 4.1357
+      yield_kg_ha: 384
+    PI:
+      r_per_kg: 5.0393
+      yield_kg_ha: 318
+    PR:
+      r_per_kg: 2.9258
+      yield_kg_ha: 1691
+    RJ:
+      r_per_kg: 4.0919
+      yield_kg_ha: 2107
+    RN:
+      r_per_kg: 6.0704
+      yield_kg_ha: 325
+    RO:
+      r_per_kg: 3.8177
+      yield_kg_ha: 848
+    RR:
+      r_per_kg: 11.1868
+      yield_kg_ha: 1696
+    RS:
+      r_per_kg: 4.0582
+      yield_kg_ha: 1618
+    SC:
+      r_per_kg: 2.6218
+      yield_kg_ha: 1896
+    SE:
+      r_per_kg: 4.3183
+      yield_kg_ha: 617
+    SP:
+      r_per_kg: 4.0149
+      yield_kg_ha: 2910
+    TO:
+      r_per_kg: 2.8082
+      yield_kg_ha: 1056

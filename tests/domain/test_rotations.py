@@ -321,3 +321,43 @@ def _fake(system: RotationSystem, total: float) -> RotationAssessment:
         evidence=[],
         risks=[],
     )
+
+
+async def test_income_is_the_share_of_the_best_margin_on_the_field(
+    demo_climate,
+) -> None:
+    from field_shift.domain.economics import crop_economics
+    from tests.conftest import DEMO_LAT, DEMO_LON
+
+    economics = crop_economics(DEMO_LAT, DEMO_LON)
+    result = compare(
+        CURRENT,
+        demo_climate,
+        None,
+        Priorities(agua=0, solo=0, nitrogenio=0, pragas=0, renda=1),
+        Constraints(),
+        economics=economics,
+    )
+
+    best = result.alternatives[0]
+    assert best.scores["renda"] == 1.0
+    assert result.current.margin_r_ha == sum(
+        economics[c].margin_r_ha for c in CURRENT.crop_ids()
+    )
+    assert result.current.scores["renda"] == pytest.approx(
+        result.current.margin_r_ha / best.margin_r_ha, abs=0.01
+    )
+    assert best.margin_versus_current_r_ha == (
+        best.margin_r_ha - result.current.margin_r_ha
+    )
+    assert {e.crop for e in result.economics} >= set(CURRENT.crop_ids())
+    assert any("IBGE" in gap for gap in result.data_gaps)
+    assert not any("índice relativo" in gap for gap in result.data_gaps)
+
+
+async def test_without_margins_income_stays_the_catalog_index(demo_climate) -> None:
+    result = compare(CURRENT, demo_climate, None, Priorities(), Constraints())
+
+    assert result.current.margin_r_ha is None
+    assert result.economics == []
+    assert any("índice relativo" in gap for gap in result.data_gaps)
