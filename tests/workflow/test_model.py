@@ -1,11 +1,11 @@
 import asyncio
 from collections.abc import AsyncGenerator
 
+import httpx
 import pytest
-from aiohttp import web
 from google.adk.models import Gemini, LlmRequest, LlmResponse
 from google.adk.models.registry import LLMRegistry
-from google.genai import types
+from google.genai import _api_client, types
 
 from field_shift.agents import model as model_module
 from field_shift.agents.model import TimedGemini
@@ -72,23 +72,28 @@ async def test_half_a_streamed_answer_is_not_retried(monkeypatch):
     assert calls == ["começo+timeout"]
 
 
-async def test_the_limit_reaches_the_http_call():
-    """A server that never answers: each attempt stops at the limit."""
+@pytest.mark.parametrize("transport", ["aiohttp", "httpx"])
+async def test_the_limit_reaches_the_http_call(monkeypatch, transport):
+    """A server that never answers: each attempt stops at the limit.
+
+    google-genai sends async calls through aiohttp when it is installed (the
+    eval group brings it) and through httpx otherwise (`adk web`, the CI).
+    """
+    if transport == "aiohttp":
+        pytest.importorskip("aiohttp")
+    else:
+        monkeypatch.setattr(_api_client, "has_aiohttp", False)
     hits = 0
 
-    async def silent(request: web.Request) -> web.Response:
+    async def silent(reader: asyncio.StreamReader, writer: asyncio.StreamWriter):
         nonlocal hits
         hits += 1
+        await reader.read(1024)
         await asyncio.sleep(30)
-        return web.json_response({})
+        writer.close()
 
-    app = web.Application()
-    app.router.add_post("/{tail:.*}", silent)
-    runner = web.AppRunner(app)
-    await runner.setup()
-    site = web.TCPSite(runner, "127.0.0.1", 0)
-    await site.start()
-    port = site._server.sockets[0].getsockname()[1]
+    server = await asyncio.start_server(silent, "127.0.0.1", 0)
+    port = server.sockets[0].getsockname()[1]
     try:
         llm = TimedGemini(
             model="gemini-flash-latest",
@@ -99,10 +104,10 @@ async def test_the_limit_reaches_the_http_call():
                 "http_options": {"base_url": f"http://127.0.0.1:{port}"},
             },
         )
-        with pytest.raises(TimeoutError):
+        with pytest.raises((TimeoutError, httpx.TimeoutException)):
             await asyncio.wait_for(_collect(llm), timeout=10)
     finally:
-        await runner.cleanup()
+        server.close()
     assert hits == 2
 
 
