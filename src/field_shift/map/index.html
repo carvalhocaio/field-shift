@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field Shift: marque o talhão</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css"
+      integrity="sha256-E+GqFs84U0+/91RbdLZMPoTKFxgg2ILDCMabdohKS+I=" crossorigin="anonymous">
+<style>
+  :root { --ink: #1f2a1f; --muted: #5d6b5d; --line: #d9dfd4; --accent: #3d7a3a; --warn: #8a5a00; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); }
+  body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+  #map { height: 100%; }
+  aside { border-left: 1px solid var(--line); padding: 20px; overflow-y: auto; background: #fbfcf9; }
+  h1 { font-size: 18px; margin: 0 0 6px; }
+  p { margin: 0 0 12px; color: var(--muted); }
+  form { display: flex; gap: 6px; margin-bottom: 16px; }
+  input { flex: 1; min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+  button { padding: 7px 12px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+  button:disabled { background: #9aaa98; cursor: default; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 12px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .warn { color: var(--warn); }
+  textarea { width: 100%; height: 150px; padding: 8px; border: 1px solid var(--line); border-radius: 6px;
+             font: 12px/1.4 ui-monospace, monospace; resize: vertical; margin-bottom: 8px; }
+  #result[hidden], #empty[hidden] { display: none; }
+  @media (max-width: 760px) {
+    body { grid-template-columns: 1fr; grid-template-rows: 60vh auto; }
+    aside { border-left: 0; border-top: 1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div id="map"></div>
+<aside>
+  <h1>Marque o seu talhão</h1>
+  <p>Vá até a fazenda, escolha o polígono ou o retângulo na barra do mapa e clique nos cantos do talhão.
+     Depois copie o texto e cole na conversa com o agente.</p>
+  <form id="goto">
+    <input id="coords" placeholder="Ir para: -12.8, -56.2" aria-label="Coordenadas">
+    <button type="submit">Ir</button>
+  </form>
+  <div id="empty"><p>Nenhum talhão desenhado ainda.</p></div>
+  <div id="result" hidden>
+    <dl>
+      <dt>Área</dt><dd id="area"></dd>
+      <dt>Centro</dt><dd id="center"></dd>
+      <dt>Pixels do NDVI</dt><dd id="pixels"></dd>
+    </dl>
+    <div id="warnings"></div>
+    <p>Texto para colar na conversa:</p>
+    <textarea id="message" readonly></textarea>
+    <button id="copy" type="button">Copiar</button>
+    <p id="copied" hidden>Copiado.</p>
+  </div>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.js"
+        integrity="sha256-pX70+HFTovwMt6Er9D4aTigqATNq8Cz/bY8Zj3DH66g=" crossorigin="anonymous"></script>
+<script>
+const map = L.map("map").setView([-13.5, -54.5], 5);
+const satellite = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  { maxZoom: 19, attribution: "Imagens &copy; Esri, Maxar, Earthstar Geographics" }
+).addTo(map);
+const streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  { maxZoom: 19, attribution: "&copy; colaboradores do OpenStreetMap" });
+L.control.layers({ "Satélite": satellite, "Mapa": streets }).addTo(map);
+
+map.pm.setLang("pt_br");
+map.pm.setGlobalOptions({ allowSelfIntersection: false });
+map.pm.addControls({
+  position: "topleft",
+  drawMarker: false, drawCircleMarker: false, drawPolyline: false, drawCircle: false,
+  drawText: false, cutPolygon: false, rotateMode: false,
+  drawPolygon: true, drawRectangle: true, editMode: true, dragMode: true, removalMode: true,
+});
+
+let field = null;
+const pixelLayer = L.layerGroup().addTo(map);
+const $ = (id) => document.getElementById(id);
+
+function clear() {
+  pixelLayer.clearLayers();
+  $("result").hidden = true;
+  $("empty").hidden = false;
+}
+
+async function describe(layer) {
+  const response = await fetch("/api/talhao", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(layer.toGeoJSON().geometry),
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
+
+async function update(layer) {
+  try {
+    const data = await describe(layer);
+    const ha = data.area_ha.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+    $("area").textContent = `${ha} ha`;
+    $("center").textContent = data.centroid.map((v) => v.toLocaleString("pt-BR")).join(", ");
+    $("pixels").textContent = data.pixels
+      ? `${data.pixels} de 250 m dentro do contorno`
+      : "nenhum inteiro dentro";
+    const warnings = $("warnings");
+    warnings.replaceChildren(...data.warnings.map((text) => {
+      const p = document.createElement("p");
+      p.className = "warn";
+      p.textContent = text;
+      return p;
+    }));
+    $("message").value = data.message;
+    $("copied").hidden = true;
+    pixelLayer.clearLayers();
+    for (const center of data.pixel_centers) {
+      L.circleMarker(center, { radius: 2, color: "#ffd54a", weight: 1, fillOpacity: 0.9, interactive: false })
+        .addTo(pixelLayer);
+    }
+    $("result").hidden = false;
+    $("empty").hidden = true;
+  } catch (error) {
+    clear();
+    $("empty").hidden = false;
+    $("empty").firstElementChild.textContent = `Não deu para ler o contorno: ${error.message}`;
+  }
+}
+
+map.on("pm:create", ({ layer }) => {
+  if (field) map.removeLayer(field);
+  field = layer;
+  layer.on("pm:edit", () => update(layer));
+  layer.on("pm:dragend", () => update(layer));
+  layer.on("pm:remove", () => { field = null; clear(); });
+  update(layer);
+});
+
+$("goto").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const [lat, lon] = $("coords").value.split(/[,;\s]+/).filter(Boolean).map(Number);
+  if (Number.isFinite(lat) && Number.isFinite(lon)) map.setView([lat, lon], 15);
+});
+
+$("copy").addEventListener("click", async () => {
+  await navigator.clipboard.writeText($("message").value);
+  $("copied").hidden = false;
+});
+</script>
+</body>
+</html>

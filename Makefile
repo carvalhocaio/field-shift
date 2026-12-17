@@ -1,4 +1,4 @@
-.PHONY: retomar sessoes help sync test lint format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes economia clean
+.PHONY: mapa retomar sessoes help sync test lint format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes economia clean
 
 help: ## Lists all available Makefile commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -25,6 +25,9 @@ demo: ## Runs the demo field (Lucas do Rio Verde, MT) end to end with Gemini
 
 chat: ## Talks to the agent in the terminal (multi-turn, stored like adk web sessions)
 	@uv run python -m field_shift.cli --chat
+
+mapa: ## Opens a local satellite map to draw the field and copy its outline
+	@uv run python -m field_shift.map.server
 
 retomar: ## Picks up the most recent conversation (terminal or adk web)
 	@uv run python -m field_shift.cli --chat --resume

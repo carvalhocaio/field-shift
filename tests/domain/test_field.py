@@ -79,3 +79,24 @@ def test_the_closing_vertex_of_a_geojson_ring_is_dropped() -> None:
     )
 
     assert len(profile.boundary) == 4
+
+
+def test_the_offline_pixel_grid_is_the_one_the_modis_service_returns() -> None:
+    import json
+
+    from field_shift.data.modis import pixel_centers
+    from field_shift.domain.field import modis_pixels_inside
+    from field_shift.settings import REPO_ROOT
+
+    recorded = json.loads(
+        (
+            REPO_ROOT / "fixtures/http/modis_ornl_gov/7ba78a0b283ae254908e.json"
+        ).read_text()
+    )
+    served = [p for p in pixel_centers(recorded) if contains(SQUARE, p)]
+
+    offline = modis_pixels_inside(SQUARE)
+
+    assert len(offline) == len(served) == 39
+    for a, b in zip(sorted(offline), sorted(served), strict=True):
+        assert a == pytest.approx(b, abs=1e-6)

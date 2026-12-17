@@ -160,6 +160,14 @@ largo demais) e avisa nas lacunas. Chuva (IMERG, 10 km), solo (SMAP, 9 km) e tem
 centroide do polígono, calculado pelo código e não pelo LLM: um talhão típico cabe num único pixel desses
 produtos.
 
+**Desenhar o talhão no mapa.** `make mapa` abre uma página local com imagem de satélite. O produtor vai até a
+fazenda, desenha o talhão (polígono ou retângulo) e copia um texto pronto para colar na conversa, com o contorno em
+GeoJSON. A página mostra a área, o centro e, como pontos amarelos, os pixels de 250 m do NDVI que caem dentro do
+contorno. Assim dá para ver, antes da análise, se o desenho pegou reserva, sede ou estrada. Ela também avisa quando
+o talhão é menor que um pixel ou passa de 10 km do centro. A conta é feita pelo mesmo código do agente: a grade
+global do MODIS é calculada localmente, sem chamar a NASA, e um teste confere que ela é a mesma que o serviço da
+ORNL devolve. A página usa Leaflet e Leaflet-Geoman (jsDelivr, com hash de integridade) e imagens da Esri.
+
 Duas checagens usam o satélite contra o que o produtor declarou:
 
 - **Calendário:** os meses no meio de cada ciclo precisam aparecer verdes no NDVI e os meses de pousio declarados
@@ -349,6 +357,7 @@ make web
 | `make lint` / `make format` | Ruff |
 | `make demo` | Roda o talhão de exemplo com o Gemini |
 | `make chat` | Conversa com o agente no terminal (vários turnos, guardada como as sessões do `adk web`) |
+| `make mapa` | Abre um mapa de satélite local para desenhar o talhão e copiar o contorno para a conversa |
 | `make retomar` | Retoma a conversa mais recente, do terminal ou do `adk web` (`--chat --resume ID` para outra) |
 | `make sessoes` | Lista as conversas guardadas, com data e talhão |
 | `make web` | Abre a Dev UI do ADK |
@@ -385,6 +394,9 @@ src/field_shift/
 ├── settings.py
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
 ├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
+├── map/
+│   ├── server.py         # página local para desenhar o talhão (make mapa)
+│   └── index.html        # mapa de satélite com Leaflet-Geoman
 ├── agents/
 │   ├── workflow.py       # o grafo (Workflow + JoinNode)
 │   ├── prompts.py        # intake, strategist, reviewer
@@ -401,7 +413,7 @@ src/field_shift/
     ├── vegetation.py     # resumo do NDVI
     ├── soil.py           # água prontamente disponível para a safrinha (SMAP)
     ├── lab.py            # análise de solo e laudo nematológico informados pelo produtor
-    ├── field.py          # contorno do talhão: área, centroide, pixels dentro
+    ├── field.py          # contorno do talhão: área, centroide, pixels do MODIS dentro
     ├── crops.yaml        # catálogo curado + regras regionais + fontes de cada valor
     ├── crops.py
     ├── economics.yaml    # custos da CONAB e preços do IBGE (gerado por make economia)
@@ -553,7 +565,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Intake em vários turnos, que pergunta o que faltar (local, rotação atual, objetivos) antes de buscar dados
 - [x] Ajuste de prioridades na mesma sessão, reaproveitando os dados já coletados
 - [x] Sessão persistente para retomar a conversa em outro dia (`make retomar`, `make sessoes`)
-- [ ] Ferramenta para o produtor marcar o talhão num mapa em vez de digitar coordenadas
+- [x] Mapa para o produtor desenhar o talhão em vez de digitar coordenadas (`make mapa`)
 
 **3. Mais dados da NASA**
 - [x] GPM IMERG (chuva mensal, ~10 km) via OPeNDAP, com conta Earthdata
@@ -573,7 +585,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [ ] Preço semanal por região do MT (IMEA) e série de preços da CONAB, quando o portal voltar a ter certificado válido
 
 **5. Produto**
-- [ ] Interface com mapa para marcar o talhão
+- [ ] Interface própria com o mapa e a conversa na mesma página, sem copiar e colar
 - [ ] Deploy (Cloud Run ou Vertex AI Agent Engine)
 
 ---

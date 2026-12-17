@@ -90,3 +90,38 @@ def sinusoidal_to_latlon(x: float, y: float) -> LatLon:
     lat = y / EARTH_RADIUS_M
     lon = x / (EARTH_RADIUS_M * math.cos(lat))
     return math.degrees(lat), math.degrees(lon)
+
+
+MODIS_PIXEL_M = 231.656358264
+"""MOD13Q1 250 m cell size on the sinusoidal grid."""
+MODIS_ORIGIN = (-20_015_109.355798, 10_007_554.677899)
+"""North-west corner of the global MODIS sinusoidal grid (x, y in metres)."""
+
+
+def latlon_to_sinusoidal(point: LatLon) -> tuple[float, float]:
+    lat, lon = (math.radians(v) for v in point)
+    return EARTH_RADIUS_M * lon * math.cos(lat), EARTH_RADIUS_M * lat
+
+
+def modis_pixels_inside(boundary: Sequence[LatLon]) -> list[LatLon]:
+    """Centres of the 250 m MODIS pixels inside the boundary, the same pixels
+    the ORNL service returns for it, found without asking the service."""
+    ring = _ring(boundary)
+    xy = [latlon_to_sinusoidal(p) for p in ring]
+    x0, y0 = MODIS_ORIGIN
+    cols = range(
+        math.floor((min(x for x, _ in xy) - x0) / MODIS_PIXEL_M) - 1,
+        math.ceil((max(x for x, _ in xy) - x0) / MODIS_PIXEL_M) + 1,
+    )
+    rows = range(
+        math.floor((y0 - max(y for _, y in xy)) / MODIS_PIXEL_M) - 1,
+        math.ceil((y0 - min(y for _, y in xy)) / MODIS_PIXEL_M) + 1,
+    )
+    centers = (
+        sinusoidal_to_latlon(
+            x0 + (c + 0.5) * MODIS_PIXEL_M, y0 - (r + 0.5) * MODIS_PIXEL_M
+        )
+        for r in rows
+        for c in cols
+    )
+    return [p for p in centers if contains(ring, p)]
