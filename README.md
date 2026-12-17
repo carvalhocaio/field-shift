@@ -99,6 +99,20 @@ você> E se eu não puder plantar milho na safrinha?
 agente> (relatório refeito, sem chamar a NASA de novo)
 ```
 
+A conversa fica guardada num SQLite local, o mesmo do `adk web` (`src/field_shift/.adk/session.db`), e pode ser
+retomada em outro dia, no terminal ou na Dev UI. `make sessoes` lista as conversas com a data e o talhão, e
+`make retomar` continua a mais recente, com o perfil e os dados da NASA já buscados:
+
+```
+$ make retomar
+Retomando a conversa 94da2616-...  17/12/2026 09:17  Lucas do Rio Verde.
+você> E se renda for o que mais importa?
+```
+
+Para guardar em outro banco, `FIELD_SHIFT_SESSION_URI` aceita os mesmos endereços que `adk web
+--session_service_uri` (`sqlite:///caminho.db`, `memory://` ou, instalando o SQLAlchemy e o driver, outro banco); `make web` repassa a
+variável quando ela está no ambiente.
+
 ## O princípio: o LLM não calcula
 
 O maior risco de um "agente agrônomo" é ele gerar conselhos plausíveis e errados. Por isso o Field Shift separa
@@ -333,7 +347,9 @@ make web
 | `make test` | Roda os testes offline |
 | `make lint` / `make format` | Ruff |
 | `make demo` | Roda o talhão de exemplo com o Gemini |
-| `make chat` | Conversa com o agente no terminal (vários turnos na mesma sessão) |
+| `make chat` | Conversa com o agente no terminal (vários turnos, guardada como as sessões do `adk web`) |
+| `make retomar` | Retoma a conversa mais recente, do terminal ou do `adk web` (`--chat --resume ID` para outra) |
+| `make sessoes` | Lista as conversas guardadas, com data e talhão |
 | `make web` | Abre a Dev UI do ADK |
 | `make eval` | Roda os dois conjuntos de avaliação do `adk eval` com o Gemini (`eval-report` e `eval-conversa`) |
 | `make eval-variacao` | Roda os dois conjuntos três vezes e resume a aprovação por caso e por rubrica |
@@ -350,6 +366,7 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 | `FIELD_SHIFT_MODEL` | `gemini-flash-latest` | Modelo dos três nós LLM |
 | `FIELD_SHIFT_MODEL_TIMEOUT_SECONDS` | `180` | Tempo limite de cada chamada ao Gemini, nos nós do agente e no juiz das avaliações; passado o limite, a chamada é refeita |
 | `FIELD_SHIFT_MODEL_ATTEMPTS` | `3` | Tentativas por chamada ao Gemini, contando a primeira, para tempo esgotado e erros 429 e 503 |
+| `FIELD_SHIFT_SESSION_URI` | `src/field_shift/.adk/session.db` | Onde as conversas ficam guardadas, no formato de `adk web --session_service_uri` |
 | `FIELD_SHIFT_DATA_MODE` | `live` | `live` chama a NASA e grava as respostas; `replay` só lê as gravações |
 | `FIELD_SHIFT_CLIMATE_START_YEAR` / `_END_YEAR` | `2005` / `2024` | Janela do NASA POWER |
 | `FIELD_SHIFT_NDVI_YEARS` | `3` | Anos de NDVI, contados até o fim da janela climática |
@@ -362,7 +379,7 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 ```
 src/field_shift/
 ├── agent.py              # root_agent para a CLI e a Dev UI do ADK
-├── cli.py                # uma mensagem, ou conversa com --chat
+├── cli.py                # uma mensagem, conversa com --chat, --resume e --sessions
 ├── profile.py            # FieldProfile e IntakeTurn (perguntar ou pronto)
 ├── settings.py
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
@@ -533,7 +550,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 **2. Conversa**
 - [x] Intake em vários turnos, que pergunta o que faltar (local, rotação atual, objetivos) antes de buscar dados
 - [x] Ajuste de prioridades na mesma sessão, reaproveitando os dados já coletados
-- [ ] Sessão persistente (`DatabaseSessionService`) para retomar a conversa em outro dia
+- [x] Sessão persistente para retomar a conversa em outro dia (`make retomar`, `make sessoes`)
 - [ ] Ferramenta para o produtor marcar o talhão num mapa em vez de digitar coordenadas
 
 **3. Mais dados da NASA**

@@ -47,6 +47,12 @@ class Settings(BaseSettings):
         default=2024, validation_alias="FIELD_SHIFT_CLIMATE_END_YEAR"
     )
     ndvi_years: int = Field(default=3, ge=1, validation_alias="FIELD_SHIFT_NDVI_YEARS")
+    session_uri: str | None = Field(
+        default=None, validation_alias="FIELD_SHIFT_SESSION_URI"
+    )
+    """Where conversations are kept, as `adk web --session_service_uri` takes it
+    (sqlite:///path.db, memory://, a SQLAlchemy URL). Unset, the terminal and
+    `adk web` share src/field_shift/.adk/session.db."""
     earthdata_token: SecretStr | None = Field(
         default=None, validation_alias="EARTHDATA_TOKEN"
     )
