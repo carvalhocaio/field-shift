@@ -52,6 +52,9 @@ async def test_the_graph_hands_nasa_backed_numbers_to_the_llm_nodes(
     assert "SMAP" in analysis["solo"]["source"]
     safrinha = analysis["comparacao"]["current"]["water"][1]
     assert "SMAP" in safrinha["soil_carryover_source"]
+    groundwater = analysis["agua_subterranea"]
+    assert "GRACE" in groundwater["source"]
+    assert groundwater["direction"] == "queda"
     assert analysis["comparacao"]["current"]["margin_r_ha"] is not None
     assert analysis["comparacao"]["economics"]
     for plan in analysis["comparacao"]["two_year_plans"]:
@@ -206,3 +209,24 @@ async def test_without_daily_imerg_the_monthly_series_is_used(
     ]
     gaps = json.loads(run.state["analysis_json"])["comparacao"]["data_gaps"]
     assert any("série diária do GPM IMERG" in gap for gap in gaps)
+
+
+async def test_without_gldas_there_is_no_groundwater_and_the_report_goes_on(
+    replay_settings: Settings, monkeypatch
+) -> None:
+    import httpx
+
+    from field_shift.agents import workflow
+
+    async def down(*args, **kwargs):
+        raise httpx.ConnectError("Giovanni down")
+
+    monkeypatch.setattr(workflow, "fetch_groundwater", down)
+    run = await run_workflow(
+        build_workflow(replay_settings, _models([READY], [PROFILE])), message="..."
+    )
+
+    assert run.outputs_of("groundwater") == [{"direction": None}]
+    analysis = json.loads(run.state["analysis_json"])
+    assert analysis["agua_subterranea"] is None
+    assert run.state["report"] == "relatório 1"

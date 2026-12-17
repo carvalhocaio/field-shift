@@ -11,13 +11,19 @@ answering, so the fallback is one OPeNDAP request per monthly file.
 import asyncio
 import calendar
 import re
-from datetime import date, datetime
-from urllib.parse import urlencode
+from datetime import date
 
+from field_shift.data.giovanni import (
+    EarthdataTokenMissingError,
+    fetch_timeseries,
+    parse_timeseries,
+    timeseries_url,
+)
 from field_shift.data.http import JsonClient
 from field_shift.settings import DataMode, Settings
 
-GIOVANNI_TIMESERIES = "https://api.giovanni.earthdata.nasa.gov/timeseries"
+__all__ = ["EarthdataTokenMissingError", "fetch_daily_rain", "fetch_monthly_rain"]
+
 DAILY_FIELD = "GPM_3IMERGDF_07_precipitation"
 """Giovanni's data field id for IMERG Final daily V07 (mm/day)."""
 OPENDAP_ROOT = "https://gpm1.gesdisc.eosdis.nasa.gov/opendap/GPM_L3/GPM_3IMERGM.07"
@@ -36,10 +42,6 @@ def _gate(workers: int) -> asyncio.Semaphore:
     if key not in _GATES:
         _GATES[key] = asyncio.Semaphore(workers)
     return _GATES[key]
-
-
-class EarthdataTokenMissingError(RuntimeError):
-    """Live IMERG requests need EARTHDATA_TOKEN."""
 
 
 def pixel(latitude: float, longitude: float) -> tuple[int, int]:
@@ -113,36 +115,14 @@ def cell_center(latitude: float, longitude: float) -> tuple[float, float]:
 
 
 def daily_url(latitude: float, longitude: float, start_year: int, end_year: int) -> str:
-    lat, lon = cell_center(latitude, longitude)
-    query = urlencode(
-        {
-            "data": DAILY_FIELD,
-            "location": f"[{lat},{lon}]",
-            "time": f"{start_year}-01-01T00:00:00/{end_year}-12-31T23:59:59",
-        }
+    return timeseries_url(
+        DAILY_FIELD, *cell_center(latitude, longitude), start_year, end_year
     )
-    return f"{GIOVANNI_TIMESERIES}?{query}"
 
 
 def parse_daily(text: str) -> dict[date, float]:
     """Rain (mm) per day from Giovanni's CSV; missing days are left out."""
-    lines = text.splitlines()
-    try:
-        start = lines.index("Timestamp (UTC),Data") + 1
-    except ValueError:
-        raise ValueError(f"not a Giovanni time series: {text[:200]!r}") from None
-    header = dict(line.split(",", 1) for line in lines[: start - 1] if "," in line)
-    if header.get("unit") != "mm/day":
-        raise ValueError(f"unexpected Giovanni unit {header.get('unit')!r}")
-    rain = {}
-    for line in lines[start:]:
-        if not line.strip():
-            continue
-        stamp, value = line.split(",", 1)
-        if value in ("", "NaN") or float(value) < 0:
-            continue
-        rain[datetime.strptime(stamp, "%Y-%m-%d %H:%M").date()] = float(value)
-    return rain
+    return parse_timeseries(text, "mm/day")
 
 
 async def fetch_daily_rain(
@@ -155,12 +135,4 @@ async def fetch_daily_rain(
 ) -> dict[date, float]:
     """IMERG Final daily rain (mm) at the point's pixel, every day of the years."""
     url = daily_url(latitude, longitude, start_year, end_year)
-    token = settings.earthdata_token
-    if (
-        not client.is_recorded(url)
-        and settings.data_mode is DataMode.LIVE
-        and token is None
-    ):
-        raise EarthdataTokenMissingError("set EARTHDATA_TOKEN to fetch GPM IMERG")
-    headers = {"Authorization": f"Bearer {token.get_secret_value()}"} if token else {}
-    return parse_daily(await client.get_text(url, headers=headers))
+    return await fetch_timeseries(client, settings, url, "mm/day")

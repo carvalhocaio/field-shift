@@ -55,9 +55,11 @@ flowchart LR
     A --> C[climate<br/><i>NASA POWER + GPM IMERG</i>]
     A --> V[vegetation<br/><i>MODIS NDVI</i>]
     A --> SO[soil<br/><i>SMAP L4</i>]
+    A --> GW[groundwater<br/><i>GLDAS + GRACE-FO</i>]
     C --> J{{nasa_data<br/>join}}
     V --> J
     SO --> J
+    GW --> J
     J --> R[rotations<br/><i>pontuação determinística</i>]
     R --> S[strategist<br/><i>LLM · escreve o relatório</i>]
     S --> RV[reviewer<br/><i>LLM · confere contra os dados</i>]
@@ -66,7 +68,7 @@ flowchart LR
     classDef llm fill:#e8f0fe,stroke:#4285f4,color:#1a1a1a
     classDef det fill:#e6f4ea,stroke:#34a853,color:#1a1a1a
     class I,X,S,RV llm
-    class C,V,SO,J,R,G,K,A det
+    class C,V,SO,GW,J,R,G,K,A det
 ```
 
 | Nó | Tipo | O que faz |
@@ -78,6 +80,7 @@ flowchart LR
 | `climate` | função | Busca o diário do NASA POWER de 2005 a 2024 e calcula a climatologia mensal e as tendências. Se o talhão é o mesmo de um turno anterior da sessão, reaproveita o que já está no estado. |
 | `vegetation` | função | Busca o NDVI do MODIS e identifica os meses verdes e os de solo descoberto. Roda em paralelo com `climate`. |
 | `soil` | função | Busca a umidade da zona radicular do SMAP L4 e o ponto de murcha, e calcula a água que o solo guarda para a safrinha. Também roda em paralelo. |
+| `groundwater` | função | Busca a água subterrânea do GLDAS, que assimila o GRACE/GRACE-FO, e calcula a tendência de 2005 a 2024. É contexto para irrigação e não entra nas notas. Também roda em paralelo. |
 | `rotations` | função | Enumera as rotações viáveis, dá nota a cada uma, ranqueia pelas prioridades e escolhe 3 alternativas diversas. |
 | `strategist` | LLM | Escreve o relatório para o produtor a partir do JSON calculado. |
 | `reviewer` | LLM | Confere cada número contra os dados, corta promessas e linguagem otimista demais e devolve a versão final. |
@@ -132,6 +135,7 @@ as responsabilidades:
 | [NASA POWER](https://power.larc.nasa.gov/) (MERRA-2), diário de 2005 a 2024 | ~0,5° (~50 km) | ET₀ de Hargreaves (FAO-56), dias com máxima ≥ 35 °C, dias com mínima ≤ 2 °C, umidade da zona radicular. Chuva, veranicos e início das chuvas só quando o IMERG não está disponível | API aberta |
 | [GPM IMERG](https://gpm.nasa.gov/data/imerg) Final Run V07, diário de 2005 a 2024 (GES DISC) | 0,1° (~10 km) | Chuva mensal e anual, balanço hídrico (chuva − ET₀), tendência da chuva anual, maior veranico de dez a mar, início da estação chuvosa e sua tendência | [API de séries do Giovanni](https://api.giovanni.earthdata.nasa.gov/), com o IMERG mensal por OPeNDAP como reserva; [conta Earthdata](https://urs.earthdata.nasa.gov/users/new) |
 | [SMAP L4](https://nsidc.org/data/spl4smgp) SPL4SMGP V8, umidade da zona radicular (0–100 cm), dias 1, 11 e 21 de fev a jun, 2016 a 2024 (NSIDC) | 9 km | Água prontamente disponível para a safrinha quando as chuvas acabam (média e ano mais seco), no lugar de uma reserva fixa | OPeNDAP na nuvem do Earthdata, mesma conta |
+| [GLDAS 2.2 CLSM](https://disc.gsfc.nasa.gov/datasets/GLDAS_CLSM025_DA1_D_2.2/summary) com assimilação do [GRACE/GRACE-FO](https://grace.jpl.nasa.gov/), água subterrânea diária de 2005 a 2024 (GES DISC) | 0,25° (~28 km); o GRACE vê ~300 km | Tendência da água subterrânea da região (mm de água por ano), comparada à oscilação de cada ano entre as chuvas e a seca. Contexto para irrigação, fora das notas | API de séries do Giovanni, mesma conta |
 | [MODIS MOD13Q1](https://modis.ornl.gov/data/modis_webservice.html) NDVI (ORNL DAAC) | 250 m, 16 dias | Meses com cobertura baixa (NDVI < 0,45), pico de verde, checagem do calendário declarado e de que o pixel é mesmo lavoura | API aberta |
 
 **Por que o IMERG.** O IMERG combina satélites de micro-ondas e infravermelho com pluviômetros numa grade cinco
@@ -157,11 +161,22 @@ satélite SMAP num modelo de solo: a umidade da zona radicular menos o ponto de 
 primeiro mês da safrinha com balanço hídrico negativo. No talhão de exemplo são cerca de 91 mm em maio, na média,
 e 67 mm no ano mais seco. Sem o SMAP, o agente volta aos 80 mm e avisa nas lacunas.
 
+**Por que o GRACE-FO, e por que pelo GLDAS.** Os satélites GRACE e GRACE-FO pesam a água guardada no solo e nos
+aquíferos pela variação da gravidade, mas enxergam blocos de ~300 km e não separam a água subterrânea da umidade
+do solo. O GLDAS 2.2 (modelo Catchment) assimila o total medido por eles e o reparte em camadas numa grade de
+0,25°. A camada de água subterrânea (GWS) vem da API de séries do Giovanni, com o mesmo token e numa única
+requisição. O agente tira a média de cada ano e ajusta uma reta: com |inclinação / erro padrão| ≥ 2, a tendência
+é de queda ou de alta; abaixo disso, estável. No talhão de exemplo, a água subterrânea cai 5,3 mm por ano (cerca
+de 100 mm de 2005 a 2024), contra uma oscilação de 343 mm entre as chuvas e a seca a cada ano, e 2024 foi o ano
+mais baixo. O relatório diz que o número vale para o aquífero da região, não para o poço do talhão, e sugere
+conferir a outorga e o nível do poço antes de contar com essa água. Sem o dado, o relatório não fala de água
+subterrânea.
+
 **Ponto ou contorno.** O produtor pode dar um ponto, o município ou o contorno do talhão (os cantos, ou um
 GeoJSON exportado do GPS ou do Google Earth). Com contorno, o agente pede ao MODIS uma grade em volta do talhão e
 faz a média, data a data, dos pixels de 250 m cujo centro cai dentro do polígono. No talhão de teste de 236 ha são
 39 pixels. Ele também conta os pixels de dentro que não têm ciclo de lavoura (uma reserva, a sede ou um contorno
-largo demais) e avisa nas lacunas. Chuva (IMERG, 10 km), solo (SMAP, 9 km) e temperatura (POWER, 50 km) usam o
+largo demais) e avisa nas lacunas. Chuva (IMERG, 10 km), solo (SMAP, 9 km), água subterrânea (GLDAS, 28 km) e temperatura (POWER, 50 km) usam o
 centroide do polígono, calculado pelo código e não pelo LLM: um talhão típico cabe num único pixel desses
 produtos.
 
@@ -301,11 +316,11 @@ quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para
 
 | Rotação | Nota | Água | Solo | Nitrogênio | Pragas | Renda | Margem (R$/ha/ano) |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Soja → Milho safrinha → pousio *(atual)* | 0,597 | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | 3.566 |
-| Soja → Crotalária → pousio | **0,645** | 0,76 | 0,79 | 1,00 | 0,75 | 0,42 | 1.484 |
-| Soja → Gergelim → pousio | 0,584 | 0,76 | 0,71 | 0,50 | 0,49 | 0,72 | 2.557 |
-| Soja → Girassol → pousio | 0,572 | 0,73 | 0,73 | 0,45 | 0,42 | 0,76 | 2.715 |
-| Plano de dois anos: soja e milho, depois soja e crotalária | 0,643 | 0,73 | 0,79 | 0,68 | 0,62 | 0,71 | 2.525 |
+| Soja → Milho safrinha → pousio *(atual)* | 0,587 | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | 3.566 |
+| Soja → Crotalária → pousio | **0,646** | 0,76 | 0,79 | 1,00 | 0,75 | 0,42 | 1.484 |
+| Soja → Gergelim → pousio | 0,580 | 0,76 | 0,71 | 0,50 | 0,49 | 0,72 | 2.557 |
+| Soja → Girassol → pousio | 0,567 | 0,73 | 0,73 | 0,45 | 0,42 | 0,76 | 2.715 |
+| Plano de dois anos: soja e milho, depois soja e crotalária | 0,641 | 0,73 | 0,79 | 0,68 | 0,62 | 0,71 | 2.525 |
 
 Sem algodão, a rotação atual tem a maior margem do talhão. A crotalária ganha em pragas e nitrogênio e custa
 cerca de R$ 2,1 mil por hectare ao ano, com soja e milho a preços médios de MT em 2025.
@@ -317,6 +332,9 @@ O que os dados da NASA mostram nesse ponto:
 - A chuva vem do GPM IMERG: 1.917 mm por ano, contra 1.495 mm do NASA POWER. Com a grade de ~10 km, a "queda de
   23%" que o POWER sugeria desaparece (−0,5%). O início das chuvas fica em 24/09 nas duas metades da série; o
   atraso de 3 dias que o POWER sugeria também era da grade grossa.
+- A água subterrânea da região, pelo GLDAS com o GRACE/GRACE-FO, cai 5,3 mm por ano, cerca de 100 mm de 2005 a
+  2024, contra 343 mm de oscilação a cada ano. O relatório a dá como contexto para quem pensa em irrigar, sem
+  mudar as notas.
 
 O relatório completo gerado pelo agente está em [`docs/exemplo-relatorio.md`](docs/exemplo-relatorio.md).
 
@@ -386,7 +404,7 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 | `FIELD_SHIFT_CLIMATE_START_YEAR` / `_END_YEAR` | `2005` / `2024` | Janela do NASA POWER |
 | `FIELD_SHIFT_NDVI_YEARS` | `3` | Anos de NDVI, contados até o fim da janela climática |
 | `FIELD_SHIFT_HTTP_TIMEOUT_SECONDS` | `90` | Timeout das chamadas à NASA |
-| `EARTHDATA_TOKEN` | | Token do [Earthdata Login](https://urs.earthdata.nasa.gov/) para o GPM IMERG e o SMAP. A conta precisa autorizar o aplicativo *NASA GESDISC DATA ARCHIVE* (IMERG) |
+| `EARTHDATA_TOKEN` | | Token do [Earthdata Login](https://urs.earthdata.nasa.gov/) para o GPM IMERG, o SMAP e o GLDAS. A conta precisa autorizar o aplicativo *NASA GESDISC DATA ARCHIVE* (IMERG) |
 | `FIELD_SHIFT_EARTHDATA_WORKERS` | `6` | Requisições simultâneas à GES DISC, somando todos os talhões do processo |
 
 ## Estrutura do projeto
@@ -409,7 +427,9 @@ src/field_shift/
 ├── data/
 │   ├── http.py           # cliente JSON com gravação/replay
 │   ├── power.py          # NASA POWER diário
+│   ├── giovanni.py       # séries de um ponto pela API do Giovanni (CSV)
 │   ├── imerg.py          # GPM IMERG diário (Giovanni) e mensal via OPeNDAP
+│   ├── gldas.py          # água subterrânea do GLDAS com assimilação do GRACE-FO
 │   ├── smap.py           # SMAP L4 zona radicular via OPeNDAP (Earthdata Cloud)
 │   ├── modis.py          # MODIS NDVI via ORNL DAAC
 │   └── economics_build.py # monta economics.yaml (CONAB + IBGE)
@@ -417,6 +437,7 @@ src/field_shift/
     ├── climate.py        # climatologia, ET₀, veranicos, início das chuvas
     ├── vegetation.py     # resumo do NDVI
     ├── soil.py           # água prontamente disponível para a safrinha (SMAP)
+    ├── groundwater.py    # tendência da água subterrânea da região
     ├── lab.py            # análise de solo e laudo nematológico informados pelo produtor
     ├── field.py          # contorno do talhão: área, centroide, pixels do MODIS dentro
     ├── crops.yaml        # catálogo curado + regras regionais + fontes de cada valor
@@ -427,9 +448,9 @@ src/field_shift/
     ├── catalog_sources.py # relatório de cobertura das fontes (docs/catalogo-fontes.md)
     └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
 evals/
-├── field_shift.evalset.json   # 7 talhões com pedidos completos numa só mensagem
+├── field_shift.evalset.json   # 10 talhões com pedidos completos numa só mensagem
 ├── eval_config.json           # métrica do perfil + rubricas julgadas por LLM
-├── conversa.evalset.json      # 4 conversas de vários turnos
+├── conversa.evalset.json      # 6 conversas de vários turnos
 └── conversa_config.json       # status de cada turno + perfil final
 ```
 
@@ -526,6 +547,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 20 | **Relatório 10/10, conversa 6/6** | Nada depois de a renda virar margem em reais (custos da CONAB, preços do IBGE ou do produtor). A rubrica nova `margem_em_reais` só foi avaliada na segunda rodada do caso de Sorriso: sem o campo `type`, o ADK a ignorava sem aviso. Com ela, 1,0. | |
 | 21 | **Relatório 10/10** | Sem a seção "Revisão" no fim do relatório, que citava nomes de campos dos dados. `laudo_citado` caiu para 0 numa rodada: o revisor não conferia a frase de que a nota de pragas usa as espécies do laudo. Com essa conferência no checklist, 1,0. | |
 | 22 | **Relatório 10/10** | Nada com a chuva diária do IMERG pela API do Giovanni: os 10 casos usaram a série diária, sem cair no IMERG mensal. | |
+| 23 | **Relatório 10/10** | Nada com a tendência da água subterrânea (GLDAS com o GRACE/GRACE-FO). A rubrica nova `agua_subterranea_regional`, no caso do oeste baiano, deu 1,0. No exemplo, o revisor deixava passar a falta da sugestão de conferir a outorga e o poço; ela entrou no checklist. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -577,7 +599,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] GPM IMERG (chuva mensal, ~10 km) via OPeNDAP, com conta Earthdata
 - [x] SMAP (umidade do solo observada) para medir a reserva de água que sobra para a safrinha
 - [x] IMERG diário para o início das chuvas e os veranicos, pela API de séries do Giovanni
-- [ ] GRACE-FO para a tendência de água subterrânea, como contexto para irrigação
+- [x] GRACE-FO para a tendência de água subterrânea, como contexto para irrigação (pelo GLDAS, que o assimila)
 - [x] Contorno do talhão no lugar de um ponto: média dos pixels de NDVI de 250 m dentro do polígono
 - [ ] HLS (Landsat + Sentinel-2, 30 m) para talhões pequenos e para ver manchas dentro do talhão
 
@@ -596,4 +618,4 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 ---
 
-<sub>Dados: NASA POWER (NASA Langley Research Center), MODIS MOD13Q1 (ORNL DAAC), GPM IMERG (GES DISC e Giovanni), SMAP L4 (NSIDC DAAC); custos de produção da CONAB e preços da Produção Agrícola Municipal do IBGE. Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>
+<sub>Dados: NASA POWER (NASA Langley Research Center), MODIS MOD13Q1 (ORNL DAAC), GPM IMERG (GES DISC e Giovanni), GLDAS 2.2 com assimilação do GRACE/GRACE-FO (GES DISC e Giovanni), SMAP L4 (NSIDC DAAC); custos de produção da CONAB e preços da Produção Agrícola Municipal do IBGE. Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>

@@ -4,8 +4,9 @@
                                 └ pronto → extract (LLM) → check ─ perguntar → ask
                                                                  └ pronto → analyze
     analyze ─┬─ climate (NASA POWER + GPM IMERG) ─┐
-             ├─ vegetation (MODIS) ───────────────┼─ nasa_data (join)
-             └─ soil (SMAP L4) ───────────────────┘
+             ├─ vegetation (MODIS) ───────────────┤
+             ├─ soil (SMAP L4) ───────────────────┼─ nasa_data (join)
+             └─ groundwater (GLDAS + GRACE-FO) ───┘
     nasa_data → rotations (scoring) → strategist (LLM) → reviewer (LLM)
 
 Only the LLM nodes talk to the model; every number they explain is produced by
@@ -24,6 +25,7 @@ from google.adk.workflow import JoinNode
 from google.genai import types
 
 from field_shift.agents import model, prompts
+from field_shift.data.gldas import fetch_groundwater
 from field_shift.data.http import FixtureMissingError, JsonClient
 from field_shift.data.imerg import (
     EarthdataTokenMissingError,
@@ -44,6 +46,7 @@ from field_shift.domain.climate import (
 )
 from field_shift.domain.crops import Slot, crops_for, load_catalog
 from field_shift.domain.economics import crop_economics
+from field_shift.domain.groundwater import summarize_groundwater
 from field_shift.domain.rotations import compare, conflict
 from field_shift.domain.soil import SoilWater, summarize_soil
 from field_shift.domain.vegetation import (
@@ -241,6 +244,37 @@ def build_workflow(
         ctx.state["soil_point"] = point
         return {"source": summary.source if summary else None}
 
+    async def groundwater(ctx: Context, profile: FieldProfile) -> dict:
+        """Regional groundwater trend: context for irrigation, not a score."""
+        point = [profile.latitude, profile.longitude]
+        if "groundwater" in ctx.state and ctx.state.get("groundwater_point") == point:
+            return {"reused": True}
+        trend = None
+        try:
+            storage = await fetch_groundwater(
+                client,
+                settings,
+                profile.latitude,
+                profile.longitude,
+                settings.climate_start_year,
+                settings.climate_end_year,
+            )
+            trend = summarize_groundwater(storage)
+        except (
+            EarthdataTokenMissingError,
+            FixtureMissingError,
+            httpx.HTTPError,
+            ValueError,
+        ) as error:
+            logger.warning(
+                "GLDAS groundwater unavailable (%s: %s); no groundwater trend",
+                type(error).__name__,
+                str(error)[:160],
+            )
+        ctx.state["groundwater"] = trend.model_dump(mode="json") if trend else None
+        ctx.state["groundwater_point"] = point
+        return {"direction": trend.direction if trend else None}
+
     def rotations(
         ctx: Context,
         profile: FieldProfile,
@@ -268,6 +302,7 @@ def build_workflow(
             | {"inicio_das_chuvas": _season(climate)},
             "vegetacao": vegetation.model_dump(mode="json"),
             "solo": stored_soil,
+            "agua_subterranea": ctx.state.get("groundwater"),
             "comparacao": comparison.model_dump(mode="json"),
             "aviso_calendario": calendar_warning(climate),
         }
@@ -283,7 +318,7 @@ def build_workflow(
             (gate, {"perguntar": ask, "pronto": extract}),
             (extract, check),
             (check, {"perguntar": ask, "pronto": analyze}),
-            (analyze, (climate, vegetation, soil), nasa_data),
+            (analyze, (climate, vegetation, soil, groundwater), nasa_data),
             (nasa_data, rotations, strategist, reviewer),
         ],
     )

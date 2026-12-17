@@ -212,6 +212,13 @@
             "text_property": "O relatório descreve a rotação atual como soja seguida de pousio."
           },
           "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "agua_subterranea_regional",
+          "rubric_content": {
+            "text_property": "O relatório dá a tendência da água subterrânea da região em milímetros de água, diz que ela vem dos satélites GRACE/GRACE-FO combinados com um modelo e que vale para a região, não para o poço do talhão, e não promete água para irrigação."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
         }
       ],
       "session_input": {
