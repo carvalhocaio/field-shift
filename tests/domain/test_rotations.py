@@ -2,10 +2,16 @@ from datetime import date
 
 import pytest
 
+from field_shift.domain.crops import load_catalog
+from field_shift.domain.lab import Nematode, NematodeCount
 from field_shift.domain.rotations import (
+    BEST_BREAK_WEIGHT,
     Constraints,
     Priorities,
+    RotationAssessment,
     RotationSystem,
+    assess,
+    best_two_year_plans,
     compare,
     conflict,
     looks_like_cropland,
@@ -238,3 +244,80 @@ async def test_a_wet_winter_puts_the_calendar_warning_first(
     assert "120 mm por mês" in result.data_gaps[0]
     plain = compare(CURRENT, demo_climate, demo_vegetation, Priorities(), Constraints())
     assert not any("calendário do Cerrado" in g for g in plain.data_gaps)
+
+
+async def test_two_year_plans_keep_the_current_rotation_in_year_one(
+    demo_climate,
+) -> None:
+    result = compare(CURRENT, demo_climate, None, Priorities(), Constraints())
+
+    assert result.two_year_plans
+    seconds = [p.years[1].safrinha for p in result.two_year_plans]
+    assert len(set(seconds)) == len(seconds)
+    for plan in result.two_year_plans:
+        assert plan.years[0] == CURRENT
+        assert plan.years[1] != CURRENT
+        assert plan.total > result.current.total
+        assert plan.versus_current["total"] == round(
+            plan.total - result.current.total, 3
+        )
+
+
+async def test_the_better_break_year_weighs_most_in_the_pest_score(
+    demo_climate,
+) -> None:
+    result = compare(CURRENT, demo_climate, None, Priorities(), Constraints())
+    plan = result.two_year_plans[0]
+    first, second = (
+        assess(y, demo_climate, None, Priorities(), Constraints()) for y in plan.years
+    )
+
+    best, worst = sorted([first.scores["pragas"], second.scores["pragas"]])[::-1]
+    expected = BEST_BREAK_WEIGHT * best + (1 - BEST_BREAK_WEIGHT) * worst
+    mean = (first.scores["pragas"] + second.scores["pragas"]) / 2
+    assert plan.scores["pragas"] == pytest.approx(expected, abs=0.01)
+    assert plan.scores["pragas"] > mean
+    assert plan.scores["renda"] == pytest.approx(
+        (first.scores["renda"] + second.scores["renda"]) / 2, abs=0.01
+    )
+
+
+async def test_a_cyst_nematode_report_puts_a_non_host_summer_in_year_two(
+    demo_climate,
+) -> None:
+    report = [NematodeCount(species=Nematode.HETERODERA, soil_per_200cm3=120)]
+    result = compare(
+        CURRENT,
+        demo_climate,
+        None,
+        Priorities(pragas=0.8),
+        Constraints(),
+        nematodes=report,
+    )
+
+    catalog = load_catalog()
+    best = result.two_year_plans[0]
+    assert catalog[best.years[1].verao].heterodera_host == 0
+
+
+def test_no_plan_when_nothing_beats_repeating_the_current_rotation() -> None:
+    current = _fake(CURRENT, total=0.9)
+    partner = _fake(RotationSystem(verao="soja", safrinha="crotalaria"), total=0.5)
+
+    assert best_two_year_plans(current, [partner], Priorities()) == []
+
+
+def _fake(system: RotationSystem, total: float) -> RotationAssessment:
+    scores = dict.fromkeys(Priorities().model_dump(), total)
+    return RotationAssessment(
+        system=system,
+        label=system.label(),
+        total=total,
+        scores=scores,
+        viability=1.0,
+        covered_months=[],
+        bare_months=[],
+        water=[],
+        evidence=[],
+        risks=[],
+    )

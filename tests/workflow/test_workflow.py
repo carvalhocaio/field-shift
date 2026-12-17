@@ -52,6 +52,8 @@ async def test_the_graph_hands_nasa_backed_numbers_to_the_llm_nodes(
     assert "SMAP" in analysis["solo"]["source"]
     safrinha = analysis["comparacao"]["current"]["water"][1]
     assert "SMAP" in safrinha["soil_carryover_source"]
+    for plan in analysis["comparacao"]["two_year_plans"]:
+        assert plan["years"][0] == analysis["comparacao"]["current"]["system"]
 
     (seen,) = models["strategist"].seen_texts()
     assert json.loads(seen[-1]) == analysis

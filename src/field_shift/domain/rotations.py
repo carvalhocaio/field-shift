@@ -3,7 +3,9 @@
 A rotation system is one agricultural year with up to three slots
 (verao -> safrinha -> entressafra). Candidates are enumerated from the catalog,
 checked for calendar conflicts, scored against the field's NASA-derived
-climatology, then ranked by the farmer's priority weights.
+climatology, then ranked by the farmer's priority weights. Two-year plans pair
+the current year with another one and are reported when alternating beats
+repeating the current rotation.
 """
 
 from collections.abc import Sequence
@@ -49,6 +51,14 @@ FALLOW_NEMATODE_HOST = 0.5
 NEMATODE_PRIORITY = 0.7
 NEMATODE_HOST_RISK = 0.8
 """A shared month is a harvest/sowing hand-over, two would be a real conflict."""
+BEST_BREAK_WEIGHT = 0.7
+"""Two-year pest score: weight of the year with the better nematode break. One
+season of non-host crops lets soybean return the next summer (Embrapa Soja,
+Circular Técnica 202, 2024), so a clean break every other year counts for
+most of a break every year."""
+MIN_TWO_YEAR_GAIN = 0.01
+"""Shown only if it beats repeating the current rotation by this much."""
+TWO_YEAR_PLANS = 2
 
 
 class Priorities(BaseModel):
@@ -124,9 +134,31 @@ class RotationAssessment(BaseModel):
     total), so gains and losses are stated, not inferred."""
 
 
+class TwoYearAssessment(BaseModel):
+    """Two different one-year systems alternated on the same field."""
+
+    years: list[RotationSystem]
+    label: str
+    total: float
+    scores: dict[str, float]
+    """Mean of the two years per goal, except pragas (best break weighs most)."""
+    viability: float
+    year_totals: list[float]
+    """Each year's own total, as if it were repeated every year."""
+    evidence: list[str]
+    risks: list[str]
+    versus_current: dict[str, float] | None = None
+    versus_best_one_year: float
+    """Total minus the best single rotation repeated every year: negative when
+    some alternative, repeated, would score higher than alternating."""
+
+
 class Comparison(BaseModel):
     current: RotationAssessment
     alternatives: list[RotationAssessment]
+    two_year_plans: list[TwoYearAssessment] = Field(default_factory=list)
+    """The current rotation in year 1 and another system in year 2, when
+    alternating beats repeating the current rotation; empty otherwise."""
     candidates_evaluated: int
     regional_rules: list[str]
     """Constraints common to every rotation (e.g. soybean-free period)."""
@@ -371,9 +403,7 @@ def assess(
         viability *= 1 - crop.heat_sensitivity * min(1.0, w.heat_stress_days / 30) * 0.4
         viability *= 1 - crop.frost_sensitivity * min(1.0, w.frost_risk_days / 5) * 0.6
 
-    weights = priorities.model_dump()
-    weight_sum = sum(weights.values()) or 1
-    weighted = sum(weights[k] * scores[k] for k in scores) / weight_sum
+    weighted = _weighted(scores, priorities)
 
     if is_current and vegetation and looks_like_cropland(vegetation):
         observed = vegetation.low_cover_months
@@ -411,6 +441,86 @@ def assess(
         evidence=evidence,
         risks=risks,
     )
+
+
+def _weighted(scores: dict[str, float], priorities: Priorities) -> float:
+    weights = priorities.model_dump()
+    weight_sum = sum(weights.values()) or 1
+    return sum(weights[k] * scores[k] for k in scores) / weight_sum
+
+
+def assess_two_years(
+    first: RotationAssessment,
+    second: RotationAssessment,
+    priorities: Priorities,
+) -> TwoYearAssessment:
+    """Scores two one-year assessments alternated on the same field."""
+    years = (first, second)
+    scores = {goal: sum(a.scores[goal] for a in years) / 2 for goal in first.scores}
+    best, worst = sorted(a.scores["pragas"] for a in years)[::-1]
+    scores["pragas"] = BEST_BREAK_WEIGHT * best + (1 - BEST_BREAK_WEIGHT) * worst
+    viability = sum(a.viability for a in years) / 2
+    label = f"Ano 1: {first.label}; ano 2: {second.label}"
+
+    def by_year(goal: str, name: str) -> str:
+        return (
+            f"{name}: {first.scores[goal]:.2f} no ano 1 e "
+            f"{second.scores[goal]:.2f} no ano 2"
+        )
+
+    evidence = [
+        by_year("pragas", "Pragas")
+        + f" (nota do plano {scores['pragas']:.2f}): uma safra de verão sem "
+        "hospedeira reduz a população de nematoides e deixa a soja voltar no ano "
+        "seguinte com menos pressão (Embrapa Soja, Circular Técnica 202).",
+        by_year("renda", "Renda") + f" (média {scores['renda']:.2f}).",
+        by_year("agua", "Água") + f" (média {scores['agua']:.2f}).",
+    ]
+    risks = list(dict.fromkeys([*first.risks, *second.risks]))
+    return TwoYearAssessment(
+        years=[first.system, second.system],
+        label=label,
+        total=round(_weighted(scores, priorities) * viability, 3),
+        scores={k: round(v, 2) for k, v in scores.items()},
+        viability=round(viability, 2),
+        year_totals=[first.total, second.total],
+        evidence=evidence,
+        risks=risks,
+        versus_best_one_year=0.0,
+    )
+
+
+def best_two_year_plans(
+    current: RotationAssessment,
+    candidates: Sequence[RotationAssessment],
+    priorities: Priorities,
+    limit: int = TWO_YEAR_PLANS,
+) -> list[TwoYearAssessment]:
+    """The farmer's rotation in year 1 and a different system in year 2.
+
+    Kept only when alternating beats repeating the current rotation every year,
+    best first, with a distinct second crop in each partner year."""
+    best_single = max(a.total for a in [current, *candidates])
+    plans = []
+    for partner in candidates:
+        if partner.system.verao is None or partner.system == current.system:
+            continue
+        plan = assess_two_years(current, partner, priorities)
+        plan.versus_best_one_year = round(plan.total - best_single, 3)
+        if plan.total - current.total >= MIN_TWO_YEAR_GAIN:
+            plans.append(plan)
+    plans.sort(key=lambda p: p.total, reverse=True)
+    chosen: list[TwoYearAssessment] = []
+    seen_second: set[str | None] = {current.system.safrinha}
+    for plan in plans:
+        key = plan.years[1].safrinha
+        if key in seen_second:
+            continue
+        chosen.append(plan)
+        seen_second.add(key)
+        if len(chosen) == limit:
+            break
+    return chosen
 
 
 def enumerate_systems(constraints: Constraints) -> list[RotationSystem]:
@@ -578,11 +688,18 @@ def compare(
             for goal, score in alternative.scores.items()
         } | {"total": round(alternative.total - current_assessment.total, 3)}
 
+    two_year = best_two_year_plans(current_assessment, ranked, priorities)
+    for plan in two_year:
+        plan.versus_current = {
+            goal: round(score - current_assessment.scores[goal], 2)
+            for goal, score in plan.scores.items()
+        } | {"total": round(plan.total - current_assessment.total, 3)}
+
     compared = [current_assessment, *chosen]
     common = [
         r for r in current_assessment.risks if all(r in a.risks for a in compared)
     ]
-    for assessment in compared:
+    for assessment in [*compared, *two_year]:
         assessment.risks = [r for r in assessment.risks if r not in common]
     if (
         soil_test
@@ -599,6 +716,7 @@ def compare(
     return Comparison(
         current=current_assessment,
         alternatives=chosen,
+        two_year_plans=two_year,
         candidates_evaluated=len(systems) + 1,
         regional_rules=regional_rules(),
         common_risks=common,

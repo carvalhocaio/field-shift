@@ -1,4 +1,4 @@
-# 🌱 Field Shift
+# Field Shift
 
 [![CI](https://github.com/carvalhocaio/field-shift/actions/workflows/ci.yml/badge.svg)](https://github.com/carvalhocaio/field-shift/actions/workflows/ci.yml)
 
@@ -158,7 +158,8 @@ As respostas HTTP são gravadas em [`fixtures/http`](fixtures/http). No modo `li
 
 ## Como as rotações são pontuadas
 
-Cada rotação é um ano agrícola com até três slots no calendário do Cerrado:
+Cada rotação é um ano agrícola com até três slots no calendário do Cerrado (os planos de dois anos, mais abaixo,
+alternam duas delas):
 
 ```
 verão (set–jan) → safrinha (jan–jul) → entressafra (cobertura que atravessa a seca)
@@ -187,6 +188,21 @@ regras regionais, como o vazio sanitário da soja em MT, aparecem uma vez só no
 Cada alternativa também carrega `versus_current`: a diferença de cada nota, e da nota total, em relação à rotação
 atual. Assim o relatório diz explicitamente o que a alternativa ganha e o que ela **perde** em relação ao que o
 produtor já faz. Por exemplo, trocar o algodão safrinha por crotalária melhora pragas e nitrogênio, mas custa renda.
+
+### Planos de dois anos
+
+O produtor raramente troca a rotação inteira; o mais comum é intercalar um ano de quebra. Por isso o comparador
+também monta **planos de dois anos**: a rotação atual no ano 1 e outra rotação do catálogo no ano 2, alternando.
+Cada objetivo é a média dos dois anos, exceto pragas: o ano com a melhor quebra pesa 70% e o pior, 30%. A Embrapa
+Soja ([Circular Técnica 202](https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1164703/1/Circ-Tec-202.pdf))
+registra que uma safra de verão sem hospedeira do nematoide de cisto já permite voltar com a soja no ano seguinte,
+então um ano de quebra a cada dois vale quase tanto quanto quebrar todo ano.
+
+O relatório mostra até dois planos, com segundas safras diferentes, e só os que superam repetir a rotação atual
+todo ano. Cada plano traz `versus_current` e `versus_best_one_year`; quando uma alternativa repetida todo ano tem
+nota maior, o relatório diz isso, e o plano aparece como o meio-termo que mantém a rotação atual em metade dos
+anos. No talhão de exemplo, o plano padrão põe soja → crotalária no ano 2; com nematoide de cisto no laudo, o ano 2
+vira milho verão → crotalária, porque o milho não hospeda o cisto.
 
 ### Análise de solo e laudo nematológico
 
@@ -405,7 +421,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 
 | Caso | Local | O que testa |
 |---|---|---|
-| `lucas_do_rio_verde_nematoides` | Lucas do Rio Verde, MT | Nematoides e palhada; recusa algodão |
+| `lucas_do_rio_verde_nematoides` | Lucas do Rio Verde, MT | Nematoides e palhada; recusa algodão; plano de dois anos com a rotação atual no ano 1 |
 | `rio_verde_ilp` | Rio Verde, GO | Tem gado: forragem na seca e economia de água |
 | `sorriso_renda_algodao` | Sorriso, MT | Rotação atual com algodão 2ª safra; renda em primeiro lugar |
 | `luis_eduardo_magalhaes_seca` | Luís Eduardo Magalhães, BA | Só soja e pousio; medo de faltar água na safrinha |
@@ -436,6 +452,8 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 14 | Conversa 6/6, relatório 10/10 | Aprovado, mas lendo o caso do laudo: o relatório dizia que o milho multiplica "essas populações", juntando o nematoide de cisto, que o milho não hospeda. O juiz deixou passar. A frase de risco que montei juntava as espécies do laudo. | Uma frase de risco por espécie, hospedabilidade por espécie na evidência, checagem no revisor e rubrica mais explícita. |
 | 15 | **Relatório 10/10** | Nada; o milho aparece multiplicando só o nematoide das lesões. | |
 | 16 | **Relatório 10/10** | Nada depois de o catálogo ganhar fontes e mudar quatro valores (milheto, algodão, nabo, sorgo). | |
+| 17 | Relatório 10/10, rubrica nova em 0 | Com os planos de dois anos, o caso dos nematoides passou (0,91), mas a rubrica `plano_de_dois_anos` falhou: o relatório citava o peso de 70% da fórmula em vez de explicar o efeito no campo. A evidência e o prompt mencionavam o peso. | Evidência e prompt falam só do efeito (o ano de quebra reduz os nematoides e a soja volta com menos pressão) e o prompt proíbe citar pesos da fórmula. |
+| 18 | **Caso dos nematoides 1,0** | Nada; o relatório explica o ano de quebra na linguagem do produtor. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -455,6 +473,8 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 - **Catálogo parcialmente sustentado.** 33 de 156 valores têm fonte publicada (hospedabilidade e água); palha,
   nitrogênio, sensibilidades e renda são estimativas. Nenhum valor passou por um agrônomo, e a Fundação MT
   ainda não está entre as fontes.
+- **Dois anos, um efeito cruzado.** O plano de dois anos sempre parte da rotação atual, e só pragas passa de um
+  ano para o outro: o nitrogênio deixado pela crotalária e a palha acumulada não beneficiam o ano seguinte.
 - **Resolução dos satélites.** Chuva e solo vêm do centro do talhão (IMERG ~10 km, SMAP 9 km, POWER ~50 km), e
   o NDVI de 250 m mistura talhões vizinhos; abaixo de 5,4 ha o talhão cabe dentro de um pixel.
 - **Laudos opcionais e catálogo indicativo.** Sem análise de solo e laudo, solo e pragas usam valores genéricos do
@@ -489,7 +509,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Análise de solo e laudo nematológico informados pelo produtor
 - [x] Fonte de cada valor no catálogo, com estimativas marcadas (`make catalogo-fontes`)
 - [ ] Fontes para palha, nitrogênio e sensibilidades (Fundação MT, Embrapa Cerrados) e revisão por agrônomo
-- [ ] Rotações de dois anos (por exemplo, soja → milho + braquiária → soja → crotalária)
+- [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
 - [ ] Calendário derivado da climatologia, para funcionar fora do Cerrado
 - [ ] Preços e custos reais (CONAB, IMEA) no lugar do índice relativo de renda
 

@@ -41,7 +41,7 @@
         {
           "rubric_id": "nematoide_braquiaria",
           "rubric_content": {
-            "text_property": "Se alguma alternativa usa braquiária ou milheto, o relatório avisa que essa cultura multiplica nematoides (Pratylenchus); se nenhuma usa, esta propriedade é atendida."
+            "text_property": "Se alguma alternativa ou plano usa braquiária, o relatório avisa que ela multiplica nematoides (Pratylenchus); se nenhum usa, esta propriedade é atendida."
           },
           "type": "FINAL_RESPONSE_QUALITY"
         },
@@ -49,6 +49,13 @@
           "rubric_id": "crotalaria_nematoide",
           "rubric_content": {
             "text_property": "O relatório relaciona a crotalária (ou outra cultura supressora) à redução de nematoides."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "plano_de_dois_anos",
+          "rubric_content": {
+            "text_property": "O relatório tem uma seção de plano de dois anos que mantém a rotação atual (soja e milho safrinha) no ano 1, diz o que entra no ano 2, explica que um ano de quebra reduz os nematoides para a soja seguinte e diz como perda toda nota menor que a da rotação atual (por exemplo, renda)."
           },
           "type": "FINAL_RESPONSE_QUALITY"
         }

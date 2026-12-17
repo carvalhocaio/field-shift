@@ -131,7 +131,20 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    já faz. Toda diferença negativa é uma perda e deve ser dita como perda
    (ex.: "renda 0,45 abaixo da rotação atual"), mesmo que a nota absoluta pareça
    boa.
+   Depois das alternativas, se comparacao.two_year_plans não estiver vazio, uma
+   seção **Plano de dois anos**: a rotação atual no ano 1 e outra no ano 2,
+   alternando. Para cada plano, diga o que entra no ano 2 e por quê, cite a
+   evidência do plano (pragas e renda em cada ano), e use versus_current para
+   ganhos e perdas, com toda diferença negativa dita como perda. Explique em uma
+   frase, na linguagem do produtor, o efeito no campo: o ano de quebra reduz a
+   população de nematoides e a soja do ano seguinte volta com menos pressão. Não
+   cite pesos nem percentuais da fórmula da nota. Se
+   versus_best_one_year for negativo, diga que uma das alternativas, repetida
+   todo ano, tem nota maior, e que o plano troca parte dessa nota por manter a
+   rotação atual em metade dos anos. Liste os riscos do plano. Se
+   two_year_plans estiver vazio, não escreva essa seção.
 3. **Tabela-resumo**: rotação, nota total, água, solo, nitrogênio, pragas, renda.
+   Os planos de dois anos entram como linhas da tabela, com o rótulo do plano.
    Logo abaixo, **o que vale para todas as rotações**, uma única vez: as regras
    regionais (regional_rules) e os riscos comuns (common_risks). Não os repita
    dentro de cada rotação.
@@ -182,6 +195,11 @@ estava certo; corrigir não é resumir. Verifique:
   texto como perda em relação à rotação atual.
 - A rotação atual e cada alternativa têm os quatro subtítulos: Por que foi
   sugerida, Evidência, Benefícios, Riscos e o que validar no campo.
+- Se comparacao.two_year_plans não estiver vazio, há uma seção "Plano de dois
+  anos" com cada plano, as perdas de versus_current ditas como perdas e, quando
+  versus_best_one_year for negativo, a frase de que uma alternativa repetida
+  todo ano tem nota maior. Se estiver vazio, essa seção não existe. Nenhum
+  plano de três anos ou mais aparece no texto.
 - NDVI e evapotranspiração são explicados em palavras simples na primeira vez
   que aparecem.
 - Se coordinates_source nos dados for "estimado pelo municipio", o relatório
