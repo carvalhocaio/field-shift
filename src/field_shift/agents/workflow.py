@@ -25,15 +25,21 @@ from google.genai import types
 
 from field_shift.agents import model, prompts
 from field_shift.data.http import FixtureMissingError, JsonClient
-from field_shift.data.imerg import EarthdataTokenMissingError, fetch_monthly_rain
+from field_shift.data.imerg import (
+    EarthdataTokenMissingError,
+    fetch_daily_rain,
+    fetch_monthly_rain,
+)
 from field_shift.data.modis import fetch_field_ndvi, fetch_ndvi
 from field_shift.data.power import fetch_daily_weather
 from field_shift.data.smap import EarthdataTokenMissingError as SmapTokenMissingError
 from field_shift.data.smap import fetch_rootzone_moisture
 from field_shift.domain.climate import (
+    IMERG_DAILY_SOURCE,
     ClimateSummary,
     calendar_warning,
     summarize_climate,
+    with_daily_rain,
     with_satellite_rain,
 )
 from field_shift.domain.crops import Slot, crops_for, load_catalog
@@ -140,26 +146,48 @@ def build_workflow(
             settings.climate_end_year,
         )
         summary = summarize_climate(days, profile.latitude, profile.longitude)
-        try:
-            monthly_rain = await fetch_monthly_rain(
-                client,
-                settings,
-                profile.latitude,
-                profile.longitude,
-                settings.climate_start_year,
-                settings.climate_end_year,
-            )
-            summary = with_satellite_rain(summary, monthly_rain)
-        except (
+        years = (settings.climate_start_year, settings.climate_end_year)
+        unavailable = (
             EarthdataTokenMissingError,
             FixtureMissingError,
             httpx.HTTPError,
-        ) as error:
+            ValueError,
+        )
+        try:
+            daily = with_daily_rain(
+                days,
+                await fetch_daily_rain(
+                    client, settings, profile.latitude, profile.longitude, *years
+                ),
+            )
+        except unavailable as error:
+            daily = None
             logger.warning(
-                "GPM IMERG unavailable (%s: %s); rain from NASA POWER only",
+                "daily GPM IMERG unavailable (%s: %s); trying monthly",
                 type(error).__name__,
                 str(error)[:160],
             )
+        if daily is not None:
+            summary = summarize_climate(
+                daily, profile.latitude, profile.longitude
+            ).model_copy(
+                update={
+                    "rain_source": IMERG_DAILY_SOURCE,
+                    "power_annual_rain_mm": summary.annual_rain_mm,
+                }
+            )
+        else:
+            try:
+                monthly_rain = await fetch_monthly_rain(
+                    client, settings, profile.latitude, profile.longitude, *years
+                )
+                summary = with_satellite_rain(summary, monthly_rain)
+            except unavailable as error:
+                logger.warning(
+                    "GPM IMERG unavailable (%s: %s); rain from NASA POWER only",
+                    type(error).__name__,
+                    str(error)[:160],
+                )
         ctx.state["climate"] = summary.model_dump(mode="json")
         return {
             "years": f"{summary.first_year}-{summary.last_year}",

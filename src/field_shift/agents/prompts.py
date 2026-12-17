@@ -117,9 +117,11 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    (clima.rain_source): se for GPM IMERG, explique que é chuva medida por
    satélite numa grade de ~10 km, mais próxima do talhão que a do NASA POWER
    (~50 km), e, se clima.power_annual_rain_mm existir, compare as duas médias
-   anuais em uma frase. Se "solo" não for null, diga em uma frase quanta água o
-   solo ainda guarda para a safrinha quando as chuvas acabam (média e ano mais
-   seco, de solo.readily_available_mm e solo.driest_year_mm), medida pelo
+   anuais em uma frase. Com IMERG diário, o início das chuvas e os veranicos
+   também vêm dele; com IMERG mensal, eles vêm do NASA POWER, e diga isso.
+   Se "solo" não for null, diga em uma frase quanta água o solo ainda guarda
+   para a safrinha quando as chuvas acabam (média e ano mais seco, de
+   solo.readily_available_mm e solo.driest_year_mm), medida pelo
    satélite SMAP, que estima a umidade do primeiro metro de solo. Se
    vegetacao.pixels for maior que 1, escreva com estas palavras que "o NDVI é a
    média de N pixels de 250 m dentro do contorno do talhão", com N =

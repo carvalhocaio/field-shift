@@ -129,21 +129,26 @@ as responsabilidades:
 
 | Fonte | Resolução | O que vira no modelo | Acesso |
 |---|---|---|---|
-| [NASA POWER](https://power.larc.nasa.gov/) (MERRA-2), diário de 2005 a 2024 | ~0,5° (~50 km) | ET₀ de Hargreaves (FAO-56), dias com máxima ≥ 35 °C, dias com mínima ≤ 2 °C, umidade da zona radicular, maior veranico de dez a mar, início da estação chuvosa e sua tendência. Chuva mensal só quando o IMERG não está disponível | API aberta |
-| [GPM IMERG](https://gpm.nasa.gov/data/imerg) Final Run V07, mensal de 2005 a 2024 (GES DISC) | 0,1° (~10 km) | Chuva mensal e anual, balanço hídrico (chuva − ET₀) e tendência da chuva anual | OPeNDAP, [conta Earthdata](https://urs.earthdata.nasa.gov/users/new) |
+| [NASA POWER](https://power.larc.nasa.gov/) (MERRA-2), diário de 2005 a 2024 | ~0,5° (~50 km) | ET₀ de Hargreaves (FAO-56), dias com máxima ≥ 35 °C, dias com mínima ≤ 2 °C, umidade da zona radicular. Chuva, veranicos e início das chuvas só quando o IMERG não está disponível | API aberta |
+| [GPM IMERG](https://gpm.nasa.gov/data/imerg) Final Run V07, diário de 2005 a 2024 (GES DISC) | 0,1° (~10 km) | Chuva mensal e anual, balanço hídrico (chuva − ET₀), tendência da chuva anual, maior veranico de dez a mar, início da estação chuvosa e sua tendência | [API de séries do Giovanni](https://api.giovanni.earthdata.nasa.gov/), com o IMERG mensal por OPeNDAP como reserva; [conta Earthdata](https://urs.earthdata.nasa.gov/users/new) |
 | [SMAP L4](https://nsidc.org/data/spl4smgp) SPL4SMGP V8, umidade da zona radicular (0–100 cm), dias 1, 11 e 21 de fev a jun, 2016 a 2024 (NSIDC) | 9 km | Água prontamente disponível para a safrinha quando as chuvas acabam (média e ano mais seco), no lugar de uma reserva fixa | OPeNDAP na nuvem do Earthdata, mesma conta |
 | [MODIS MOD13Q1](https://modis.ornl.gov/data/modis_webservice.html) NDVI (ORNL DAAC) | 250 m, 16 dias | Meses com cobertura baixa (NDVI < 0,45), pico de verde, checagem do calendário declarado e de que o pixel é mesmo lavoura | API aberta |
 
 **Por que o IMERG.** O IMERG combina satélites de micro-ondas e infravermelho com pluviômetros numa grade cinco
 vezes mais fina que a do POWER. No talhão de exemplo, a chuva média anual sobe de 1.495 mm (POWER) para 1.917 mm
 (IMERG), mais perto das normais da região. A "queda de 23% na chuva" que o POWER mostrava some com o IMERG
-(−0,5%): era um artefato da grade grossa, e o relatório deixou de alertar para ela. Os indicadores diários
-(início das chuvas e veranicos) continuam vindo do POWER, porque o IMERG diário exigiria uma requisição por dia.
+(−0,5%): era um artefato da grade grossa, e o relatório deixou de alertar para ela.
 
-O IMERG é buscado pixel a pixel por OPeNDAP: uma requisição pequena por mês, até seis em paralelo por processo, com novas tentativas quando a GES DISC
-responde 503 por excesso de carga. A primeira consulta
-de um ponto novo leva alguns minutos e depois fica gravada. Sem `EARTHDATA_TOKEN`, ou se a GES DISC estiver fora do
-ar, o agente segue só com o POWER e avisa nas lacunas do relatório.
+Com o IMERG diário, os indicadores diários também saem da grade de ~10 km. No talhão de exemplo, o POWER mostrava o
+início das chuvas atrasando 3 dias na segunda metade da série (30/09 para 03/10); com o IMERG, ele fica em 24/09
+nas duas metades. O maior veranico de dezembro a março quase não muda (3,6 dias no POWER, 3,8 no IMERG).
+
+A série diária vem da API de séries do Giovanni: os 7.305 dias de um pixel numa única requisição, com o mesmo token
+do Earthdata. O serviço de séries da própria GES DISC (data rods) continua fora do ar. Pontos na mesma célula de 0,1°
+usam a mesma série gravada. Se o Giovanni falhar, o agente usa o IMERG mensal por OPeNDAP (uma requisição por mês,
+até seis em paralelo, com novas tentativas quando a GES DISC responde 503), e aí o início das chuvas e os veranicos
+voltam a vir do POWER. Sem `EARTHDATA_TOKEN`, ou com os dois serviços fora do ar, o agente segue só com o POWER e
+avisa nas lacunas do relatório.
 
 **Por que o SMAP.** A safrinha é plantada no fim das chuvas e termina o ciclo com a água que ficou no solo. O
 modelo usava uma reserva fixa de 80 mm para todo talhão. Agora ela vem do SMAP L4, que assimila as medidas do
@@ -310,8 +315,8 @@ O que os dados da NASA mostram nesse ponto:
 - O NDVI tem a assinatura clássica de soja seguida de milho safrinha: verde em janeiro, queda na colheita em
   fevereiro, verde de novo em abril e solo descoberto de julho a outubro.
 - A chuva vem do GPM IMERG: 1.917 mm por ano, contra 1.495 mm do NASA POWER. Com a grade de ~10 km, a "queda de
-  23%" que o POWER sugeria desaparece (−0,5%). O início das chuvas atrasou cerca de 3 dias na segunda metade da
-  série, um indício a confirmar.
+  23%" que o POWER sugeria desaparece (−0,5%). O início das chuvas fica em 24/09 nas duas metades da série; o
+  atraso de 3 dias que o POWER sugeria também era da grade grossa.
 
 O relatório completo gerado pelo agente está em [`docs/exemplo-relatorio.md`](docs/exemplo-relatorio.md).
 
@@ -404,7 +409,7 @@ src/field_shift/
 ├── data/
 │   ├── http.py           # cliente JSON com gravação/replay
 │   ├── power.py          # NASA POWER diário
-│   ├── imerg.py          # GPM IMERG mensal via OPeNDAP (GES DISC)
+│   ├── imerg.py          # GPM IMERG diário (Giovanni) e mensal via OPeNDAP
 │   ├── smap.py           # SMAP L4 zona radicular via OPeNDAP (Earthdata Cloud)
 │   ├── modis.py          # MODIS NDVI via ORNL DAAC
 │   └── economics_build.py # monta economics.yaml (CONAB + IBGE)
@@ -520,6 +525,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 19 | **Relatório 10/10** | Duas rodadas tinham travado esperando o Gemini (uma por dez horas): a chamada não tinha tempo limite. Com o limite de 180 s nenhuma chamada precisou de nova tentativa. A rubrica `laudo_citado` tirou 0 no caso do laudo (o relatório usou as espécies, mas não disse que a nota de pragas vem delas); o caso passou e os prompts não mudaram. | Tempo limite e nova tentativa em cada chamada ao Gemini, também no juiz. |
 | 20 | **Relatório 10/10, conversa 6/6** | Nada depois de a renda virar margem em reais (custos da CONAB, preços do IBGE ou do produtor). A rubrica nova `margem_em_reais` só foi avaliada na segunda rodada do caso de Sorriso: sem o campo `type`, o ADK a ignorava sem aviso. Com ela, 1,0. | |
 | 21 | **Relatório 10/10** | Sem a seção "Revisão" no fim do relatório, que citava nomes de campos dos dados. `laudo_citado` caiu para 0 numa rodada: o revisor não conferia a frase de que a nota de pragas usa as espécies do laudo. Com essa conferência no checklist, 1,0. | |
+| 22 | **Relatório 10/10** | Nada com a chuva diária do IMERG pela API do Giovanni: os 10 casos usaram a série diária, sem cair no IMERG mensal. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -570,7 +576,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 **3. Mais dados da NASA**
 - [x] GPM IMERG (chuva mensal, ~10 km) via OPeNDAP, com conta Earthdata
 - [x] SMAP (umidade do solo observada) para medir a reserva de água que sobra para a safrinha
-- [ ] IMERG diário para o início das chuvas e os veranicos, quando o serviço de séries (data rods) da GES DISC voltar
+- [x] IMERG diário para o início das chuvas e os veranicos, pela API de séries do Giovanni
 - [ ] GRACE-FO para a tendência de água subterrânea, como contexto para irrigação
 - [x] Contorno do talhão no lugar de um ponto: média dos pixels de NDVI de 250 m dentro do polígono
 - [ ] HLS (Landsat + Sentinel-2, 30 m) para talhões pequenos e para ver manchas dentro do talhão
@@ -590,4 +596,4 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 ---
 
-<sub>Dados: NASA POWER (NASA Langley Research Center), MODIS MOD13Q1 (ORNL DAAC), GPM IMERG (GES DISC), SMAP L4 (NSIDC DAAC); custos de produção da CONAB e preços da Produção Agrícola Municipal do IBGE. Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>
+<sub>Dados: NASA POWER (NASA Langley Research Center), MODIS MOD13Q1 (ORNL DAAC), GPM IMERG (GES DISC e Giovanni), SMAP L4 (NSIDC DAAC); custos de produção da CONAB e preços da Produção Agrícola Municipal do IBGE. Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>

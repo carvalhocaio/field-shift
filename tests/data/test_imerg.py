@@ -6,9 +6,13 @@ import pytest
 from field_shift.data.http import JsonClient
 from field_shift.data.imerg import (
     EarthdataTokenMissingError,
+    cell_center,
+    daily_url,
+    fetch_daily_rain,
     fetch_monthly_rain,
     month_total_mm,
     monthly_url,
+    parse_daily,
     parse_rate,
     pixel,
 )
@@ -78,3 +82,62 @@ def asyncio_run(coro):
     import asyncio
 
     return asyncio.run(coro)
+
+
+DAILY = (
+    "param_short_name,precipitation\n"
+    "unit,mm/day\n"
+    "undef,-9999.9\n"
+    "lat,-12.749999999999996\n"
+    "lon,-56.15\n"
+    "\n"
+    "Timestamp (UTC),Data\n"
+    "2024-01-01 00:00,13.575\n"
+    "2024-01-02 00:00,-9999.9\n"
+    "2024-01-03 00:00,0\n"
+)
+
+
+def test_a_giovanni_series_becomes_rain_per_day() -> None:
+    assert parse_daily(DAILY) == {date(2024, 1, 1): 13.575, date(2024, 1, 3): 0.0}
+    with pytest.raises(ValueError, match="unit"):
+        parse_daily(DAILY.replace("mm/day", "mm/hr"))
+    with pytest.raises(ValueError, match="Giovanni"):
+        parse_daily("<!DOCTYPE html><title>Earthdata Login</title>")
+
+
+def test_points_in_one_cell_ask_for_the_same_series() -> None:
+    assert cell_center(-12.8, -56.2) == (-12.75, -56.15)
+    assert daily_url(-12.71, -56.11, 2005, 2024) == daily_url(-12.8, -56.2, 2005, 2024)
+    assert "GPM_3IMERGDF_07_precipitation" in daily_url(-12.8, -56.2, 2005, 2024)
+
+
+def test_the_daily_series_is_one_request_with_the_token(tmp_path) -> None:
+    seen: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request.headers.get("Authorization", ""))
+        return httpx.Response(200, text=DAILY)
+
+    settings = Settings(
+        FIELD_SHIFT_FIXTURES_DIR=tmp_path,
+        FIELD_SHIFT_DATA_MODE=DataMode.LIVE,
+        EARTHDATA_TOKEN="secret-token",
+    )
+    client = JsonClient(settings, transport=httpx.MockTransport(handler))
+
+    rain = asyncio_run(fetch_daily_rain(client, settings, -12.8, -56.2, 2024, 2024))
+
+    assert len(rain) == 2
+    assert seen == ["Bearer secret-token"]
+    recorded = "".join(p.read_text() for p in tmp_path.rglob("*.txt"))
+    assert "secret-token" not in recorded
+
+
+async def test_the_recorded_series_matches_the_monthly_imerg(replay_settings) -> None:
+    rain = await fetch_daily_rain(
+        JsonClient(replay_settings), replay_settings, -12.8, -56.2, 2005, 2024
+    )
+
+    assert len(rain) == 7305
+    assert sum(rain.values()) / 20 == pytest.approx(1917, rel=0.01)

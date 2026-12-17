@@ -88,3 +88,29 @@ async def test_the_cerrado_calendar_holds_only_with_a_dry_winter(demo_climate) -
     assert calendar_warning(demo_climate) is None
     north = demo_climate.model_copy(update={"latitude": 42.0})
     assert "hemisfério norte" in calendar_warning(north)
+
+
+async def test_daily_imerg_moves_the_daily_indicators_too(replay_settings) -> None:
+    from field_shift.data.http import JsonClient
+    from field_shift.data.imerg import fetch_daily_rain
+    from field_shift.data.power import fetch_daily_weather
+    from field_shift.domain.climate import with_daily_rain
+    from tests.conftest import DEMO_LAT, DEMO_LON
+
+    client = JsonClient(replay_settings)
+    days = await fetch_daily_weather(client, DEMO_LAT, DEMO_LON, 2005, 2024)
+    rain = await fetch_daily_rain(
+        client, replay_settings, DEMO_LAT, DEMO_LON, 2005, 2024
+    )
+
+    merged = with_daily_rain(days, rain)
+
+    assert merged is not None
+    power = summarize_climate(days, DEMO_LAT, DEMO_LON)
+    imerg = summarize_climate(merged, DEMO_LAT, DEMO_LON)
+    assert imerg.annual_rain_mm == pytest.approx(1915, abs=5)
+    assert imerg.annual_rain_mm > power.annual_rain_mm + 300
+    assert imerg.rainy_season is not None
+    assert [d.tmax_c for d in merged] == [d.tmax_c for d in days]
+    # A series missing most days does not replace POWER's.
+    assert with_daily_rain(days, dict(list(rain.items())[:100])) is None

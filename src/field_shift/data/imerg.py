@@ -1,19 +1,25 @@
-"""GPM IMERG monthly rainfall at one pixel, via GES DISC OPeNDAP.
+"""GPM IMERG rainfall at one pixel.
 
 IMERG (Final Run, V07) merges microwave and infrared satellites with rain
-gauges on a 0.1 degree grid (~10 km), five times finer than NASA POWER. GES DISC
-has no working point time-series service, so we ask OPeNDAP for one pixel of
-each monthly file: one small request per month, several at a time.
+gauges on a 0.1 degree grid (~10 km), five times finer than NASA POWER.
+
+Daily rain comes from the Giovanni time-series API: the whole record of one
+pixel in a single request. GES DISC's own point service (data rods) stopped
+answering, so the fallback is one OPeNDAP request per monthly file.
 """
 
 import asyncio
 import calendar
 import re
-from datetime import date
+from datetime import date, datetime
+from urllib.parse import urlencode
 
 from field_shift.data.http import JsonClient
 from field_shift.settings import DataMode, Settings
 
+GIOVANNI_TIMESERIES = "https://api.giovanni.earthdata.nasa.gov/timeseries"
+DAILY_FIELD = "GPM_3IMERGDF_07_precipitation"
+"""Giovanni's data field id for IMERG Final daily V07 (mm/day)."""
 OPENDAP_ROOT = "https://gpm1.gesdisc.eosdis.nasa.gov/opendap/GPM_L3/GPM_3IMERGM.07"
 GRID_STEP = 0.1
 LON_CELLS, LAT_CELLS = 3600, 1800
@@ -94,3 +100,67 @@ async def fetch_monthly_rain(
         for (y, m), rate in results
         if rate is not None
     }
+
+
+def cell_center(latitude: float, longitude: float) -> tuple[float, float]:
+    """Centre of the 0.1 degree cell holding the point: every point in the
+    cell gets the same series, and the same recording."""
+    lon_i, lat_i = pixel(latitude, longitude)
+    return (
+        round(-90 + (lat_i + 0.5) * GRID_STEP, 2),
+        round(-180 + (lon_i + 0.5) * GRID_STEP, 2),
+    )
+
+
+def daily_url(latitude: float, longitude: float, start_year: int, end_year: int) -> str:
+    lat, lon = cell_center(latitude, longitude)
+    query = urlencode(
+        {
+            "data": DAILY_FIELD,
+            "location": f"[{lat},{lon}]",
+            "time": f"{start_year}-01-01T00:00:00/{end_year}-12-31T23:59:59",
+        }
+    )
+    return f"{GIOVANNI_TIMESERIES}?{query}"
+
+
+def parse_daily(text: str) -> dict[date, float]:
+    """Rain (mm) per day from Giovanni's CSV; missing days are left out."""
+    lines = text.splitlines()
+    try:
+        start = lines.index("Timestamp (UTC),Data") + 1
+    except ValueError:
+        raise ValueError(f"not a Giovanni time series: {text[:200]!r}") from None
+    header = dict(line.split(",", 1) for line in lines[: start - 1] if "," in line)
+    if header.get("unit") != "mm/day":
+        raise ValueError(f"unexpected Giovanni unit {header.get('unit')!r}")
+    rain = {}
+    for line in lines[start:]:
+        if not line.strip():
+            continue
+        stamp, value = line.split(",", 1)
+        if value in ("", "NaN") or float(value) < 0:
+            continue
+        rain[datetime.strptime(stamp, "%Y-%m-%d %H:%M").date()] = float(value)
+    return rain
+
+
+async def fetch_daily_rain(
+    client: JsonClient,
+    settings: Settings,
+    latitude: float,
+    longitude: float,
+    start_year: int,
+    end_year: int,
+) -> dict[date, float]:
+    """IMERG Final daily rain (mm) at the point's pixel, every day of the years."""
+    url = daily_url(latitude, longitude, start_year, end_year)
+    token = settings.earthdata_token
+    if (
+        not client.is_recorded(url)
+        and settings.data_mode is DataMode.LIVE
+        and token is None
+    ):
+        raise EarthdataTokenMissingError("set EARTHDATA_TOKEN to fetch GPM IMERG")
+    headers = {"Authorization": f"Bearer {token.get_secret_value()}"} if token else {}
+    return parse_daily(await client.get_text(url, headers=headers))

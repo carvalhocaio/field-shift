@@ -45,7 +45,10 @@ class SeasonTrend(BaseModel):
 
 
 POWER_SOURCE = "NASA POWER (grade de ~50 km)"
-IMERG_SOURCE = "GPM IMERG (grade de 0,1°, ~10 km)"
+IMERG_DAILY_SOURCE = "GPM IMERG diário (grade de 0,1°, ~10 km)"
+IMERG_SOURCE = "GPM IMERG mensal (grade de 0,1°, ~10 km)"
+MIN_DAILY_COVERAGE = 0.95
+"""Share of the record's days IMERG must cover to replace POWER's rain."""
 
 
 class ClimateSummary(BaseModel):
@@ -60,8 +63,9 @@ class ClimateSummary(BaseModel):
     """Mean, per season, of the longest run of dry days between December and March."""
     rainy_season: SeasonTrend | None
     rain_source: str = POWER_SOURCE
-    """Where monthly rain and the water balance come from. Daily indicators
-    (rainy-season onset, dry spells) always come from NASA POWER."""
+    """Where rain comes from. With daily IMERG every rain figure does; with
+    monthly IMERG only monthly rain and the water balance do, and the daily
+    indicators (rainy-season onset, dry spells) stay on NASA POWER."""
     power_annual_rain_mm: float | None = None
     """NASA POWER annual rain, kept for comparison when IMERG replaced it."""
 
@@ -207,6 +211,20 @@ def _rainy_season_trend(
 
 def _as_day_month(offset_days: float) -> str:
     return (date(2001, 8, 15) + timedelta(days=round(offset_days))).strftime("%d/%m")
+
+
+def with_daily_rain(
+    days: list[DailyWeather], rain: dict[date, float]
+) -> list[DailyWeather] | None:
+    """POWER days with IMERG's daily rain in place of POWER's, or None when
+    IMERG misses too many days for the daily indicators to be trusted."""
+    covered = sum(d.day in rain for d in days)
+    if not days or covered < MIN_DAILY_COVERAGE * len(days):
+        return None
+    return [
+        d.model_copy(update={"rain_mm": rain[d.day]}) if d.day in rain else d
+        for d in days
+    ]
 
 
 def with_satellite_rain(

@@ -13,7 +13,12 @@ from itertools import product
 
 from pydantic import BaseModel, Field
 
-from field_shift.domain.climate import POWER_SOURCE, ClimateSummary, calendar_warning
+from field_shift.domain.climate import (
+    IMERG_SOURCE,
+    POWER_SOURCE,
+    ClimateSummary,
+    calendar_warning,
+)
 from field_shift.domain.crops import (
     Crop,
     Slot,
@@ -749,6 +754,12 @@ def compare(
         gaps.append(
             "A chuva mensal veio só do NASA POWER (grade de ~50 km): o GPM IMERG "
             "(~10 km) não estava disponível para este ponto."
+        )
+    elif climate.rain_source == IMERG_SOURCE:
+        gaps.append(
+            "O início das chuvas e os veranicos vieram do NASA POWER (grade de "
+            "~50 km): a série diária do GPM IMERG não estava disponível, só a "
+            "mensal."
         )
     for alternative in chosen:
         if alternative.margin_r_ha is not None and current_assessment.margin_r_ha:

@@ -123,7 +123,7 @@ async def test_a_later_change_of_priorities_reuses_the_nasa_data(
     second = await chat.say("E se renda for o que mais importa?")
 
     assert first.outputs_of("climate") == [
-        {"years": "2005-2024", "rain": "GPM IMERG (grade de 0,1°, ~10 km)"}
+        {"years": "2005-2024", "rain": "GPM IMERG diário (grade de 0,1°, ~10 km)"}
     ]
     assert second.outputs_of("climate") == [{"reused": True}]
     assert second.outputs_of("vegetation") == [{"reused": True}]
@@ -184,3 +184,25 @@ async def test_a_northern_hemisphere_field_stops_before_the_nasa_data(
 
     assert "hemisfério norte" in reply_text(run)
     assert run.outputs_of("climate") == []
+
+
+async def test_without_daily_imerg_the_monthly_series_is_used(
+    replay_settings: Settings, monkeypatch
+) -> None:
+    import httpx
+
+    from field_shift.agents import workflow
+
+    async def down(*args, **kwargs):
+        raise httpx.ConnectError("Giovanni down")
+
+    monkeypatch.setattr(workflow, "fetch_daily_rain", down)
+    run = await run_workflow(
+        build_workflow(replay_settings, _models([READY], [PROFILE])), message="..."
+    )
+
+    assert run.outputs_of("climate") == [
+        {"years": "2005-2024", "rain": "GPM IMERG mensal (grade de 0,1°, ~10 km)"}
+    ]
+    gaps = json.loads(run.state["analysis_json"])["comparacao"]["data_gaps"]
+    assert any("série diária do GPM IMERG" in gap for gap in gaps)
