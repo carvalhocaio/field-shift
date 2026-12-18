@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-75 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+82 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -12,16 +12,16 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 300 est. | 280 F | 500 F | 400 F | 250 est. | 300 est. |
 | N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0,5 F | 0,4 est. | 0 est. | 0 est. | 0,1 est. | 0 est. |
-| N exigido | 0 est. | 0,7 F | 0,7 est. | 0,6 F | 0,7 est. | 0,4 F | 0,5 F | 0 est. | 0 est. | 0,3 est. | 0,4 est. | 0,2 est. | 0,2 est. |
+| N exigido | 0 est. | 0,7 F | 0,7 est. | 0,6 F | 0,7 est. | 0,4 F | 0,5 F | 0 est. | 0 F | 0,3 F | 0,4 est. | 0,2 est. | 0,2 est. |
 | Palha (t/ha) | 5 F | 8 F | 3 est. | 6 F | 3 est. | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
 | Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 F | 0,2 est. | 0,3 est. | 0,2 F | 0,3 est. | 0,6 est. | 0,1 est. |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 est. | 0,8 est. | 0,8 F | 0,6 est. | 0,2 est. | 0,5 est. |
-| Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 est. | 0,7 F | 0,8 F | 0,6 F | 0,5 est. | 0,9 est. |
+| Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,5 est. | 0,9 F |
 | Renda | 1 est. | 0,7 est. | 1 est. | 0,7 est. | 1 est. | 0,45 est. | 0,1 est. | 0,1 est. | 0,5 est. | 0,6 est. | 0,45 est. | 0,05 est. | 0,15 est. |
-| Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 F | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 est. |
+| Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 F | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 F |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 est. | 0,9 F* |
-| Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 est. | 0,3 est. | 0 est. | 0 F | 0,1 est. | 0 est. |
-| Galhas (Meloidogyne) | 0,8 est. | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 est. | 0,2 F | 0,1 est. |
+| Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 est. | 0,3 est. | 0 est. | 0 F | 0,1 est. | 0 F |
+| Galhas (Meloidogyne) | 0,8 est. | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 est. | 0,2 F | 0,1 F |
 
 ## O que cada fonte sustenta
 
@@ -113,6 +113,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 - N deixado = 0,5: O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Antes 0,8; ajustado à fonte: deixa N, mas não o bastante para dispensar a adubação. [carvalho_ct181_2018, p. 6 do PDF]
 - Palha (t/ha) = 2: Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Antes 6; ajustado à fonte, a única medida para a crotalária nessa janela. [carvalho_ct181_2018, p. 3 do PDF]
+- Tolera seca = 0,7: Em consórcio com o milho safrinha em Dourados, a C. spectabilis teve a produção mais estável, independente da condição climática. [garcia_bp84_2019, p. 8 do PDF]
+- Tolera seca = 0,7 **(diverge)**: A C. ochroleuca, com deficiência hídrica, tem morte acentuada de plântulas. Mantido 0,7 porque a spectabilis, a mais usada contra nematoides, segurou a produção na estiagem. [garcia_bp84_2019, p. 19 do PDF]
 - Pratylenchus = 0: C. spectabilis, C. ochroleuca e C. juncea tiveram as menores populações na soja seguinte. [debiasi_2013, p. 2 do PDF]
 - Pratylenchus = 0: C. spectabilis como testemunha resistente: 17,5 espécimes/10 g de raízes. [fernandes_2015, p. 1 do PDF]
 - Pratylenchus = 0: A rotação da soja com crotalária deu a maior redução do nematoide. [asmus_2016, p. 7 do PDF]
@@ -121,6 +123,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Feijão-caupi (`feijao_caupi`)
 
 - Água no ciclo (mm) = 280: Consumo de 250 a 400 mm por ciclo, conforme cultivar, solo e clima. [embrapa_caupi_irrigacao, p. 2 do PDF]
+- N exigido = 0: Com as bactérias adequadas fixa de 50 a 80 kg/ha de N e dispensa a adubação nitrogenada. [santos_manejo_n_ro, p. 5 do PDF]
+- N exigido = 0: No plantio direto no Amazonas, a inoculação sem N rendeu o mesmo que a ureia na semeadura e em cobertura. [muniz_ct87_2022, p. 6 do PDF]
 - Tolera seca = 0,7: Considerado tolerante à seca, mas o déficit no florescimento e no enchimento de vagens causa perdas severas. [embrapa_caupi_irrigacao, p. 2 do PDF]
 - Pratylenchus = 0,6: O nematoide-das-lesões está entre os que causam perdas no caupi, atrás das galhas. [embrapa_caupi_500p_cap16, p. 7 do PDF]
 - Pratylenchus = 0,6: Plantas infestadas pelo nematoide-das-lesões crescem menos e produzem pouco. [embrapa_caupi_500p_cap16, p. 8 do PDF]
@@ -130,6 +134,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 - Água no ciclo (mm) = 500: Consumo de 502 mm no ciclo de 82 dias na Chapada do Apodi (RN). Antes 300; ajustado à fonte. [rbgf_gergelim_2018, p. 1 do PDF]
 - Água no ciclo (mm) = 500: Rendimento máximo com 500 a 650 mm bem distribuídos no ciclo. [embrapa_gergelim_cultivo, p. 4 do PDF]
+- N exigido = 0,3: Para 500 kg/ha de sementes precisa de cerca de 25 kg/ha de N: exigência moderada, abaixo da dos cereais. [embrapa_gergelim_500p, p. 79 do PDF]
 - Sensível a calor = 0,2: Tolera altas temperaturas na safrinha; acima de 40 °C aborta flores. [embrapa_gergelim_cultivo, p. 4 do PDF]
 - Sensível a geada = 0,8: Abaixo de 20 °C atrasa; abaixo de 10 °C o metabolismo para e a planta morre. [embrapa_gergelim_cultivo, p. 4 do PDF]
 - Tolera seca = 0,8: Bom nível de resistência à seca. [embrapa_gergelim_cultivo, p. 3 do PDF]
@@ -153,8 +158,13 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 - Palha (t/ha) = 7: Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha. [pacheco_2011, p. 5 do PDF]
 - Palha (t/ha) = 7 **(diverge)**: Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha. Semeada tarde; a braquiária do catálogo vai após a soja, época que Pacheco et al. mediram. [carvalho_ct181_2018, p. 3 do PDF]
+- Tolera seca = 0,9: No consórcio com o milho safrinha, o sistema radicular vigoroso da braquiária manteve a fotossíntese e o uso da água nos períodos de maior déficit. [brito_doc284_2020, p. 18 do PDF]
+- Forragem = 1: O consórcio com o milho segunda safra produz palhada e pasto para o gado na entressafra. [brito_doc284_2020, p. 11 do PDF]
 - Pratylenchus = 0,9: B. ruziziensis e B. brizantha tiveram as maiores populações no bioensaio, acima do milho. [debiasi_2013, p. 2 do PDF]
+- Pratylenchus = 0,9: As braquiárias são suscetíveis aos nematoides das lesões (P. brachyurus e P. zeae). [asmus_doc144_2020, p. 13 do PDF]
 - Pratylenchus = 0,9 **(diverge)**: Forrageiras hospedaram o nematoide (230 espécimes/10 g) muito abaixo do milho (2372). Mantido alto porque o ensaio de campo em soja (Debiasi) mediu o efeito na cultura seguinte. [fernandes_2015, p. 1 do PDF]
+- Cisto (Heterodera) = 0: A grande maioria das espécies e cultivares de Brachiaria é resistente ou imune ao nematoide de cisto. [asmus_doc144_2020, p. 13 do PDF]
+- Galhas (Meloidogyne) = 0,1: A grande maioria das braquiárias é resistente ou imune aos nematoides das galhas. [asmus_doc144_2020, p. 13 do PDF]
 
 ## Referências
 
@@ -175,3 +185,9 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `embrapa_milheto_clima`: LANDAU, E. C. et al. Cultivo do milheto: clima. Sete Lagoas: Embrapa Milho e Sorgo, 2009. (Sistemas de Produção, 3). <https://ainfo.cnptia.embrapa.br/digital/bitstream/item/27379/1/Clima.pdf>
 - `embrapa_milheto_ecofisiologia`: Cultivo do milheto: ecofisiologia. Sete Lagoas: Embrapa Milho e Sorgo. (Sistemas de Produção, 3). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/748810/1/Milheto-Ecofisiologia.pdf>
 - `embrapa_circ29_milheto`: Manejo da cultura do milheto. Sete Lagoas: Embrapa Milho e Sorgo, 2003. (Circular Técnica, 29). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/487545/1/Circ29.pdf>
+- `asmus_doc144_2020`: ASMUS, G. L.; CRUZ, T. T. Cultivo de Brachiaria spp. no manejo de nematoides edáficos fitoparasitos. Dourados: Embrapa Agropecuária Oeste, 2020. (Documentos, 144). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1127901/1/DOC-144.pdf>
+- `brito_doc284_2020`: BRITO, G. G.; FERREIRA, A. C. B. Cultivo consorciado de Urochloa ruziziensis com milho segunda safra em sucessão à soja: contribuições ecofisiológicas e produtividades. Campina Grande: Embrapa Algodão, 2020. (Documentos, 284). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1133170/1/Cultivo-consorciado-Urochloa-2020.pdf>
+- `garcia_bp84_2019`: GARCIA, R. A.; SILVA, C. A. Consórcio de milho com crotalária: alternativa para diversificar sistemas de produção. Dourados: Embrapa Agropecuária Oeste, 2019. (Boletim de Pesquisa e Desenvolvimento, 84). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1118911/1/BP-84-2019-errata.pdf>
+- `santos_manejo_n_ro`: SANTOS, D. M. T.; RUMJANEK, N. G.; WADT, P. G. S. Manejo do nitrogênio em sistemas de produção de leguminosas de grãos em Rondônia. Embrapa (capítulo no repositório Alice). <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1149453/1/Manejo-do-Nitrogenio-5.pdf>
+- `muniz_ct87_2022`: MUNIZ, A. W.; OLIVEIRA, I. J.; SÁ, E. L. S. et al. Inoculação de rizóbio em feijão-caupi cultivado no sistema de plantio direto no estado do Amazonas, Brasil. Manaus: Embrapa Amazônia Ocidental, 2022. (Circular Técnica, 87). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1148068/1/CircTec87.pdf>
+- `embrapa_gergelim_500p`: ARRIEL, N. H. C.; BELTRÃO, N. E. M.; FIRMINO, P. T. (ed.). Gergelim: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa Informação Tecnológica, 2009. (Coleção 500 Perguntas, 500 Respostas). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/631827/1/500perguntasgergelim.pdf>

@@ -94,6 +94,24 @@ sources:
   embrapa_circ29_milheto:
     citation: "Manejo da cultura do milheto. Sete Lagoas: Embrapa Milho e Sorgo, 2003. (Circular Técnica, 29)."
     url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/487545/1/Circ29.pdf
+  asmus_doc144_2020:
+    citation: "ASMUS, G. L.; CRUZ, T. T. Cultivo de Brachiaria spp. no manejo de nematoides edáficos fitoparasitos. Dourados: Embrapa Agropecuária Oeste, 2020. (Documentos, 144)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1127901/1/DOC-144.pdf
+  brito_doc284_2020:
+    citation: "BRITO, G. G.; FERREIRA, A. C. B. Cultivo consorciado de Urochloa ruziziensis com milho segunda safra em sucessão à soja: contribuições ecofisiológicas e produtividades. Campina Grande: Embrapa Algodão, 2020. (Documentos, 284)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1133170/1/Cultivo-consorciado-Urochloa-2020.pdf
+  garcia_bp84_2019:
+    citation: "GARCIA, R. A.; SILVA, C. A. Consórcio de milho com crotalária: alternativa para diversificar sistemas de produção. Dourados: Embrapa Agropecuária Oeste, 2019. (Boletim de Pesquisa e Desenvolvimento, 84)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1118911/1/BP-84-2019-errata.pdf
+  santos_manejo_n_ro:
+    citation: "SANTOS, D. M. T.; RUMJANEK, N. G.; WADT, P. G. S. Manejo do nitrogênio em sistemas de produção de leguminosas de grãos em Rondônia. Embrapa (capítulo no repositório Alice)."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1149453/1/Manejo-do-Nitrogenio-5.pdf
+  muniz_ct87_2022:
+    citation: "MUNIZ, A. W.; OLIVEIRA, I. J.; SÁ, E. L. S. et al. Inoculação de rizóbio em feijão-caupi cultivado no sistema de plantio direto no estado do Amazonas, Brasil. Manaus: Embrapa Amazônia Ocidental, 2022. (Circular Técnica, 87)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1148068/1/CircTec87.pdf
+  embrapa_gergelim_500p:
+    citation: "ARRIEL, N. H. C.; BELTRÃO, N. E. M.; FIRMINO, P. T. (ed.). Gergelim: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa Informação Tecnológica, 2009. (Coleção 500 Perguntas, 500 Respostas)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/631827/1/500perguntasgergelim.pdf
 
 crops:
   soja:
@@ -396,6 +414,9 @@ crops:
         - {source: carvalho_ct181_2018, page: 3, stance: apoia, note: "Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Antes 6; ajustado à fonte, a única medida para a crotalária nessa janela."}
       n_supply:
         - {source: carvalho_ct181_2018, page: 6, stance: apoia, note: "O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Antes 0,8; ajustado à fonte: deixa N, mas não o bastante para dispensar a adubação."}
+      drought_tolerance:
+        - {source: garcia_bp84_2019, page: 8, stance: apoia, note: "Em consórcio com o milho safrinha em Dourados, a C. spectabilis teve a produção mais estável, independente da condição climática."}
+        - {source: garcia_bp84_2019, page: 19, stance: diverge, note: "A C. ochroleuca, com deficiência hídrica, tem morte acentuada de plântulas. Mantido 0,7 porque a spectabilis, a mais usada contra nematoides, segurou a produção na estiagem."}
     notes:
       - "Reduz populações de nematoides de galha e das lesões; renda só com venda de semente."
 
@@ -427,6 +448,9 @@ crops:
       nematode_host:
         - {source: embrapa_caupi_500p_cap16, page: 7, stance: apoia, note: "O nematoide-das-lesões está entre os que causam perdas no caupi, atrás das galhas."}
         - {source: embrapa_caupi_500p_cap16, page: 8, stance: apoia, note: "Plantas infestadas pelo nematoide-das-lesões crescem menos e produzem pouco."}
+      n_demand:
+        - {source: santos_manejo_n_ro, page: 5, stance: apoia, note: "Com as bactérias adequadas fixa de 50 a 80 kg/ha de N e dispensa a adubação nitrogenada."}
+        - {source: muniz_ct87_2022, page: 6, stance: apoia, note: "No plantio direto no Amazonas, a inoculação sem N rendeu o mesmo que a ureia na semeadura e em cobertura."}
     notes:
       - "Mercado regional e volátil; confirmar comprador antes de plantar."
 
@@ -463,6 +487,8 @@ crops:
         - {source: notarantonio_pab_2026, page: 3, stance: apoia, note: "Os oito genótipos foram maus hospedeiros de M. javanica, com menos de 10% da reprodução na soja. Antes 0,7; ajustado à fonte."}
       nematode_host:
         - {source: notarantonio_pab_2026, page: 4, stance: apoia, note: "Predominantemente mau hospedeiro de P. brachyurus; BRS Anahí chegou a 10-17% da reprodução na soja. Antes 0,3; ajustado à fonte."}
+      n_demand:
+        - {source: embrapa_gergelim_500p, page: 79, stance: apoia, note: "Para 500 kg/ha de sementes precisa de cerca de 25 kg/ha de N: exigência moderada, abaixo da dos cereais."}
     notes:
       - "Família diferente quebra ciclos de pragas; mercado de exportação concentrado."
 
@@ -544,10 +570,19 @@ crops:
     refs:
       nematode_host:
         - {source: debiasi_2013, page: 2, stance: apoia, note: "B. ruziziensis e B. brizantha tiveram as maiores populações no bioensaio, acima do milho."}
+        - {source: asmus_doc144_2020, page: 13, stance: apoia, note: "As braquiárias são suscetíveis aos nematoides das lesões (P. brachyurus e P. zeae)."}
         - {source: fernandes_2015, page: 1, stance: diverge, note: "Forrageiras hospedaram o nematoide (230 espécimes/10 g) muito abaixo do milho (2372). Mantido alto porque o ensaio de campo em soja (Debiasi) mediu o efeito na cultura seguinte."}
       residue_t_ha:
         - {source: pacheco_2011, page: 5, stance: apoia, note: "Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha."}
         - {source: carvalho_ct181_2018, page: 3, stance: diverge, note: "Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha. Semeada tarde; a braquiária do catálogo vai após a soja, época que Pacheco et al. mediram."}
+      heterodera_host:
+        - {source: asmus_doc144_2020, page: 13, stance: apoia, note: "A grande maioria das espécies e cultivares de Brachiaria é resistente ou imune ao nematoide de cisto."}
+      meloidogyne_host:
+        - {source: asmus_doc144_2020, page: 13, stance: apoia, note: "A grande maioria das braquiárias é resistente ou imune aos nematoides das galhas."}
+      drought_tolerance:
+        - {source: brito_doc284_2020, page: 18, stance: apoia, note: "No consórcio com o milho safrinha, o sistema radicular vigoroso da braquiária manteve a fotossíntese e o uso da água nos períodos de maior déficit."}
+      forage:
+        - {source: brito_doc284_2020, page: 11, stance: apoia, note: "O consórcio com o milho segunda safra produz palhada e pasto para o gado na entressafra."}
     notes:
       - "Mantém o solo coberto na seca e alimenta o gado (ILP); dessecar antes da soja."
       - "Multiplica Pratylenchus brachyurus: evitar onde a soja já sofre com ele."
