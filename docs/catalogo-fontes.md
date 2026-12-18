@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-82 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+85 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -14,14 +14,14 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0,5 F | 0,4 est. | 0 est. | 0 est. | 0,1 est. | 0 est. |
 | N exigido | 0 est. | 0,7 F | 0,7 est. | 0,6 F | 0,7 est. | 0,4 F | 0,5 F | 0 est. | 0 F | 0,3 F | 0,4 est. | 0,2 est. | 0,2 est. |
 | Palha (t/ha) | 5 F | 8 F | 3 est. | 6 F | 3 est. | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
-| Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 F | 0,2 est. | 0,3 est. | 0,2 F | 0,3 est. | 0,6 est. | 0,1 est. |
-| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 est. | 0,8 est. | 0,8 F | 0,6 est. | 0,2 est. | 0,5 est. |
+| Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 F | 0,2 est. | 0,3 est. | 0,2 F | 0,3 est. | 0,6 est. | 0,1 F |
+| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 est. | 0,8 est. | 0,8 F | 0,6 est. | 0,2 est. | 0,5 F |
 | Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,5 est. | 0,9 F |
 | Renda | 1 est. | 0,7 est. | 1 est. | 0,7 est. | 1 est. | 0,45 est. | 0,1 est. | 0,1 est. | 0,5 est. | 0,6 est. | 0,45 est. | 0,05 est. | 0,15 est. |
 | Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 F | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 F |
-| Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 est. | 0,9 F* |
+| Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 F* | 0,9 F* |
 | Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 est. | 0,3 est. | 0 est. | 0 F | 0,1 est. | 0 F |
-| Galhas (Meloidogyne) | 0,8 est. | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 est. | 0,2 F | 0,1 F |
+| Galhas (Meloidogyne) | 0,8 est. | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 est. | 0,2 F* | 0,1 F |
 
 ## O que cada fonte sustenta
 
@@ -152,13 +152,19 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Nabo forrageiro (`nabo_forrageiro`)
 
 - Palha (t/ha) = 2: Nabo-forrageiro na entressafra do milho no DF: 1,9 t/ha, com decomposição rápida (96 dias). [carvalho_ct181_2018, p. 3 do PDF]
+- Pratylenchus = 0,3: Em sucessão à soja, o nabo reduziu em 46,9% a população de P. brachyurus. [tavares_silva_2017, p. 2 do PDF]
+- Pratylenchus = 0,3 **(diverge)**: O nabo IPR 116 teve FR de 1,0 e 1,5 para P. brachyurus, o limite de suscetível. Mantido 0,3: o FR é baixo perto do da soja, e a sucessão de campo reduziu o nematoide. [lopes_pat_2023, p. 6 do PDF]
 - Galhas (Meloidogyne) = 0,2: O nabo-forrageiro contribui para reduzir M. javanica e M. incognita. [embrapa_ct202_2024, p. 6 do PDF]
+- Galhas (Meloidogyne) = 0,2 **(diverge)**: Em casa de vegetação em Botucatu, o nabo IPR 116 multiplicou M. incognita (FR 1,9 a 2,2). Mantido 0,2 porque a Embrapa o indica contra as duas espécies de galha; a reação depende da cultivar. [lopes_pat_2023, p. 5 do PDF]
 
 ### Braquiária ruziziensis (consórcio) (`braquiaria`)
 
 - Palha (t/ha) = 7: Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha. [pacheco_2011, p. 5 do PDF]
 - Palha (t/ha) = 7 **(diverge)**: Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha. Semeada tarde; a braquiária do catálogo vai após a soja, época que Pacheco et al. mediram. [carvalho_ct181_2018, p. 3 do PDF]
+- Sensível a calor = 0,1: Crescimento ótimo perto de 33 °C de dia e 28 °C à noite. [menezes_ruziziensis_ufmg, p. 5 do PDF]
+- Sensível a geada = 0,5: Não resiste a geadas fortes e cresce devagar após geadas leves; noites abaixo de 19 °C reduzem o crescimento. [menezes_ruziziensis_ufmg, p. 5 do PDF]
 - Tolera seca = 0,9: No consórcio com o milho safrinha, o sistema radicular vigoroso da braquiária manteve a fotossíntese e o uso da água nos períodos de maior déficit. [brito_doc284_2020, p. 18 do PDF]
+- Tolera seca = 0,9: Boa tolerância à seca; só a estiagem prolongada por vários anos mata muitas plantas. [menezes_ruziziensis_ufmg, p. 5 do PDF]
 - Forragem = 1: O consórcio com o milho segunda safra produz palhada e pasto para o gado na entressafra. [brito_doc284_2020, p. 11 do PDF]
 - Pratylenchus = 0,9: B. ruziziensis e B. brizantha tiveram as maiores populações no bioensaio, acima do milho. [debiasi_2013, p. 2 do PDF]
 - Pratylenchus = 0,9: As braquiárias são suscetíveis aos nematoides das lesões (P. brachyurus e P. zeae). [asmus_doc144_2020, p. 13 do PDF]
@@ -191,3 +197,6 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `santos_manejo_n_ro`: SANTOS, D. M. T.; RUMJANEK, N. G.; WADT, P. G. S. Manejo do nitrogênio em sistemas de produção de leguminosas de grãos em Rondônia. Embrapa (capítulo no repositório Alice). <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1149453/1/Manejo-do-Nitrogenio-5.pdf>
 - `muniz_ct87_2022`: MUNIZ, A. W.; OLIVEIRA, I. J.; SÁ, E. L. S. et al. Inoculação de rizóbio em feijão-caupi cultivado no sistema de plantio direto no estado do Amazonas, Brasil. Manaus: Embrapa Amazônia Ocidental, 2022. (Circular Técnica, 87). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1148068/1/CircTec87.pdf>
 - `embrapa_gergelim_500p`: ARRIEL, N. H. C.; BELTRÃO, N. E. M.; FIRMINO, P. T. (ed.). Gergelim: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa Informação Tecnológica, 2009. (Coleção 500 Perguntas, 500 Respostas). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/631827/1/500perguntasgergelim.pdf>
+- `tavares_silva_2017`: TAVARES-SILVA, C. A.; DIAS-ARIEIRA, C. R.; PUERARI, H. H. et al. Sucessão crambe-soja no manejo de Pratylenchus brachyurus e Meloidogyne javanica. Summa Phytopathologica, v. 43, n. 4, p. 316-320, 2017. <https://scielo.br/pdf/sp/v43n4/0100-5405-sp-43-4-0316.pdf>
+- `lopes_pat_2023`: LOPES, A. P. M.; PEREIRA, A. E.; BAQUIÃO, E. M. et al. Response of plants used in cover crop mix to Meloidogyne enterolobii, Meloidogyne incognita and Pratylenchus brachyurus. Pesquisa Agropecuária Tropical, v. 53, e75822, 2023. DOI: 10.1590/1983-40632023v5375822. <https://www.redalyc.org/journal/2530/253074416021/253074416021.pdf>
+- `menezes_ruziziensis_ufmg`: MENEZES, G. L.; JAYME, D. G.; GONÇALVES, L. C. et al. Urochloa ruziziensis (Syn. Brachiaria ruziziensis). Capítulo 17 de livro sobre forrageiras (Repositório Institucional da UFMG). <https://repositorio.ufmg.br/bitstreams/798f72b5-397b-4283-99fa-1b7803ffd6ef/download>

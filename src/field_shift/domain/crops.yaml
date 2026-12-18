@@ -112,6 +112,15 @@ sources:
   embrapa_gergelim_500p:
     citation: "ARRIEL, N. H. C.; BELTRÃO, N. E. M.; FIRMINO, P. T. (ed.). Gergelim: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa Informação Tecnológica, 2009. (Coleção 500 Perguntas, 500 Respostas)."
     url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/631827/1/500perguntasgergelim.pdf
+  tavares_silva_2017:
+    citation: "TAVARES-SILVA, C. A.; DIAS-ARIEIRA, C. R.; PUERARI, H. H. et al. Sucessão crambe-soja no manejo de Pratylenchus brachyurus e Meloidogyne javanica. Summa Phytopathologica, v. 43, n. 4, p. 316-320, 2017."
+    url: https://scielo.br/pdf/sp/v43n4/0100-5405-sp-43-4-0316.pdf
+  lopes_pat_2023:
+    citation: "LOPES, A. P. M.; PEREIRA, A. E.; BAQUIÃO, E. M. et al. Response of plants used in cover crop mix to Meloidogyne enterolobii, Meloidogyne incognita and Pratylenchus brachyurus. Pesquisa Agropecuária Tropical, v. 53, e75822, 2023. DOI: 10.1590/1983-40632023v5375822."
+    url: https://www.redalyc.org/journal/2530/253074416021/253074416021.pdf
+  menezes_ruziziensis_ufmg:
+    citation: "MENEZES, G. L.; JAYME, D. G.; GONÇALVES, L. C. et al. Urochloa ruziziensis (Syn. Brachiaria ruziziensis). Capítulo 17 de livro sobre forrageiras (Repositório Institucional da UFMG)."
+    url: https://repositorio.ufmg.br/bitstreams/798f72b5-397b-4283-99fa-1b7803ffd6ef/download
 
 crops:
   soja:
@@ -543,6 +552,10 @@ crops:
     refs:
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "O nabo-forrageiro contribui para reduzir M. javanica e M. incognita."}
+        - {source: lopes_pat_2023, page: 5, stance: diverge, note: "Em casa de vegetação em Botucatu, o nabo IPR 116 multiplicou M. incognita (FR 1,9 a 2,2). Mantido 0,2 porque a Embrapa o indica contra as duas espécies de galha; a reação depende da cultivar."}
+      nematode_host:
+        - {source: tavares_silva_2017, page: 2, stance: apoia, note: "Em sucessão à soja, o nabo reduziu em 46,9% a população de P. brachyurus."}
+        - {source: lopes_pat_2023, page: 6, stance: diverge, note: "O nabo IPR 116 teve FR de 1,0 e 1,5 para P. brachyurus, o limite de suscetível. Mantido 0,3: o FR é baixo perto do da soja, e a sucessão de campo reduziu o nematoide."}
       residue_t_ha:
         - {source: carvalho_ct181_2018, page: 3, stance: apoia, note: "Nabo-forrageiro na entressafra do milho no DF: 1,9 t/ha, com decomposição rápida (96 dias)."}
     notes:
@@ -581,6 +594,11 @@ crops:
         - {source: asmus_doc144_2020, page: 13, stance: apoia, note: "A grande maioria das braquiárias é resistente ou imune aos nematoides das galhas."}
       drought_tolerance:
         - {source: brito_doc284_2020, page: 18, stance: apoia, note: "No consórcio com o milho safrinha, o sistema radicular vigoroso da braquiária manteve a fotossíntese e o uso da água nos períodos de maior déficit."}
+        - {source: menezes_ruziziensis_ufmg, page: 5, stance: apoia, note: "Boa tolerância à seca; só a estiagem prolongada por vários anos mata muitas plantas."}
+      heat_sensitivity:
+        - {source: menezes_ruziziensis_ufmg, page: 5, stance: apoia, note: "Crescimento ótimo perto de 33 °C de dia e 28 °C à noite."}
+      frost_sensitivity:
+        - {source: menezes_ruziziensis_ufmg, page: 5, stance: apoia, note: "Não resiste a geadas fortes e cresce devagar após geadas leves; noites abaixo de 19 °C reduzem o crescimento."}
       forage:
         - {source: brito_doc284_2020, page: 11, stance: apoia, note: "O consórcio com o milho segunda safra produz palhada e pasto para o gado na entressafra."}
     notes:

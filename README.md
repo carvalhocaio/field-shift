@@ -333,7 +333,7 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 82 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje 85 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
 e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca e
@@ -341,9 +341,10 @@ nematoides do feijão-caupi (Embrapa Meio-Norte), água, clima e nematoides do g
 na Chapada do Apodi e Notarantonio et al., PAB 2026), seca, clima e forragem do milheto (Embrapa Milho e Sorgo),
 nitrogênio exigido pelo feijão-caupi (Embrapa Rondônia e Embrapa Amazônia Ocidental) e pelo gergelim (Embrapa
 Algodão), seca da crotalária (Embrapa Agropecuária Oeste) e nematoides de cisto e de galhas, seca e forragem da
-braquiária (Embrapa Agropecuária Oeste e Embrapa Algodão). Renda continua estimativa, assim como o nabo forrageiro
-fora da palha e dos nematoides de galhas, o calor e a geada de crotalária e braquiária, o nitrogênio que o
-feijão-caupi deixa para a cultura seguinte e a hospedabilidade dele ao nematoide de cisto. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
+braquiária (Embrapa Agropecuária Oeste e Embrapa Algodão), calor e geada da braquiária (capítulo da UFMG) e
+nematoide das lesões no nabo forrageiro (Tavares-Silva et al., Summa Phytopathologica 2017). Renda continua
+estimativa, assim como o nabo forrageiro no clima, na água e no nitrogênio, o calor e a geada da crotalária, o
+nitrogênio que o feijão-caupi deixa para a cultura seguinte e a hospedabilidade dele ao nematoide de cisto. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
 muda para o que ela mediu. Foram catorze mudanças:
@@ -369,7 +370,7 @@ A mesma regra mudou o modelo em um ponto. Com o nematoide de cisto confirmado no
 contar como hospedeira na nota de pragas, e não só a cultura depois dela: a Embrapa recomenda um verão sem soja
 para reduzir esse nematoide.
 
-Quatro divergências ficaram registradas sem mudar o valor, porque a fonte não o contradiz:
+Cinco casos de divergência ficaram registrados sem mudar o valor, porque a fonte não o contradiz ou as fontes discordam entre si:
 
 - O algodão é indicado contra M. javanica, mas hospeda M. incognita, e o laudo não separa as espécies de galha:
   vale o caso de M. incognita.
@@ -379,6 +380,10 @@ Quatro divergências ficaram registradas sem mudar o valor, porque a fonte não 
   Pacheco et al. mediram 6,2 a 7,0 t/ha.
 - Na estiagem, a C. ochroleuca perde plântulas, mas a C. spectabilis mantém a produção: a tolerância à seca da
   crotalária segue a spectabilis, a mais usada contra nematoides.
+- O nabo forrageiro IPR 116 multiplicou M. incognita e ficou no limite de suscetível ao nematoide das lesões em
+  casa de vegetação (Lopes et al., PAT 2023), mas a Embrapa o indica contra as galhas e a sucessão com soja
+  reduziu o nematoide das lesões em 47%. A reação depende da cultivar, e os valores seguem a Embrapa e o ensaio de
+  sucessão.
 
 ## Exemplo de relatório
 
@@ -685,8 +690,8 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 82 de 156 valores têm fonte publicada. Renda,
-  quase todo o nabo forrageiro e o calor e a geada de crotalária e braquiária são estimativas. Nenhum valor passou por um agrônomo: onde
+- **Catálogo parcialmente sustentado.** 85 de 156 valores têm fonte publicada. Renda,
+  o nabo forrageiro no clima, na água e no nitrogênio e o calor e a geada da crotalária são estimativas. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
   entressafra do DF). A Fundação MT ainda não está entre as fontes: o ensaio dela com plantas de cobertura e
   nematoides em Rondonópolis saiu na Nematropica, cujo site recusa o acesso automático.
@@ -736,7 +741,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Divergências resolvidas pela fonte publicada, sem revisão por agrônomo (onze valores e o cisto na soja de verão)
 - [x] Fontes para feijão-caupi, gergelim e milheto (Embrapa Meio-Norte, Embrapa Algodão, Embrapa Milho e Sorgo, PAB 2026): 75 de 156 valores
 - [x] Fontes para a seca da crotalária, para nematoides, seca e forragem da braquiária e para o nitrogênio do caupi e do gergelim: 82 de 156 valores
-- [ ] Fontes para o nabo forrageiro, para o calor e a geada das plantas de cobertura e da Fundação MT
+- [x] Fontes para o calor e a geada da braquiária e para o nematoide das lesões no nabo forrageiro: 85 de 156 valores
+- [ ] Fontes para o nabo forrageiro no clima, na água e no nitrogênio, para o calor e a geada da crotalária e da Fundação MT
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
 - [x] Calendário derivado da climatologia: janelas deslocadas pelo início médio das chuvas e hemisfério norte tropical
 - [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)
