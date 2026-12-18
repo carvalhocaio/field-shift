@@ -121,6 +121,15 @@ sources:
   menezes_ruziziensis_ufmg:
     citation: "MENEZES, G. L.; JAYME, D. G.; GONÇALVES, L. C. et al. Urochloa ruziziensis (Syn. Brachiaria ruziziensis). Capítulo 17 de livro sobre forrageiras (Repositório Institucional da UFMG)."
     url: https://repositorio.ufmg.br/bitstreams/798f72b5-397b-4283-99fa-1b7803ffd6ef/download
+  usda_oilseed_radish_2012:
+    citation: "USDA NRCS. Oilseed radish, Raphanus sativus L. Plant Fact Sheet. Booneville, AR: Booneville Plant Materials Center, 2012."
+    url: https://plants.sc.egov.usda.gov/DocumentLibrary/factsheet/pdf/fs_rasa2.pdf
+  silva_rbms_2006:
+    citation: "SILVA, D. A.; VITORINO, A. C. T.; SOUZA, L. C. F. et al. Culturas antecessoras e adubação nitrogenada na cultura do milho, em sistema plantio direto. Revista Brasileira de Milho e Sorgo, v. 5, n. 1, p. 75-88, 2006. DOI: 10.18512/1980-6477/rbms.v5n1p75-88."
+    url: https://rbms.sede.embrapa.br/ojs/article/download/172/pdf_208/5869
+  patterson_1982:
+    citation: "PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448."
+    url: https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C
 
 crops:
   soja:
@@ -423,6 +432,10 @@ crops:
         - {source: carvalho_ct181_2018, page: 3, stance: apoia, note: "Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Antes 6; ajustado à fonte, a única medida para a crotalária nessa janela."}
       n_supply:
         - {source: carvalho_ct181_2018, page: 6, stance: apoia, note: "O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Antes 0,8; ajustado à fonte: deixa N, mas não o bastante para dispensar a adubação."}
+      heat_sensitivity:
+        - {source: patterson_1982, page: 1, stance: apoia, note: "A C. spectabilis cresceu melhor a 32/26 °C (dia/noite); abaixo disso, altura e área foliar caíram."}
+      frost_sensitivity:
+        - {source: patterson_1982, page: 1, stance: apoia, note: "A produção de matéria seca caiu abaixo de 29/23 °C: planta de clima quente, que sofre com frio."}
       drought_tolerance:
         - {source: garcia_bp84_2019, page: 8, stance: apoia, note: "Em consórcio com o milho safrinha em Dourados, a C. spectabilis teve a produção mais estável, independente da condição climática."}
         - {source: garcia_bp84_2019, page: 19, stance: diverge, note: "A C. ochroleuca, com deficiência hídrica, tem morte acentuada de plântulas. Mantido 0,7 porque a spectabilis, a mais usada contra nematoides, segurou a produção na estiagem."}
@@ -558,6 +571,12 @@ crops:
         - {source: lopes_pat_2023, page: 6, stance: diverge, note: "O nabo IPR 116 teve FR de 1,0 e 1,5 para P. brachyurus, o limite de suscetível. Mantido 0,3: o FR é baixo perto do da soja, e a sucessão de campo reduziu o nematoide."}
       residue_t_ha:
         - {source: carvalho_ct181_2018, page: 3, stance: apoia, note: "Nabo-forrageiro na entressafra do milho no DF: 1,9 t/ha, com decomposição rápida (96 dias)."}
+      heat_sensitivity:
+        - {source: usda_oilseed_radish_2012, page: 1, stance: apoia, note: "Cresce melhor em clima fresco e úmido, como o outono temperado."}
+      frost_sensitivity:
+        - {source: usda_oilseed_radish_2012, page: 1, stance: apoia, note: "Só morre com geada abaixo de -7 °C (20 °F)."}
+      n_supply:
+        - {source: silva_rbms_2006, page: 1, stance: apoia, note: "Em Dourados, o milho depois do nabo chegou ao máximo com 175 kg/ha de N, contra 205 depois da aveia-preta: recicla algum N, sem fixar."}
     notes:
       - "Raiz pivotante descompacta e recicla nutrientes; sofre com calor do Cerrado."
 

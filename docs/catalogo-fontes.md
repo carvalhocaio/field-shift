@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-85 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+90 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -11,11 +11,11 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Valor | soja | milho_verao | algodao_1a | milho_safrinha | algodao_2a | sorgo | milheto | crotalaria | feijao_caupi | gergelim | girassol | nabo_forrageiro | braquiaria |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 300 est. | 280 F | 500 F | 400 F | 250 est. | 300 est. |
-| N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0,5 F | 0,4 est. | 0 est. | 0 est. | 0,1 est. | 0 est. |
+| N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0,5 F | 0,4 est. | 0 est. | 0 est. | 0,1 F | 0 est. |
 | N exigido | 0 est. | 0,7 F | 0,7 est. | 0,6 F | 0,7 est. | 0,4 F | 0,5 F | 0 est. | 0 F | 0,3 F | 0,4 est. | 0,2 est. | 0,2 est. |
 | Palha (t/ha) | 5 F | 8 F | 3 est. | 6 F | 3 est. | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
-| Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 F | 0,2 est. | 0,3 est. | 0,2 F | 0,3 est. | 0,6 est. | 0,1 F |
-| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 est. | 0,8 est. | 0,8 F | 0,6 est. | 0,2 est. | 0,5 F |
+| Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 F | 0,2 F | 0,3 est. | 0,2 F | 0,3 est. | 0,6 F | 0,1 F |
+| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 est. | 0,8 F | 0,6 est. | 0,2 F | 0,5 F |
 | Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,5 est. | 0,9 F |
 | Renda | 1 est. | 0,7 est. | 1 est. | 0,7 est. | 1 est. | 0,45 est. | 0,1 est. | 0,1 est. | 0,5 est. | 0,6 est. | 0,45 est. | 0,05 est. | 0,15 est. |
 | Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 F | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 F |
@@ -113,6 +113,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 - N deixado = 0,5: O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Antes 0,8; ajustado à fonte: deixa N, mas não o bastante para dispensar a adubação. [carvalho_ct181_2018, p. 6 do PDF]
 - Palha (t/ha) = 2: Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Antes 6; ajustado à fonte, a única medida para a crotalária nessa janela. [carvalho_ct181_2018, p. 3 do PDF]
+- Sensível a calor = 0,2: A C. spectabilis cresceu melhor a 32/26 °C (dia/noite); abaixo disso, altura e área foliar caíram. [patterson_1982, p. 1 do PDF]
+- Sensível a geada = 0,7: A produção de matéria seca caiu abaixo de 29/23 °C: planta de clima quente, que sofre com frio. [patterson_1982, p. 1 do PDF]
 - Tolera seca = 0,7: Em consórcio com o milho safrinha em Dourados, a C. spectabilis teve a produção mais estável, independente da condição climática. [garcia_bp84_2019, p. 8 do PDF]
 - Tolera seca = 0,7 **(diverge)**: A C. ochroleuca, com deficiência hídrica, tem morte acentuada de plântulas. Mantido 0,7 porque a spectabilis, a mais usada contra nematoides, segurou a produção na estiagem. [garcia_bp84_2019, p. 19 do PDF]
 - Pratylenchus = 0: C. spectabilis, C. ochroleuca e C. juncea tiveram as menores populações na soja seguinte. [debiasi_2013, p. 2 do PDF]
@@ -151,7 +153,10 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ### Nabo forrageiro (`nabo_forrageiro`)
 
+- N deixado = 0,1: Em Dourados, o milho depois do nabo chegou ao máximo com 175 kg/ha de N, contra 205 depois da aveia-preta: recicla algum N, sem fixar. [silva_rbms_2006, p. 1 do PDF]
 - Palha (t/ha) = 2: Nabo-forrageiro na entressafra do milho no DF: 1,9 t/ha, com decomposição rápida (96 dias). [carvalho_ct181_2018, p. 3 do PDF]
+- Sensível a calor = 0,6: Cresce melhor em clima fresco e úmido, como o outono temperado. [usda_oilseed_radish_2012, p. 1 do PDF]
+- Sensível a geada = 0,2: Só morre com geada abaixo de -7 °C (20 °F). [usda_oilseed_radish_2012, p. 1 do PDF]
 - Pratylenchus = 0,3: Em sucessão à soja, o nabo reduziu em 46,9% a população de P. brachyurus. [tavares_silva_2017, p. 2 do PDF]
 - Pratylenchus = 0,3 **(diverge)**: O nabo IPR 116 teve FR de 1,0 e 1,5 para P. brachyurus, o limite de suscetível. Mantido 0,3: o FR é baixo perto do da soja, e a sucessão de campo reduziu o nematoide. [lopes_pat_2023, p. 6 do PDF]
 - Galhas (Meloidogyne) = 0,2: O nabo-forrageiro contribui para reduzir M. javanica e M. incognita. [embrapa_ct202_2024, p. 6 do PDF]
@@ -200,3 +205,6 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `tavares_silva_2017`: TAVARES-SILVA, C. A.; DIAS-ARIEIRA, C. R.; PUERARI, H. H. et al. Sucessão crambe-soja no manejo de Pratylenchus brachyurus e Meloidogyne javanica. Summa Phytopathologica, v. 43, n. 4, p. 316-320, 2017. <https://scielo.br/pdf/sp/v43n4/0100-5405-sp-43-4-0316.pdf>
 - `lopes_pat_2023`: LOPES, A. P. M.; PEREIRA, A. E.; BAQUIÃO, E. M. et al. Response of plants used in cover crop mix to Meloidogyne enterolobii, Meloidogyne incognita and Pratylenchus brachyurus. Pesquisa Agropecuária Tropical, v. 53, e75822, 2023. DOI: 10.1590/1983-40632023v5375822. <https://www.redalyc.org/journal/2530/253074416021/253074416021.pdf>
 - `menezes_ruziziensis_ufmg`: MENEZES, G. L.; JAYME, D. G.; GONÇALVES, L. C. et al. Urochloa ruziziensis (Syn. Brachiaria ruziziensis). Capítulo 17 de livro sobre forrageiras (Repositório Institucional da UFMG). <https://repositorio.ufmg.br/bitstreams/798f72b5-397b-4283-99fa-1b7803ffd6ef/download>
+- `usda_oilseed_radish_2012`: USDA NRCS. Oilseed radish, Raphanus sativus L. Plant Fact Sheet. Booneville, AR: Booneville Plant Materials Center, 2012. <https://plants.sc.egov.usda.gov/DocumentLibrary/factsheet/pdf/fs_rasa2.pdf>
+- `silva_rbms_2006`: SILVA, D. A.; VITORINO, A. C. T.; SOUZA, L. C. F. et al. Culturas antecessoras e adubação nitrogenada na cultura do milho, em sistema plantio direto. Revista Brasileira de Milho e Sorgo, v. 5, n. 1, p. 75-88, 2006. DOI: 10.18512/1980-6477/rbms.v5n1p75-88. <https://rbms.sede.embrapa.br/ojs/article/download/172/pdf_208/5869>
+- `patterson_1982`: PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448. <https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C>
