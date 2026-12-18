@@ -24,6 +24,7 @@ region="${FIELD_SHIFT_REGION:-southamerica-east1}"
 service="${FIELD_SHIFT_SERVICE:-field-shift}"
 model="${FIELD_SHIFT_MODEL:-$(env_value FIELD_SHIFT_MODEL)}"
 account="${service}-run@${project}.iam.gserviceaccount.com"
+builder="${service}-build@${project}.iam.gserviceaccount.com"
 
 if [[ -z "$project" ]]; then
   echo "Sem projeto: defina GOOGLE_CLOUD_PROJECT ou rode gcloud config set project." >&2
@@ -43,6 +44,16 @@ if ! gcloud iam service-accounts describe "$account" --project "$project" >/dev/
   gcloud iam service-accounts create "${service}-run" --project "$project" \
     --display-name "Field Shift no Cloud Run"
 fi
+
+# Cloud Build's default account has no permissions in new projects: the image
+# is built by an account of its own, with only the builder role.
+if ! gcloud iam service-accounts describe "$builder" --project "$project" >/dev/null 2>&1; then
+  gcloud iam service-accounts create "${service}-build" --project "$project" \
+    --display-name "Field Shift: build no Cloud Build"
+fi
+gcloud projects add-iam-policy-binding "$project" \
+  --member "serviceAccount:$builder" --role roles/cloudbuild.builds.builder \
+  --condition None >/dev/null
 
 secrets=()
 store_secret() {  # store_secret ENV_KEY SECRET_NAME: a new version only when it changed
@@ -74,6 +85,7 @@ env_vars="FIELD_SHIFT_DATA_MODE=live"
 # cache on its disk, so a second instance would not see them.
 gcloud run deploy "$service" --project "$project" --region "$region" \
   --source . \
+  --build-service-account "projects/$project/serviceAccounts/$builder" \
   --service-account "$account" \
   --no-allow-unauthenticated \
   --set-secrets "$(IFS=,; echo "${secrets[*]}")" \

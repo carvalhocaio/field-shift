@@ -462,14 +462,22 @@ make web
 autenticado, de um projeto com faturamento ativo e da `GOOGLE_API_KEY` no `.env`. O script:
 
 1. Ativa as APIs do Cloud Run, Cloud Build, Artifact Registry e Secret Manager.
-2. Cria uma conta de serviço só para o Field Shift (`field-shift-run`).
+2. Cria duas contas de serviço só para o Field Shift: `field-shift-run`, que roda o serviço e lê os segredos, e
+   `field-shift-build`, que faz o build com o papel `roles/cloudbuild.builds.builder` (em projetos novos a conta
+   padrão do Cloud Build não tem permissão para ler o código enviado).
 3. Leva a `GOOGLE_API_KEY` e o `EARTHDATA_TOKEN` do `.env` para o Secret Manager por um pipe, sem mostrar os valores,
    e só cria uma versão nova quando o valor mudou. O `.env` não vai para o build (`.gcloudignore`).
 4. Faz o build no Cloud Build e publica o serviço, privado (`--no-allow-unauthenticated`).
 
 O serviço não fica aberto na internet: cada mensagem gasta a chave do Gemini e a cota da NASA. Quem tem o papel
 `roles/run.invoker` no projeto (o dono já tem) abre a página com `make nuvem`, que cria um túnel autenticado com a
-conta do `gcloud` em `http://127.0.0.1:8765`.
+conta do `gcloud` em `http://127.0.0.1:8765`. O túnel precisa do componente `cloud-run-proxy` do `gcloud`
+(`sudo apt-get install google-cloud-cli-cloud-run-proxy` quando o `gcloud` veio pelo apt, ou
+`gcloud components install cloud-run-proxy`). Sem ele, dá para chamar o serviço direto com um token de identidade:
+
+```bash
+curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" https://SEU-SERVICO.run.app/
+```
 
 Projeto, região e nome vêm de `GOOGLE_CLOUD_PROJECT` (senão, o projeto do `gcloud`), `FIELD_SHIFT_REGION`
 (`southamerica-east1`, São Paulo) e `FIELD_SHIFT_SERVICE` (`field-shift`). O serviço roda com uma instância de
