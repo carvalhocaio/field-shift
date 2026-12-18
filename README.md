@@ -333,15 +333,17 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 60 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje 75 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
-e o ensaio de Pacheco et al. em Goiás) e palha e nitrogênio do milho (Embrapa Milho e Sorgo). Feijão-caupi,
-gergelim, renda e forragem continuam estimativas, assim como a sensibilidade das plantas de cobertura, que a FAO
-não cobre. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
+e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca e
+nematoides do feijão-caupi (Embrapa Meio-Norte), água, clima e nematoides do gergelim (Embrapa Algodão, um ensaio
+na Chapada do Apodi e Notarantonio et al., PAB 2026) e seca, clima e forragem do milheto (Embrapa Milho e Sorgo).
+Renda continua estimativa, assim como a forragem e a sensibilidade ao clima de crotalária, nabo forrageiro e
+braquiária, o nitrogênio do feijão-caupi e do gergelim e a hospedabilidade do feijão-caupi ao nematoide de cisto. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
-muda para o que ela mediu. Foram onze mudanças:
+muda para o que ela mediu. Foram catorze mudanças:
 
 | Cultura | Valor | Antes | Agora | Por quê |
 |---|---|---|---|---|
@@ -356,6 +358,9 @@ muda para o que ela mediu. Foram onze mudanças:
 | Crotalária | Palha | 6 t/ha | 2 t/ha | A Embrapa Cerrados mediu 2,3 t/ha na entressafra, com reciclagem lenta |
 | Crotalária | N deixado | 0,8 | 0,5 | O milho seguinte ainda precisa de N em cobertura |
 | Milheto | N exigido | 0,2 | 0,5 | O milheto exige mais N e compete pelo nitrogênio com o milho seguinte |
+| Gergelim | Água no ciclo | 300 mm | 500 mm | Consumiu 502 mm na Chapada do Apodi; a Embrapa Algodão dá o máximo com 500 a 650 mm |
+| Gergelim | Meloidogyne | 0,7 | 0,1 | Oito genótipos foram maus hospedeiros de M. javanica, com menos de 10% da reprodução na soja |
+| Gergelim | Pratylenchus | 0,3 | 0,2 | Predominantemente mau hospedeiro; a BRS Anahí chegou a 10-17% da reprodução na soja |
 
 A mesma regra mudou o modelo em um ponto. Com o nematoide de cisto confirmado no laudo, a soja do verão passou a
 contar como hospedeira na nota de pragas, e não só a cultura depois dela: a Embrapa recomenda um verão sem soja
@@ -377,11 +382,11 @@ quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para
 
 | Rotação | Nota | Água | Solo | Nitrogênio | Pragas | Renda | Margem (R$/ha/ano) |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Soja → Milho safrinha → pousio *(atual)* | 0,597 | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | 4.540 |
-| Soja → Crotalária → pousio | 0,638 | 0,76 | 0,75 | 0,90 | 0,75 | 0,46 | 2.108 |
-| Soja → Gergelim → pousio | 0,587 | 0,76 | 0,75 | 0,50 | 0,49 | 0,70 | 3.181 |
-| Soja → Girassol → pousio | 0,572 | 0,73 | 0,77 | 0,45 | 0,42 | 0,74 | 3.339 |
-| Plano de dois anos: soja e milho, depois soja e crotalária | **0,641** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | 3.324 |
+| Soja → Milho safrinha → pousio *(atual)* | 0,607 | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | 4.540 |
+| Soja → Crotalária → pousio | 0,636 | 0,76 | 0,75 | 0,90 | 0,75 | 0,46 | 2.108 |
+| Soja → Gergelim → pousio | 0,591 | 0,70 | 0,75 | 0,50 | 0,53 | 0,70 | 3.181 |
+| Soja → Girassol → pousio | 0,577 | 0,73 | 0,77 | 0,45 | 0,42 | 0,74 | 3.339 |
+| Plano de dois anos: soja e milho, depois soja e crotalária | **0,643** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | 3.324 |
 
 Sem algodão, a rotação atual tem a maior margem do talhão. Com a palha medida pela Embrapa (2 t/ha), a crotalária
 já não ganha em solo do milho safrinha, mas ganha em pragas e nitrogênio, e alternar os dois sistemas fica à
@@ -657,6 +662,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 27 | **Conversa 6/6, relatório 10/10** | Nada com o preço de referência vindo da série semanal da CONAB (média de 52 semanas, com a margem na pior e na melhor semana) e o algodão em pluma. | |
 | 28 | **Conversa 6/6, relatório 10/10** | Nada com cinco valores do catálogo trocados pelo que a fonte mediu (palha de soja, sorgo e crotalária, N da crotalária e do milheto) e a soja de verão contando como hospedeira do nematoide de cisto. | |
 | 29 | **Conversa 7/7, relatório 10/10** | Nada com a rota nova `responder`: no caso novo, a pergunta sobre a crotalária teve resposta direta e o pedido do relatório completo refez a análise. Rodando em `replay`, o caso sem local falhou porque o município estimado caiu num ponto sem gravação do MODIS; em `live`, passou. | |
+| 30 | Conversa 7/7, relatório 10/10, `cisto_e_milho` em 0 | Com 15 valores novos com fonte e o gergelim mudado (500 mm de água, mau hospedeiro de galhas e lesões), o caso do laudo passou, mas o relatório disse que o milho safrinha multiplica "os nematoides", sem separar o de cisto, que o milho não hospeda. | Estrategista e revisor exigem o nome da espécie em toda frase sobre uma cultura multiplicar ou reduzir nematoides. Repetido duas vezes, o caso deu 1,0 em todas as rubricas. |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -674,10 +680,11 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 60 de 156 valores têm fonte publicada. Feijão-caupi, gergelim, renda,
-  forragem e a sensibilidade das plantas de cobertura são estimativas. Nenhum valor passou por um agrônomo: onde
+- **Catálogo parcialmente sustentado.** 75 de 156 valores têm fonte publicada. Renda,
+  forragem e a sensibilidade ao clima de crotalária, nabo forrageiro e braquiária são estimativas. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
-  entressafra do DF). A Fundação MT ainda não está entre as fontes.
+  entressafra do DF). A Fundação MT ainda não está entre as fontes: o ensaio dela com plantas de cobertura e
+  nematoides em Rondonópolis saiu na Nematropica, cujo site recusa o acesso automático.
 - **Dois anos, um efeito cruzado.** O plano de dois anos sempre parte da rotação atual, e só pragas passa de um
   ano para o outro: o nitrogênio deixado pela crotalária e a palha acumulada não beneficiam o ano seguinte.
 - **Resolução dos satélites.** Chuva e solo vêm do centro do talhão (IMERG ~10 km, SMAP 9 km, POWER ~50 km), e
@@ -722,7 +729,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Fonte de cada valor no catálogo, com estimativas marcadas (`make catalogo-fontes`)
 - [x] Fontes para palha, nitrogênio e sensibilidades (Embrapa Cerrados, Embrapa Milho e Sorgo, FAO 66): 60 de 156 valores
 - [x] Divergências resolvidas pela fonte publicada, sem revisão por agrônomo (onze valores e o cisto na soja de verão)
-- [ ] Fontes para o que ainda é estimativa (feijão-caupi, gergelim, plantas de cobertura) e da Fundação MT
+- [x] Fontes para feijão-caupi, gergelim e milheto (Embrapa Meio-Norte, Embrapa Algodão, Embrapa Milho e Sorgo, PAB 2026): 75 de 156 valores
+- [ ] Fontes para crotalária, nabo forrageiro e braquiária no clima, para o nitrogênio do caupi e do gergelim, e da Fundação MT
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
 - [x] Calendário derivado da climatologia: janelas deslocadas pelo início médio das chuvas e hemisfério norte tropical
 - [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)
@@ -733,7 +741,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Interface própria com o mapa e a conversa na mesma página, sem copiar e colar (`make mapa`)
 - [x] Deploy no Cloud Run, privado, com as chaves no Secret Manager (`make deploy`, `make nuvem`)
 - [x] Perguntas sobre o relatório respondidas direto; o relatório completo só quando o produtor pede
-- [ ] Conversas guardadas fora da instância (Cloud SQL) para sobreviverem quando ela desliga
+- [ ] Conversas guardadas fora da instância para sobreviverem quando ela desliga. Adiado pelo custo: Cloud SQL
+  fica ligado o mês todo (cerca de US$ 12 a 20 em São Paulo), e o Agent Engine Sessions cobra por uso
 
 ---
 

@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-60 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+75 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -10,18 +10,18 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 | Valor | soja | milho_verao | algodao_1a | milho_safrinha | algodao_2a | sorgo | milheto | crotalaria | feijao_caupi | gergelim | girassol | nabo_forrageiro | braquiaria |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 est. | 300 est. | 280 est. | 300 est. | 400 F | 250 est. | 300 est. |
+| Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 300 est. | 280 F | 500 F | 400 F | 250 est. | 300 est. |
 | N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0,5 F | 0,4 est. | 0 est. | 0 est. | 0,1 est. | 0 est. |
 | N exigido | 0 est. | 0,7 F | 0,7 est. | 0,6 F | 0,7 est. | 0,4 F | 0,5 F | 0 est. | 0 est. | 0,3 est. | 0,4 est. | 0,2 est. | 0,2 est. |
 | Palha (t/ha) | 5 F | 8 F | 3 est. | 6 F | 3 est. | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
-| Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 est. | 0,2 est. | 0,3 est. | 0,2 est. | 0,3 est. | 0,6 est. | 0,1 est. |
-| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 est. | 0,7 est. | 0,8 est. | 0,8 est. | 0,6 est. | 0,2 est. | 0,5 est. |
-| Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 est. | 0,7 est. | 0,7 est. | 0,8 est. | 0,6 F | 0,5 est. | 0,9 est. |
+| Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 F | 0,2 est. | 0,3 est. | 0,2 F | 0,3 est. | 0,6 est. | 0,1 est. |
+| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 est. | 0,8 est. | 0,8 F | 0,6 est. | 0,2 est. | 0,5 est. |
+| Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 est. | 0,7 F | 0,8 F | 0,6 F | 0,5 est. | 0,9 est. |
 | Renda | 1 est. | 0,7 est. | 1 est. | 0,7 est. | 1 est. | 0,45 est. | 0,1 est. | 0,1 est. | 0,5 est. | 0,6 est. | 0,45 est. | 0,05 est. | 0,15 est. |
-| Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 est. | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 est. |
-| Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 est. | 0,3 est. | 0,5 F | 0,3 est. | 0,9 F* |
+| Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 F | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 est. |
+| Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 est. | 0,9 F* |
 | Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 est. | 0,3 est. | 0 est. | 0 F | 0,1 est. | 0 est. |
-| Galhas (Meloidogyne) | 0,8 est. | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 est. | 0,7 est. | 0,7 est. | 0,2 F | 0,1 est. |
+| Galhas (Meloidogyne) | 0,8 est. | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 est. | 0,2 F | 0,1 est. |
 
 ## O que cada fonte sustenta
 
@@ -93,10 +93,16 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ### Milheto (cobertura) (`milheto`)
 
+- Água no ciclo (mm) = 250: Adaptado ao Cerrado por tolerar déficit hídrico prolongado e chuva abaixo de 400 mm. [embrapa_circ29_milheto, p. 1 do PDF]
 - N exigido = 0,5: O milheto exige mais N e compete pelo nitrogênio com o milho seguinte. Antes 0,2; ajustado à fonte. [carvalho_ct181_2018, p. 6 do PDF]
 - Palha (t/ha) = 6: Após a soja: 8,5 t/ha no florescimento semeado em 25/3 (Santo Antônio de Goiás) e 3,6 t/ha semeado em 10/4 (Rio Verde). [pacheco_2011, p. 5 do PDF]
 - Palha (t/ha) = 6: Palhada de milheto com 7,1 t/ha de matéria seca. [coelho_circ111_2008, p. 2 do PDF]
 - Palha (t/ha) = 6: Milheto BR05 na entressafra do milho no DF, semeado mais tarde: 4,1 t/ha, a maior entre as coberturas do ensaio. [carvalho_ct181_2018, p. 3 do PDF]
+- Sensível a calor = 0,1: Temperatura ótima de 31 a 34 °C. [embrapa_milheto_clima, p. 2 do PDF]
+- Sensível a geada = 0,6: Temperaturas de 15 °C ou menos estressam a planta no crescimento e no enchimento de grãos. [embrapa_milheto_ecofisiologia, p. 7 do PDF]
+- Tolera seca = 0,9: Tolera déficit hídrico prolongado e menos de 400 mm de chuva. [embrapa_circ29_milheto, p. 1 do PDF]
+- Tolera seca = 0,9: Gramínea C4 de regiões semidesérticas; escapa da seca florescendo cedo. [embrapa_milheto_ecofisiologia, p. 2 do PDF]
+- Forragem = 0,6: Usado como forrageira em pastejo, corte, silagem e feno; até 70 t/ha de massa verde. [embrapa_circ29_milheto, p. 2 do PDF]
 - Pratylenchus = 0,5: No bioensaio, milheto ADR 300 ficou em nível intermediário, abaixo das braquiárias e acima das crotalárias. [debiasi_2013, p. 2 do PDF]
 - Pratylenchus = 0,5: Milheto ADR 300 usado como testemunha resistente frente às forrageiras. [fernandes_2015, p. 1 do PDF]
 - Pratylenchus = 0,5: Milheto no outono não foi eficiente contra o nematoide; na primavera, sim. [asmus_2016, p. 7 do PDF]
@@ -111,6 +117,25 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Pratylenchus = 0: C. spectabilis como testemunha resistente: 17,5 espécimes/10 g de raízes. [fernandes_2015, p. 1 do PDF]
 - Pratylenchus = 0: A rotação da soja com crotalária deu a maior redução do nematoide. [asmus_2016, p. 7 do PDF]
 - Galhas (Meloidogyne) = 0: Crotalaria spectabilis contribui para reduzir M. javanica e M. incognita. [embrapa_ct202_2024, p. 6 do PDF]
+
+### Feijão-caupi (`feijao_caupi`)
+
+- Água no ciclo (mm) = 280: Consumo de 250 a 400 mm por ciclo, conforme cultivar, solo e clima. [embrapa_caupi_irrigacao, p. 2 do PDF]
+- Tolera seca = 0,7: Considerado tolerante à seca, mas o déficit no florescimento e no enchimento de vagens causa perdas severas. [embrapa_caupi_irrigacao, p. 2 do PDF]
+- Pratylenchus = 0,6: O nematoide-das-lesões está entre os que causam perdas no caupi, atrás das galhas. [embrapa_caupi_500p_cap16, p. 7 do PDF]
+- Pratylenchus = 0,6: Plantas infestadas pelo nematoide-das-lesões crescem menos e produzem pouco. [embrapa_caupi_500p_cap16, p. 8 do PDF]
+- Galhas (Meloidogyne) = 0,9: Os nematoides-das-galhas são os mais importantes para o feijão-caupi no Brasil. [embrapa_caupi_500p_cap16, p. 7 do PDF]
+
+### Gergelim (`gergelim`)
+
+- Água no ciclo (mm) = 500: Consumo de 502 mm no ciclo de 82 dias na Chapada do Apodi (RN). Antes 300; ajustado à fonte. [rbgf_gergelim_2018, p. 1 do PDF]
+- Água no ciclo (mm) = 500: Rendimento máximo com 500 a 650 mm bem distribuídos no ciclo. [embrapa_gergelim_cultivo, p. 4 do PDF]
+- Sensível a calor = 0,2: Tolera altas temperaturas na safrinha; acima de 40 °C aborta flores. [embrapa_gergelim_cultivo, p. 4 do PDF]
+- Sensível a geada = 0,8: Abaixo de 20 °C atrasa; abaixo de 10 °C o metabolismo para e a planta morre. [embrapa_gergelim_cultivo, p. 4 do PDF]
+- Tolera seca = 0,8: Bom nível de resistência à seca. [embrapa_gergelim_cultivo, p. 3 do PDF]
+- Tolera seca = 0,8: Transpira pouco nos períodos críticos e a raiz pivotante alcança a água do subsolo. [embrapa_gergelim_cultivo, p. 5 do PDF]
+- Pratylenchus = 0,2: Predominantemente mau hospedeiro de P. brachyurus; BRS Anahí chegou a 10-17% da reprodução na soja. Antes 0,3; ajustado à fonte. [notarantonio_pab_2026, p. 4 do PDF]
+- Galhas (Meloidogyne) = 0,1: Os oito genótipos foram maus hospedeiros de M. javanica, com menos de 10% da reprodução na soja. Antes 0,7; ajustado à fonte. [notarantonio_pab_2026, p. 3 do PDF]
 
 ### Girassol (`girassol`)
 
@@ -142,3 +167,11 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `carvalho_ct181_2018`: CARVALHO, A. M. de; OLIVEIRA, A. D. de; COSER, T. R.; GONÇALVES, A. D. M. de A.; MARCHÃO, R. L.; PULROLNIK, K.; SÁ, M. A. C. de. Plantas de cobertura do solo recomendadas para a entressafra de milho em Sistema Plantio Direto no cerrado. Planaltina, DF: Embrapa Cerrados, 2018. (Comunicado Técnico, 181). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1097400/1/CT181.pdf>
 - `coelho_circ78_2006`: COELHO, A. M. Nutrição e adubação do milho. Sete Lagoas: Embrapa Milho e Sorgo, 2006. (Circular Técnica, 78). <https://www.infoteca.cnptia.embrapa.br/bitstream/doc/490410/1/Circ78.pdf>
 - `coelho_circ111_2008`: COELHO, A. M.; RESENDE, A. V. de. Exigências nutricionais e adubação do milho safrinha. Sete Lagoas: Embrapa Milho e Sorgo, 2008. (Circular Técnica, 111). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/491770/1/Circ111.pdf>
+- `embrapa_caupi_irrigacao`: EMBRAPA MEIO-NORTE. Cultivo de feijão-caupi: irrigação. Teresina: Embrapa Meio-Norte, 2017. (Sistema de Produção, capítulo Irrigação). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1071725/1/SistemaProducaoCaupiCapituloIrrigacao.pdf>
+- `embrapa_caupi_500p_cap16`: EMBRAPA MEIO-NORTE. Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 16, Nematoides. (Coleção 500 Perguntas, 500 Respostas). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1077997/1/500P500RFeijaocaupiCap16.pdf>
+- `rbgf_gergelim_2018`: Necessidades hídricas da cultura do gergelim (Sesamum indicum L.) na Chapada do Apodi, RN. Revista Brasileira de Geografia Física, v. 11, n. 4, p. 1275-1289, 2018. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1107101/1/105.NecessidadesHidricasdaCulturadoGergelim.pdf>
+- `embrapa_gergelim_cultivo`: EMBRAPA ALGODÃO. Cultivo do gergelim. Campina Grande: Embrapa Algodão. (Sistema de Produção, versão eletrônica). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1155372/1/Cultivo-do-Gergelim.pdf>
+- `notarantonio_pab_2026`: NOTARANTONIO, G. P. et al. Reaction of sesame genotypes to Meloidogyne javanica and Pratylenchus brachyurus. Pesquisa Agropecuária Brasileira, v. 61, 2026. DOI 10.1590/S1678-3921.pab2026.v61.04448. (Casa de vegetação, Universidade Estadual de Maringá; soja como testemunha suscetível.) <https://www.scielo.br/j/pab/a/78qZgrM4FrMsz958pXxPYrK/?format=pdf&lang=en>
+- `embrapa_milheto_clima`: LANDAU, E. C. et al. Cultivo do milheto: clima. Sete Lagoas: Embrapa Milho e Sorgo, 2009. (Sistemas de Produção, 3). <https://ainfo.cnptia.embrapa.br/digital/bitstream/item/27379/1/Clima.pdf>
+- `embrapa_milheto_ecofisiologia`: Cultivo do milheto: ecofisiologia. Sete Lagoas: Embrapa Milho e Sorgo. (Sistemas de Produção, 3). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/748810/1/Milheto-Ecofisiologia.pdf>
+- `embrapa_circ29_milheto`: Manejo da cultura do milheto. Sete Lagoas: Embrapa Milho e Sorgo, 2003. (Circular Técnica, 29). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/487545/1/Circ29.pdf>

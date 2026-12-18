@@ -70,6 +70,31 @@ sources:
     citation: "COELHO, A. M.; RESENDE, A. V. de. Exigências nutricionais e adubação do milho safrinha. Sete Lagoas: Embrapa Milho e Sorgo, 2008. (Circular Técnica, 111)."
     url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/491770/1/Circ111.pdf
 
+  embrapa_caupi_irrigacao:
+    citation: "EMBRAPA MEIO-NORTE. Cultivo de feijão-caupi: irrigação. Teresina: Embrapa Meio-Norte, 2017. (Sistema de Produção, capítulo Irrigação)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1071725/1/SistemaProducaoCaupiCapituloIrrigacao.pdf
+  embrapa_caupi_500p_cap16:
+    citation: "EMBRAPA MEIO-NORTE. Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 16, Nematoides. (Coleção 500 Perguntas, 500 Respostas)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1077997/1/500P500RFeijaocaupiCap16.pdf
+  rbgf_gergelim_2018:
+    citation: "Necessidades hídricas da cultura do gergelim (Sesamum indicum L.) na Chapada do Apodi, RN. Revista Brasileira de Geografia Física, v. 11, n. 4, p. 1275-1289, 2018."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1107101/1/105.NecessidadesHidricasdaCulturadoGergelim.pdf
+  embrapa_gergelim_cultivo:
+    citation: "EMBRAPA ALGODÃO. Cultivo do gergelim. Campina Grande: Embrapa Algodão. (Sistema de Produção, versão eletrônica)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1155372/1/Cultivo-do-Gergelim.pdf
+  notarantonio_pab_2026:
+    citation: "NOTARANTONIO, G. P. et al. Reaction of sesame genotypes to Meloidogyne javanica and Pratylenchus brachyurus. Pesquisa Agropecuária Brasileira, v. 61, 2026. DOI 10.1590/S1678-3921.pab2026.v61.04448. (Casa de vegetação, Universidade Estadual de Maringá; soja como testemunha suscetível.)"
+    url: https://www.scielo.br/j/pab/a/78qZgrM4FrMsz958pXxPYrK/?format=pdf&lang=en
+  embrapa_milheto_clima:
+    citation: "LANDAU, E. C. et al. Cultivo do milheto: clima. Sete Lagoas: Embrapa Milho e Sorgo, 2009. (Sistemas de Produção, 3)."
+    url: https://ainfo.cnptia.embrapa.br/digital/bitstream/item/27379/1/Clima.pdf
+  embrapa_milheto_ecofisiologia:
+    citation: "Cultivo do milheto: ecofisiologia. Sete Lagoas: Embrapa Milho e Sorgo. (Sistemas de Produção, 3)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/748810/1/Milheto-Ecofisiologia.pdf
+  embrapa_circ29_milheto:
+    citation: "Manejo da cultura do milheto. Sete Lagoas: Embrapa Milho e Sorgo, 2003. (Circular Técnica, 29)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/487545/1/Circ29.pdf
+
 crops:
   soja:
     name: Soja
@@ -328,6 +353,17 @@ crops:
         - {source: carvalho_ct181_2018, page: 3, stance: apoia, note: "Milheto BR05 na entressafra do milho no DF, semeado mais tarde: 4,1 t/ha, a maior entre as coberturas do ensaio."}
       n_demand:
         - {source: carvalho_ct181_2018, page: 6, stance: apoia, note: "O milheto exige mais N e compete pelo nitrogênio com o milho seguinte. Antes 0,2; ajustado à fonte."}
+      water_need_mm:
+        - {source: embrapa_circ29_milheto, page: 1, stance: apoia, note: "Adaptado ao Cerrado por tolerar déficit hídrico prolongado e chuva abaixo de 400 mm."}
+      drought_tolerance:
+        - {source: embrapa_circ29_milheto, page: 1, stance: apoia, note: "Tolera déficit hídrico prolongado e menos de 400 mm de chuva."}
+        - {source: embrapa_milheto_ecofisiologia, page: 2, stance: apoia, note: "Gramínea C4 de regiões semidesérticas; escapa da seca florescendo cedo."}
+      heat_sensitivity:
+        - {source: embrapa_milheto_clima, page: 2, stance: apoia, note: "Temperatura ótima de 31 a 34 °C."}
+      frost_sensitivity:
+        - {source: embrapa_milheto_ecofisiologia, page: 7, stance: apoia, note: "Temperaturas de 15 °C ou menos estressam a planta no crescimento e no enchimento de grãos."}
+      forage:
+        - {source: embrapa_circ29_milheto, page: 2, stance: apoia, note: "Usado como forrageira em pastejo, corte, silagem e feno; até 70 t/ha de massa verde."}
     notes:
       - "Hospeda Pratylenchus brachyurus menos que milho e braquiária; depende da cultivar (ADR 300 se comporta como resistente)."
 
@@ -381,6 +417,16 @@ crops:
     nematode_host: 0.6
     heterodera_host: 0.3
     meloidogyne_host: 0.9
+    refs:
+      water_need_mm:
+        - {source: embrapa_caupi_irrigacao, page: 2, stance: apoia, note: "Consumo de 250 a 400 mm por ciclo, conforme cultivar, solo e clima."}
+      drought_tolerance:
+        - {source: embrapa_caupi_irrigacao, page: 2, stance: apoia, note: "Considerado tolerante à seca, mas o déficit no florescimento e no enchimento de vagens causa perdas severas."}
+      meloidogyne_host:
+        - {source: embrapa_caupi_500p_cap16, page: 7, stance: apoia, note: "Os nematoides-das-galhas são os mais importantes para o feijão-caupi no Brasil."}
+      nematode_host:
+        - {source: embrapa_caupi_500p_cap16, page: 7, stance: apoia, note: "O nematoide-das-lesões está entre os que causam perdas no caupi, atrás das galhas."}
+        - {source: embrapa_caupi_500p_cap16, page: 8, stance: apoia, note: "Plantas infestadas pelo nematoide-das-lesões crescem menos e produzem pouco."}
     notes:
       - "Mercado regional e volátil; confirmar comprador antes de plantar."
 
@@ -388,7 +434,7 @@ crops:
     name: Gergelim
     family: Pedaliaceae
     slots: {safrinha: [2, 3, 4, 5, 6]}
-    water_need_mm: 300
+    water_need_mm: 500
     n_supply: 0.0
     n_demand: 0.3
     residue_t_ha: 2
@@ -399,9 +445,24 @@ crops:
     income: 0.6
     forage: 0.0
     nematode_suppressor: false
-    nematode_host: 0.3
+    nematode_host: 0.2
     heterodera_host: 0.0
-    meloidogyne_host: 0.7
+    meloidogyne_host: 0.1
+    refs:
+      water_need_mm:
+        - {source: rbgf_gergelim_2018, page: 1, stance: apoia, note: "Consumo de 502 mm no ciclo de 82 dias na Chapada do Apodi (RN). Antes 300; ajustado à fonte."}
+        - {source: embrapa_gergelim_cultivo, page: 4, stance: apoia, note: "Rendimento máximo com 500 a 650 mm bem distribuídos no ciclo."}
+      drought_tolerance:
+        - {source: embrapa_gergelim_cultivo, page: 3, stance: apoia, note: "Bom nível de resistência à seca."}
+        - {source: embrapa_gergelim_cultivo, page: 5, stance: apoia, note: "Transpira pouco nos períodos críticos e a raiz pivotante alcança a água do subsolo."}
+      heat_sensitivity:
+        - {source: embrapa_gergelim_cultivo, page: 4, stance: apoia, note: "Tolera altas temperaturas na safrinha; acima de 40 °C aborta flores."}
+      frost_sensitivity:
+        - {source: embrapa_gergelim_cultivo, page: 4, stance: apoia, note: "Abaixo de 20 °C atrasa; abaixo de 10 °C o metabolismo para e a planta morre."}
+      meloidogyne_host:
+        - {source: notarantonio_pab_2026, page: 3, stance: apoia, note: "Os oito genótipos foram maus hospedeiros de M. javanica, com menos de 10% da reprodução na soja. Antes 0,7; ajustado à fonte."}
+      nematode_host:
+        - {source: notarantonio_pab_2026, page: 4, stance: apoia, note: "Predominantemente mau hospedeiro de P. brachyurus; BRS Anahí chegou a 10-17% da reprodução na soja. Antes 0,3; ajustado à fonte."}
     notes:
       - "Família diferente quebra ciclos de pragas; mercado de exportação concentrado."
 

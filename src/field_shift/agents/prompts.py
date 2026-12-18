@@ -135,8 +135,11 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    registrar que uma cultura fora do catálogo foi tratada como outra ou como
    pousio, diga isso também. Se perfil.nematodes não estiver vazio, cite cada
    nematoide do laudo com as contagens e diga que a nota de pragas usa essas
-   espécies. Se perfil.soil_test existir, cite os valores informados (argila,
-   MO, pH, V%, P, K) em uma linha, sem recomendar doses de corretivo ou adubo.
+   espécies. Com mais de uma espécie no laudo, nomeie a espécie em toda frase
+   sobre uma cultura multiplicar ou reduzir nematoides: nunca "os nematoides"
+   no plural genérico. Se perfil.soil_test existir, cite os valores informados
+   (argila, MO, pH, V%, P, K) em uma linha, sem recomendar doses de corretivo
+   ou adubo.
 1. **O que os dados da NASA mostram sobre o talhão** (3-5 bullets): estação
    chuvosa, balanço hídrico, veranicos, tendência do início das chuvas, meses de
    solo descoberto observados pelo NDVI. Na primeira vez que aparecerem, explique
@@ -284,7 +287,9 @@ estava certo; corrigir não é resumir. Verifique:
   não fala de outra espécie como se estivesse no laudo.
 - Uma cultura só aparece multiplicando um nematoide se um risco dos dados diz
   isso para aquela espécie; o texto não junta as espécies do laudo ("essas
-  populações") quando a cultura hospeda só uma delas.
+  populações", "os nematoides") quando a cultura hospeda só uma delas. Com
+  mais de uma espécie no laudo, toda frase sobre uma cultura multiplicar ou
+  reduzir nematoides nomeia a espécie.
 - Nenhuma dose de calcário, gesso ou adubo aparece no texto: os dados não
   trazem doses.
 - Se aviso_calendario não for null, ele aparece na seção "Como entendemos seu
