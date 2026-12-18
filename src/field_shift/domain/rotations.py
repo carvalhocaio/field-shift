@@ -367,6 +367,11 @@ def assess(
         return max(crop.host(s) for s in species)
 
     break_host = max(map(crop_host, break_crops), default=FALLOW_NEMATODE_HOST)
+    summer_crop = catalog[system.verao] if system.verao else None
+    if summer_crop and Nematode.HETERODERA in confirmed:
+        # The cyst nematode multiplies on the summer soybean itself: Embrapa
+        # (Circular Técnica 202) breaks it with one summer of a non-host crop.
+        break_host = max(break_host, summer_crop.heterodera_host)
     pragas = min(
         1.0,
         0.25 * (len(families) - 1)

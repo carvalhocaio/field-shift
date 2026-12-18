@@ -329,7 +329,8 @@ e o ensaio de Pacheco et al. em Goiás) e palha e nitrogênio do milho (Embrapa 
 gergelim, renda e forragem continuam estimativas, assim como a sensibilidade das plantas de cobertura, que a FAO
 não cobre. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
-A revisão mudou seis valores que as fontes contradiziam:
+Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
+muda para o que ela mediu. Foram onze mudanças:
 
 | Cultura | Valor | Antes | Agora | Por quê |
 |---|---|---|---|---|
@@ -339,20 +340,24 @@ A revisão mudou seis valores que as fontes contradiziam:
 | Sorgo | Água no ciclo | 380 mm | 450 mm | A FAO dá de 450 a 750 mm para o sorgo de 110 a 130 dias |
 | Braquiária | Palha | 8 t/ha | 7 t/ha | A U. ruziziensis após a soja chegou a 6,2 e 7,0 t/ha em Goiás; 11 t/ha só com U. brizantha |
 | Nabo forrageiro | Palha | 3 t/ha | 2 t/ha | A Embrapa Cerrados mediu 1,9 t/ha na entressafra |
+| Soja | Palha | 3 t/ha | 5 t/ha | A Embrapa Milho e Sorgo registra 5,4 t/ha de palhada de soja |
+| Sorgo | Palha | 5 t/ha | 3 t/ha | A Embrapa Cerrados mediu 2,8 t/ha na entressafra |
+| Crotalária | Palha | 6 t/ha | 2 t/ha | A Embrapa Cerrados mediu 2,3 t/ha na entressafra, com reciclagem lenta |
+| Crotalária | N deixado | 0,8 | 0,5 | O milho seguinte ainda precisa de N em cobertura |
+| Milheto | N exigido | 0,2 | 0,5 | O milheto exige mais N e compete pelo nitrogênio com o milho seguinte |
 
-Outras divergências ficaram registradas sem mudar o valor, e são o ponto de partida da revisão por agrônomo:
+A mesma regra mudou o modelo em um ponto. Com o nematoide de cisto confirmado no laudo, a soja do verão passou a
+contar como hospedeira na nota de pragas, e não só a cultura depois dela: a Embrapa recomenda um verão sem soja
+para reduzir esse nematoide.
 
-- O algodão é indicado contra M. javanica, mas hospeda M. incognita, e o laudo não separa as espécies de galha.
+Três divergências ficaram registradas sem mudar o valor, porque a fonte não o contradiz:
+
+- O algodão é indicado contra M. javanica, mas hospeda M. incognita, e o laudo não separa as espécies de galha:
+  vale o caso de M. incognita.
 - Na braquiária, um ensaio de campo em soja a põe acima do milho como hospedeira de Pratylenchus, e um resumo de
-  casa de vegetação a põe bem abaixo.
-- A palha da soja medida pela Embrapa (5,4 t/ha) é maior que a do catálogo (3 t/ha); o valor menor foi mantido
-  porque essa palha se decompõe rápido.
-- Crotalária, sorgo e braquiária deram 2,3 a 2,8 t/ha de palha na entressafra do milho no DF, semeados tarde e
-  com pouca chuva. O catálogo usa a semeadura logo após a soja, mais cedo; para a crotalária ainda falta uma
-  fonte dessa época.
-- Milho depois da crotalária ainda precisa de N em cobertura, e o milheto compete pelo N com o milho seguinte. O
-  catálogo dá N deixado alto à crotalária e N exigido baixo ao milheto; a imobilização de N pela palha não entra
-  na nota.
+  casa de vegetação a põe bem abaixo. As fontes discordam entre si, e o valor segue o ensaio de campo.
+- A braquiária semeada tarde no DF deu 2,3 t/ha de palha, mas a do catálogo vai logo após a soja, época em que
+  Pacheco et al. mediram 6,2 a 7,0 t/ha.
 
 ## Exemplo de relatório
 
@@ -361,13 +366,15 @@ quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para
 
 | Rotação | Nota | Água | Solo | Nitrogênio | Pragas | Renda | Margem (R$/ha/ano) |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Soja → Milho safrinha → pousio *(atual)* | 0,597 | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | 4.540 |
-| Soja → Crotalária → pousio | **0,655** | 0,76 | 0,79 | 1,00 | 0,75 | 0,46 | 2.108 |
-| Soja → Gergelim → pousio | 0,581 | 0,76 | 0,71 | 0,50 | 0,49 | 0,70 | 3.181 |
-| Soja → Girassol → pousio | 0,567 | 0,73 | 0,73 | 0,45 | 0,42 | 0,74 | 3.339 |
-| Plano de dois anos: soja e milho, depois soja e crotalária | 0,647 | 0,73 | 0,79 | 0,68 | 0,62 | 0,73 | 3.324 |
+| Soja → Milho safrinha → pousio *(atual)* | 0,597 | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | 4.540 |
+| Soja → Crotalária → pousio | 0,638 | 0,76 | 0,75 | 0,90 | 0,75 | 0,46 | 2.108 |
+| Soja → Gergelim → pousio | 0,587 | 0,76 | 0,75 | 0,50 | 0,49 | 0,70 | 3.181 |
+| Soja → Girassol → pousio | 0,572 | 0,73 | 0,77 | 0,45 | 0,42 | 0,74 | 3.339 |
+| Plano de dois anos: soja e milho, depois soja e crotalária | **0,641** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | 3.324 |
 
-Sem algodão, a rotação atual tem a maior margem do talhão. A crotalária ganha em pragas e nitrogênio e custa
+Sem algodão, a rotação atual tem a maior margem do talhão. Com a palha medida pela Embrapa (2 t/ha), a crotalária
+já não ganha em solo do milho safrinha, mas ganha em pragas e nitrogênio, e alternar os dois sistemas fica à
+frente por pouco. A crotalária custa
 cerca de R$ 2,4 mil por hectare ao ano, com soja e milho à média de 52 semanas da CONAB em MT. Só o preço da
 soja, entre a semana mais barata e a mais cara do ano, move a margem dela em R$ 2,4 mil por hectare.
 
@@ -601,6 +608,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 25 | **Relatório 10/10** | Nada com 27 valores novos com fonte no catálogo (palha, nitrogênio e sensibilidades) e a palha da braquiária e do nabo forrageiro reduzidas. | |
 | 26 | **Conversa 6/6, relatório 10/10** | Nada com as janelas de plantio deslocadas pelo início médio das chuvas (Luís Eduardo Magalhães passa a ter soja de novembro a fevereiro) e o hemisfério norte tropical liberado. | |
 | 27 | **Conversa 6/6, relatório 10/10** | Nada com o preço de referência vindo da série semanal da CONAB (média de 52 semanas, com a margem na pior e na melhor semana) e o algodão em pluma. | |
+| 28 | **Conversa 6/6, relatório 10/10** | Nada com cinco valores do catálogo trocados pelo que a fonte mediu (palha de soja, sorgo e crotalária, N da crotalária e do milheto) e a soja de verão contando como hospedeira do nematoide de cisto. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -619,8 +627,9 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
 - **Catálogo parcialmente sustentado.** 60 de 156 valores têm fonte publicada. Feijão-caupi, gergelim, renda,
-  forragem e a sensibilidade das plantas de cobertura são estimativas. Nenhum valor passou por um agrônomo, e a
-  Fundação MT ainda não está entre as fontes.
+  forragem e a sensibilidade das plantas de cobertura são estimativas. Nenhum valor passou por um agrônomo: onde
+  há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
+  entressafra do DF). A Fundação MT ainda não está entre as fontes.
 - **Dois anos, um efeito cruzado.** O plano de dois anos sempre parte da rotação atual, e só pragas passa de um
   ano para o outro: o nitrogênio deixado pela crotalária e a palha acumulada não beneficiam o ano seguinte.
 - **Resolução dos satélites.** Chuva e solo vêm do centro do talhão (IMERG ~10 km, SMAP 9 km, POWER ~50 km), e
@@ -661,7 +670,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Análise de solo e laudo nematológico informados pelo produtor
 - [x] Fonte de cada valor no catálogo, com estimativas marcadas (`make catalogo-fontes`)
 - [x] Fontes para palha, nitrogênio e sensibilidades (Embrapa Cerrados, Embrapa Milho e Sorgo, FAO 66): 60 de 156 valores
-- [ ] Revisão por agrônomo, começando pelas divergências registradas, e fontes da Fundação MT
+- [x] Divergências resolvidas pela fonte publicada, sem revisão por agrônomo (onze valores e o cisto na soja de verão)
+- [ ] Fontes para o que ainda é estimativa (feijão-caupi, gergelim, plantas de cobertura) e da Fundação MT
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
 - [x] Calendário derivado da climatologia: janelas deslocadas pelo início médio das chuvas e hemisfério norte tropical
 - [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)

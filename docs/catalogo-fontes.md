@@ -11,9 +11,9 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Valor | soja | milho_verao | algodao_1a | milho_safrinha | algodao_2a | sorgo | milheto | crotalaria | feijao_caupi | gergelim | girassol | nabo_forrageiro | braquiaria |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 est. | 300 est. | 280 est. | 300 est. | 400 F | 250 est. | 300 est. |
-| N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0,8 F* | 0,4 est. | 0 est. | 0 est. | 0,1 est. | 0 est. |
-| N exigido | 0 est. | 0,7 F | 0,7 est. | 0,6 F | 0,7 est. | 0,4 F | 0,2 F* | 0 est. | 0 est. | 0,3 est. | 0,4 est. | 0,2 est. | 0,2 est. |
-| Palha (t/ha) | 3 F* | 8 F | 3 est. | 6 F | 3 est. | 5 F* | 6 F | 6 F* | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
+| N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0,5 F | 0,4 est. | 0 est. | 0 est. | 0,1 est. | 0 est. |
+| N exigido | 0 est. | 0,7 F | 0,7 est. | 0,6 F | 0,7 est. | 0,4 F | 0,5 F | 0 est. | 0 est. | 0,3 est. | 0,4 est. | 0,2 est. | 0,2 est. |
+| Palha (t/ha) | 5 F | 8 F | 3 est. | 6 F | 3 est. | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
 | Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 est. | 0,2 est. | 0,3 est. | 0,2 est. | 0,3 est. | 0,6 est. | 0,1 est. |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 est. | 0,7 est. | 0,8 est. | 0,8 est. | 0,6 est. | 0,2 est. | 0,5 est. |
 | Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 est. | 0,7 est. | 0,7 est. | 0,8 est. | 0,6 F | 0,5 est. | 0,9 est. |
@@ -21,7 +21,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 est. | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 est. |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 est. | 0,3 est. | 0,5 F | 0,3 est. | 0,9 F* |
 | Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 est. | 0,3 est. | 0 est. | 0 F | 0,1 est. | 0 est. |
-| Galhas (Meloidogyne) | 0,8 est. | 0,6 F | 0,8 F* | 0,6 F | 0,8 F* | 0,5 F | 0,3 F | 0 F | 0,9 est. | 0,7 est. | 0,7 est. | 0,2 F | 0,1 est. |
+| Galhas (Meloidogyne) | 0,8 est. | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 est. | 0,7 est. | 0,7 est. | 0,2 F | 0,1 est. |
 
 ## O que cada fonte sustenta
 
@@ -29,7 +29,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 - Água no ciclo (mm) = 550: ET da soja entre 300 e 800 mm conforme clima, solo e cultivar. [fao66_2012, p. 40 do PDF]
 - N deixado = 0,3: Milho em sucessão ou rotação com soja: reduzir 20 kg de N/ha na adubação. Um crédito modesto, por isso 0,3. [coelho_circ78_2006, p. 5 do PDF]
-- Palha (t/ha) = 3 **(diverge)**: Palhada de soja com 5,4 t/ha de matéria seca após a colheita (Marques et al., 2002). Mantido 3: um único ensaio, e a palhada da soja se decompõe rápido, então o valor menor evita superestimar a cobertura que ela deixa até a semeadura seguinte. [coelho_circ111_2008, p. 2 do PDF]
+- Palha (t/ha) = 5: Palhada de soja com 5,4 t/ha de matéria seca após a colheita (Marques et al., 2002). Antes 3; ajustado à fonte. [coelho_circ111_2008, p. 2 do PDF]
 - Sensível a geada = 0,8: Muito sensível à geada na emergência e no enchimento de grãos. [fao66_2012, p. 40 do PDF]
 - Pratylenchus = 1: Cultivo sucessivo de soja suscetível explica a alta frequência do nematoide no Cerrado. [asmus_2016, p. 9 do PDF]
 - Cisto (Heterodera) = 1: O NCS parasita as raízes da soja; controle por rotação com não hospedeiras e cultivar resistente. [embrapa_ct202_2024, p. 2 do PDF]
@@ -55,7 +55,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Pratylenchus = 0,7: Algodão está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Pratylenchus = 0,7: Milho e algodoeiro são tidos como boas hospedeiras do nematoide. [asmus_2016, p. 9 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
-- Galhas (Meloidogyne) = 0,8 **(diverge)**: Indica algodão na rotação contra M. javanica, mas não contra M. incognita. O valor alto foi mantido porque o laudo não separa as espécies de galha: é o caso conservador (M. incognita). [embrapa_ct202_2024, p. 6 do PDF]
+- Galhas (Meloidogyne) = 0,8: Indica algodão na rotação contra M. javanica, mas não contra M. incognita, que ele hospeda. O laudo não separa as espécies de galha, então vale o caso de M. incognita. [embrapa_ct202_2024, p. 6 do PDF]
 
 ### Milho safrinha (`milho_safrinha`)
 
@@ -77,13 +77,13 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Pratylenchus = 0,7: Algodão está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Pratylenchus = 0,7: Milho e algodoeiro são tidos como boas hospedeiras do nematoide. [asmus_2016, p. 9 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
-- Galhas (Meloidogyne) = 0,8 **(diverge)**: Indica algodão na rotação contra M. javanica, mas não contra M. incognita. O valor alto foi mantido porque o laudo não separa as espécies de galha: é o caso conservador (M. incognita). [embrapa_ct202_2024, p. 6 do PDF]
+- Galhas (Meloidogyne) = 0,8: Indica algodão na rotação contra M. javanica, mas não contra M. incognita, que ele hospeda. O laudo não separa as espécies de galha, então vale o caso de M. incognita. [embrapa_ct202_2024, p. 6 do PDF]
 
 ### Sorgo granífero (`sorgo`)
 
 - Água no ciclo (mm) = 450: Consumo (ET) do sorgo de 110 a 130 dias entre 450 e 750 mm, conforme a demanda evaporativa. [fao66_2012, p. 60 do PDF]
 - N exigido = 0,4: 8 t/ha de grãos retiram 120 kg de N, perto do milho por tonelada; o valor menor reflete a produtividade mais baixa do sorgo na safrinha. [fao66_2012, p. 61 do PDF]
-- Palha (t/ha) = 5 **(diverge)**: Sorgo BR 304 como cobertura na entressafra do milho no DF: 2,8 t/ha. Mantido 5 para o sorgo granífero de safrinha, semeado logo após a soja, com mais chuva. [carvalho_ct181_2018, p. 3 do PDF]
+- Palha (t/ha) = 3: Sorgo BR 304 na entressafra do milho no DF: 2,8 t/ha. Antes 5; ajustado à fonte, a única medida para o sorgo nessa janela. [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,2: A expansão foliar acompanha a temperatura até cerca de 34 °C; o pólen só fica inviável acima de 40 °C. [fao66_2012, p. 61 do PDF]
 - Sensível a geada = 0,7: A polinização pode falhar com noites abaixo de 12 a 15 °C na floração. [fao66_2012, p. 61 do PDF]
 - Tolera seca = 0,8: Considerado resistente à seca, principalmente em comparação ao milho; o perfilhamento compensa estresses curtos. [fao66_2012, p. 60 do PDF]
@@ -93,7 +93,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ### Milheto (cobertura) (`milheto`)
 
-- N exigido = 0,2 **(diverge)**: O milheto exige mais N e compete pelo nitrogênio com o milho seguinte. Mantido baixo porque a nota mede a adubação da própria cultura, e o milheto de cobertura não é adubado; a imobilização de N pela palha fica para a revisão agronômica. [carvalho_ct181_2018, p. 6 do PDF]
+- N exigido = 0,5: O milheto exige mais N e compete pelo nitrogênio com o milho seguinte. Antes 0,2; ajustado à fonte. [carvalho_ct181_2018, p. 6 do PDF]
 - Palha (t/ha) = 6: Após a soja: 8,5 t/ha no florescimento semeado em 25/3 (Santo Antônio de Goiás) e 3,6 t/ha semeado em 10/4 (Rio Verde). [pacheco_2011, p. 5 do PDF]
 - Palha (t/ha) = 6: Palhada de milheto com 7,1 t/ha de matéria seca. [coelho_circ111_2008, p. 2 do PDF]
 - Palha (t/ha) = 6: Milheto BR05 na entressafra do milho no DF, semeado mais tarde: 4,1 t/ha, a maior entre as coberturas do ensaio. [carvalho_ct181_2018, p. 3 do PDF]
@@ -105,8 +105,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ### Crotalária (spectabilis/ochroleuca) (`crotalaria`)
 
-- N deixado = 0,8 **(diverge)**: O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Mantido 0,8: a crotalária fixa N, mas a palha lenta o libera aos poucos. [carvalho_ct181_2018, p. 6 do PDF]
-- Palha (t/ha) = 6 **(diverge)**: Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Mantido 6 para a crotalária semeada logo após a soja, mais cedo; falta uma fonte para essa época. [carvalho_ct181_2018, p. 3 do PDF]
+- N deixado = 0,5: O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Antes 0,8; ajustado à fonte: deixa N, mas não o bastante para dispensar a adubação. [carvalho_ct181_2018, p. 6 do PDF]
+- Palha (t/ha) = 2: Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Antes 6; ajustado à fonte, a única medida para a crotalária nessa janela. [carvalho_ct181_2018, p. 3 do PDF]
 - Pratylenchus = 0: C. spectabilis, C. ochroleuca e C. juncea tiveram as menores populações na soja seguinte. [debiasi_2013, p. 2 do PDF]
 - Pratylenchus = 0: C. spectabilis como testemunha resistente: 17,5 espécimes/10 g de raízes. [fernandes_2015, p. 1 do PDF]
 - Pratylenchus = 0: A rotação da soja com crotalária deu a maior redução do nematoide. [asmus_2016, p. 7 do PDF]
@@ -127,7 +127,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Braquiária ruziziensis (consórcio) (`braquiaria`)
 
 - Palha (t/ha) = 7: Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha. [pacheco_2011, p. 5 do PDF]
-- Palha (t/ha) = 7 **(diverge)**: Na entressafra do milho no DF, mais seca, U. ruziziensis com 2,3 t/ha. Vale para a braquiária semeada tarde, não para a da safrinha após a soja. [carvalho_ct181_2018, p. 3 do PDF]
+- Palha (t/ha) = 7 **(diverge)**: Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha. Semeada tarde; a braquiária do catálogo vai após a soja, época que Pacheco et al. mediram. [carvalho_ct181_2018, p. 3 do PDF]
 - Pratylenchus = 0,9: B. ruziziensis e B. brizantha tiveram as maiores populações no bioensaio, acima do milho. [debiasi_2013, p. 2 do PDF]
 - Pratylenchus = 0,9 **(diverge)**: Forrageiras hospedaram o nematoide (230 espécimes/10 g) muito abaixo do milho (2372). Mantido alto porque o ensaio de campo em soja (Debiasi) mediu o efeito na cultura seguinte. [fernandes_2015, p. 1 do PDF]
 

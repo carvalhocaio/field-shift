@@ -21,7 +21,8 @@ SMAP = SoilWater(
 async def test_the_lab_species_decides_which_break_crop_feeds_the_nematode(
     demo_climate, demo_vegetation
 ) -> None:
-    """Corn multiplies the root-lesion nematode but not the cyst nematode."""
+    """Corn multiplies the root-lesion nematode but not the cyst nematode,
+    which multiplies on the summer soybean itself."""
     default = compare(
         CURRENT, demo_climate, demo_vegetation, Priorities(), Constraints()
     ).current
@@ -34,9 +35,19 @@ async def test_the_lab_species_decides_which_break_crop_feeds_the_nematode(
         nematodes=CYST,
     )
 
-    assert cyst.current.scores["pragas"] > default.scores["pragas"] + 0.2
     assert any("cisto (Heterodera glycines) 0.0" in e for e in cyst.current.evidence)
     assert any("cultivar resistente" in r for r in cyst.common_risks)
+    corn_summer = RotationSystem(verao="milho_verao", safrinha="crotalaria")
+    no_soy = compare(
+        corn_summer,
+        demo_climate,
+        demo_vegetation,
+        Priorities(),
+        Constraints(),
+        nematodes=CYST,
+    ).current
+    assert no_soy.scores["pragas"] > cyst.current.scores["pragas"] + 0.3
+    assert cyst.current.scores["pragas"] < default.scores["pragas"]
 
 
 async def test_a_confirmed_nematode_is_a_risk_even_if_not_a_priority(
