@@ -307,12 +307,14 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 33 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
-Gado de Corte) e água no ciclo das culturas de grão (FAO Irrigation and Drainage Paper 66). Nitrogênio, palha,
-sensibilidade a calor e geada, tolerância à seca, renda e forragem continuam estimativas. A fonte confirma a
-direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
+Hoje 60 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
+algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
+e o ensaio de Pacheco et al. em Goiás) e palha e nitrogênio do milho (Embrapa Milho e Sorgo). Feijão-caupi,
+gergelim, renda e forragem continuam estimativas, assim como a sensibilidade das plantas de cobertura, que a FAO
+não cobre. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
-A revisão mudou quatro valores que as fontes contradiziam:
+A revisão mudou seis valores que as fontes contradiziam:
 
 | Cultura | Valor | Antes | Agora | Por quê |
 |---|---|---|---|---|
@@ -320,10 +322,22 @@ A revisão mudou quatro valores que as fontes contradiziam:
 | Algodão (1ª e 2ª) | Pratylenchus | 0,4 | 0,7 | A Embrapa o lista, junto com o milho, entre as boas hospedeiras |
 | Nabo forrageiro | Meloidogyne | 0,6 | 0,2 | A Embrapa o indica para reduzir M. javanica e M. incognita |
 | Sorgo | Água no ciclo | 380 mm | 450 mm | A FAO dá de 450 a 750 mm para o sorgo de 110 a 130 dias |
+| Braquiária | Palha | 8 t/ha | 7 t/ha | A U. ruziziensis após a soja chegou a 6,2 e 7,0 t/ha em Goiás; 11 t/ha só com U. brizantha |
+| Nabo forrageiro | Palha | 3 t/ha | 2 t/ha | A Embrapa Cerrados mediu 1,9 t/ha na entressafra |
 
-Duas divergências ficaram registradas sem mudar o valor. O algodão é indicado contra M. javanica, mas hospeda
-M. incognita, e o laudo não separa as espécies de galha. Na braquiária, um ensaio de campo em soja a põe acima do
-milho, e um resumo de casa de vegetação a põe bem abaixo.
+Outras divergências ficaram registradas sem mudar o valor, e são o ponto de partida da revisão por agrônomo:
+
+- O algodão é indicado contra M. javanica, mas hospeda M. incognita, e o laudo não separa as espécies de galha.
+- Na braquiária, um ensaio de campo em soja a põe acima do milho como hospedeira de Pratylenchus, e um resumo de
+  casa de vegetação a põe bem abaixo.
+- A palha da soja medida pela Embrapa (5,4 t/ha) é maior que a do catálogo (3 t/ha); o valor menor foi mantido
+  porque essa palha se decompõe rápido.
+- Crotalária, sorgo e braquiária deram 2,3 a 2,8 t/ha de palha na entressafra do milho no DF, semeados tarde e
+  com pouca chuva. O catálogo usa a semeadura logo após a soja, mais cedo; para a crotalária ainda falta uma
+  fonte dessa época.
+- Milho depois da crotalária ainda precisa de N em cobertura, e o milheto compete pelo N com o milho seguinte. O
+  catálogo dá N deixado alto à crotalária e N exigido baixo ao milheto; a imobilização de N pela palha não entra
+  na nota.
 
 ## Exemplo de relatório
 
@@ -568,6 +582,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 22 | **Relatório 10/10** | Nada com a chuva diária do IMERG pela API do Giovanni: os 10 casos usaram a série diária, sem cair no IMERG mensal. | |
 | 23 | **Relatório 10/10** | Nada com a tendência da água subterrânea (GLDAS com o GRACE/GRACE-FO). A rubrica nova `agua_subterranea_regional`, no caso do oeste baiano, deu 1,0. No exemplo, o revisor deixava passar a falta da sugestão de conferir a outorga e o poço; ela entrou no checklist. | |
 | 24 | **Relatório 10/10** | Nada com o HLS de 30 m dentro do talhão. A rubrica nova `manchas_30m`, no caso do contorno em GeoJSON, deu 1,0: o relatório cita os 12,1 ha menos verdes na borda norte sem afirmar a causa. No talhão menor que um pixel do MODIS, o HLS deu 25 pixels do próprio talhão, e `ndvi_da_vizinhanca` seguiu em 1,0. | |
+| 25 | **Relatório 10/10** | Nada com 27 valores novos com fonte no catálogo (palha, nitrogênio e sensibilidades) e a palha da braquiária e do nabo forrageiro reduzidas. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -584,9 +599,9 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   derivados da própria climatologia e de culturas de inverno (trigo, aveia).
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 33 de 156 valores têm fonte publicada (hospedabilidade e água); palha,
-  nitrogênio e sensibilidades são estimativas. Nenhum valor passou por um agrônomo, e a Fundação MT
-  ainda não está entre as fontes.
+- **Catálogo parcialmente sustentado.** 60 de 156 valores têm fonte publicada. Feijão-caupi, gergelim, renda,
+  forragem e a sensibilidade das plantas de cobertura são estimativas. Nenhum valor passou por um agrônomo, e a
+  Fundação MT ainda não está entre as fontes.
 - **Dois anos, um efeito cruzado.** O plano de dois anos sempre parte da rotação atual, e só pragas passa de um
   ano para o outro: o nitrogênio deixado pela crotalária e a palha acumulada não beneficiam o ano seguinte.
 - **Resolução dos satélites.** Chuva e solo vêm do centro do talhão (IMERG ~10 km, SMAP 9 km, POWER ~50 km), e
@@ -626,7 +641,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 **4. Agronomia**
 - [x] Análise de solo e laudo nematológico informados pelo produtor
 - [x] Fonte de cada valor no catálogo, com estimativas marcadas (`make catalogo-fontes`)
-- [ ] Fontes para palha, nitrogênio e sensibilidades (Fundação MT, Embrapa Cerrados) e revisão por agrônomo
+- [x] Fontes para palha, nitrogênio e sensibilidades (Embrapa Cerrados, Embrapa Milho e Sorgo, FAO 66): 60 de 156 valores
+- [ ] Revisão por agrônomo, começando pelas divergências registradas, e fontes da Fundação MT
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
 - [ ] Calendário derivado da climatologia, para funcionar fora do Cerrado
 - [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)

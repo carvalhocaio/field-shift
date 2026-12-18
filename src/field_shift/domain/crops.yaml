@@ -57,6 +57,19 @@ sources:
     citation: "STEDUTO, P.; HSIAO, T. C.; FERERES, E.; RAES, D. Crop yield response to water. Roma: FAO, 2012. (FAO Irrigation and Drainage Paper, 66). Seção 3.4, Herbaceous crops."
     url: https://www.fao.org/4/i2800e/i2800e07.pdf
 
+  pacheco_2011:
+    citation: "PACHECO, L. P.; LEANDRO, W. M.; MACHADO, P. L. O. de A.; ASSIS, R. L. de; COBUCCI, T.; MADARI, B. E.; PETTER, F. A. Produção de fitomassa e acúmulo e liberação de nutrientes por plantas de cobertura na safrinha. Pesquisa Agropecuária Brasileira, Brasília, v. 46, n. 1, p. 17-25, 2011. (Ensaios em Santo Antônio de Goiás e Rio Verde, GO.)"
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/882280/1/pab46.pdf
+  carvalho_ct181_2018:
+    citation: "CARVALHO, A. M. de; OLIVEIRA, A. D. de; COSER, T. R.; GONÇALVES, A. D. M. de A.; MARCHÃO, R. L.; PULROLNIK, K.; SÁ, M. A. C. de. Plantas de cobertura do solo recomendadas para a entressafra de milho em Sistema Plantio Direto no cerrado. Planaltina, DF: Embrapa Cerrados, 2018. (Comunicado Técnico, 181)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1097400/1/CT181.pdf
+  coelho_circ78_2006:
+    citation: "COELHO, A. M. Nutrição e adubação do milho. Sete Lagoas: Embrapa Milho e Sorgo, 2006. (Circular Técnica, 78)."
+    url: https://www.infoteca.cnptia.embrapa.br/bitstream/doc/490410/1/Circ78.pdf
+  coelho_circ111_2008:
+    citation: "COELHO, A. M.; RESENDE, A. V. de. Exigências nutricionais e adubação do milho safrinha. Sete Lagoas: Embrapa Milho e Sorgo, 2008. (Circular Técnica, 111)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/491770/1/Circ111.pdf
+
 crops:
   soja:
     name: Soja
@@ -83,6 +96,12 @@ crops:
         - {source: asmus_2016, page: 9, stance: apoia, note: "Cultivo sucessivo de soja suscetível explica a alta frequência do nematoide no Cerrado."}
       heterodera_host:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "O NCS parasita as raízes da soja; controle por rotação com não hospedeiras e cultivar resistente."}
+      residue_t_ha:
+        - {source: coelho_circ111_2008, page: 2, stance: diverge, note: "Palhada de soja com 5,4 t/ha de matéria seca após a colheita (Marques et al., 2002). Mantido 3: um único ensaio, e a palhada da soja se decompõe rápido, então o valor menor evita superestimar a cobertura que ela deixa até a semeadura seguinte."}
+      n_supply:
+        - {source: coelho_circ78_2006, page: 5, stance: apoia, note: "Milho em sucessão ou rotação com soja: reduzir 20 kg de N/ha na adubação. Um crédito modesto, por isso 0,3."}
+      frost_sensitivity:
+        - {source: fao66_2012, page: 40, stance: apoia, note: "Muito sensível à geada na emergência e no enchimento de grãos."}
     notes:
       - "Hospedeira de Pratylenchus brachyurus e Heterodera glycines."
 
@@ -114,6 +133,15 @@ crops:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Indica milho resistente na rotação contra M. javanica e M. incognita: a hospedabilidade depende do híbrido."}
+      residue_t_ha:
+        - {source: coelho_circ111_2008, page: 2, stance: apoia, note: "Palhada de milho com 7,65 t/ha de matéria seca após a colheita dos grãos."}
+      n_demand:
+        - {source: coelho_circ111_2008, page: 2, stance: apoia, note: "Extrai 167 a 217 kg de N/ha para 8 a 10 t/ha de grãos, a maior demanda de N entre as culturas do catálogo."}
+        - {source: coelho_circ78_2006, page: 2, stance: apoia, note: "Absorveu 185 kg/ha de N para 9,2 t/ha de grãos: 138 kg exportados nos grãos e 47 kg na palhada."}
+      frost_sensitivity:
+        - {source: fao66_2012, page: 31, stance: apoia, note: "Cultura C4 de estação quente, sensível ao frio (temperatura base de 8 °C)."}
+      drought_tolerance:
+        - {source: fao66_2012, page: 30, stance: apoia, note: "Sensível à falta d'água em relação a outras culturas: ajusta-se pior que algodão e sorgo e não recupera a polinização perdida."}
     notes:
       - "Ocupa a janela de verão e atrasa a safrinha; mais comum em áreas com pecuária."
 
@@ -145,6 +173,10 @@ crops:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: diverge, note: "Indica algodão na rotação contra M. javanica, mas não contra M. incognita. O valor alto foi mantido porque o laudo não separa as espécies de galha: é o caso conservador (M. incognita)."}
+      frost_sensitivity:
+        - {source: fao66_2012, page: 66, stance: apoia, note: "Exige um longo período sem geada e temperaturas quentes."}
+      drought_tolerance:
+        - {source: fao66_2012, page: 30, stance: apoia, note: "Ajusta-se osmoticamente à falta d'água melhor que o milho."}
     notes:
       - "Ciclo longo ocupa verão e safrinha; destruição de soqueira obrigatória (bicudo)."
 
@@ -176,6 +208,14 @@ crops:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Indica milho resistente na rotação contra M. javanica e M. incognita: a hospedabilidade depende do híbrido."}
+      residue_t_ha:
+        - {source: coelho_circ78_2006, page: 5, stance: apoia, note: "Exemplo de cálculo com 7,0 t/ha de palhada para 7,1 t/ha de grãos: a palha acompanha a produtividade, menor na safrinha."}
+      n_demand:
+        - {source: coelho_circ111_2008, page: 2, stance: apoia, note: "Extrai 77 a 100 kg de N/ha para 4 a 6 t/ha de grãos, a faixa da safrinha, contra 167 a 217 kg para 8 a 10 t/ha."}
+      frost_sensitivity:
+        - {source: fao66_2012, page: 31, stance: apoia, note: "Cultura C4 de estação quente, sensível ao frio (temperatura base de 8 °C)."}
+      drought_tolerance:
+        - {source: fao66_2012, page: 30, stance: apoia, note: "Sensível à falta d'água em relação a outras culturas: ajusta-se pior que algodão e sorgo e não recupera a polinização perdida."}
     notes:
       - "Semeadura após o fim de fevereiro eleva muito o risco de falta d'água no enchimento."
 
@@ -207,6 +247,10 @@ crops:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: diverge, note: "Indica algodão na rotação contra M. javanica, mas não contra M. incognita. O valor alto foi mantido porque o laudo não separa as espécies de galha: é o caso conservador (M. incognita)."}
+      frost_sensitivity:
+        - {source: fao66_2012, page: 66, stance: apoia, note: "Exige um longo período sem geada e temperaturas quentes."}
+      drought_tolerance:
+        - {source: fao66_2012, page: 30, stance: apoia, note: "Ajusta-se osmoticamente à falta d'água melhor que o milho."}
     notes:
       - "Exige soja precoce colhida em janeiro; alto custo e capital de giro."
       - "Destruição de soqueira obrigatória (bicudo); pouca palha para o plantio direto."
@@ -238,6 +282,16 @@ crops:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Indica sorgo resistente na rotação contra M. javanica e M. incognita: a hospedabilidade depende do híbrido."}
+      drought_tolerance:
+        - {source: fao66_2012, page: 60, stance: apoia, note: "Considerado resistente à seca, principalmente em comparação ao milho; o perfilhamento compensa estresses curtos."}
+      heat_sensitivity:
+        - {source: fao66_2012, page: 61, stance: apoia, note: "A expansão foliar acompanha a temperatura até cerca de 34 °C; o pólen só fica inviável acima de 40 °C."}
+      frost_sensitivity:
+        - {source: fao66_2012, page: 61, stance: apoia, note: "A polinização pode falhar com noites abaixo de 12 a 15 °C na floração."}
+      n_demand:
+        - {source: fao66_2012, page: 61, stance: apoia, note: "8 t/ha de grãos retiram 120 kg de N, perto do milho por tonelada; o valor menor reflete a produtividade mais baixa do sorgo na safrinha."}
+      residue_t_ha:
+        - {source: carvalho_ct181_2018, page: 3, stance: diverge, note: "Sorgo BR 304 como cobertura na entressafra do milho no DF: 2,8 t/ha. Mantido 5 para o sorgo granífero de safrinha, semeado logo após a soja, com mais chuva."}
     notes:
       - "Opção para semeadura tardia, quando o milho safrinha já perde janela de chuva."
 
@@ -268,6 +322,12 @@ crops:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Indica milheto resistente na rotação contra M. javanica e M. incognita."}
+      residue_t_ha:
+        - {source: pacheco_2011, page: 5, stance: apoia, note: "Após a soja: 8,5 t/ha no florescimento semeado em 25/3 (Santo Antônio de Goiás) e 3,6 t/ha semeado em 10/4 (Rio Verde)."}
+        - {source: coelho_circ111_2008, page: 2, stance: apoia, note: "Palhada de milheto com 7,1 t/ha de matéria seca."}
+        - {source: carvalho_ct181_2018, page: 3, stance: apoia, note: "Milheto BR05 na entressafra do milho no DF, semeado mais tarde: 4,1 t/ha, a maior entre as coberturas do ensaio."}
+      n_demand:
+        - {source: carvalho_ct181_2018, page: 6, stance: diverge, note: "O milheto exige mais N e compete pelo nitrogênio com o milho seguinte. Mantido baixo porque a nota mede a adubação da própria cultura, e o milheto de cobertura não é adubado; a imobilização de N pela palha fica para a revisão agronômica."}
     notes:
       - "Hospeda Pratylenchus brachyurus menos que milho e braquiária; depende da cultivar (ADR 300 se comporta como resistente)."
 
@@ -296,6 +356,10 @@ crops:
         - {source: asmus_2016, page: 7, stance: apoia, note: "A rotação da soja com crotalária deu a maior redução do nematoide."}
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Crotalaria spectabilis contribui para reduzir M. javanica e M. incognita."}
+      residue_t_ha:
+        - {source: carvalho_ct181_2018, page: 3, stance: diverge, note: "Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Mantido 6 para a crotalária semeada logo após a soja, mais cedo; falta uma fonte para essa época."}
+      n_supply:
+        - {source: carvalho_ct181_2018, page: 6, stance: diverge, note: "O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Mantido 0,8: a crotalária fixa N, mas a palha lenta o libera aos poucos."}
     notes:
       - "Reduz populações de nematoides de galha e das lesões; renda só com venda de semente."
 
@@ -366,6 +430,8 @@ crops:
         - {source: embrapa_ct202_2024, page: 7, stance: apoia, note: "Girassol está na lista de hospedeiras de P. brachyurus."}
       heterodera_host:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
+      drought_tolerance:
+        - {source: fao66_2012, page: 79, stance: apoia, note: "Tido como tolerante à seca pela capacidade de extrair água do subsolo."}
     notes:
       - "Hospedeiro de mofo-branco (Sclerotinia), que também ataca a soja."
 
@@ -376,7 +442,7 @@ crops:
     water_need_mm: 250
     n_supply: 0.1
     n_demand: 0.2
-    residue_t_ha: 3
+    residue_t_ha: 2
     root: profundo
     heat_sensitivity: 0.6
     frost_sensitivity: 0.2
@@ -390,6 +456,8 @@ crops:
     refs:
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "O nabo-forrageiro contribui para reduzir M. javanica e M. incognita."}
+      residue_t_ha:
+        - {source: carvalho_ct181_2018, page: 3, stance: apoia, note: "Nabo-forrageiro na entressafra do milho no DF: 1,9 t/ha, com decomposição rápida (96 dias)."}
     notes:
       - "Raiz pivotante descompacta e recicla nutrientes; sofre com calor do Cerrado."
 
@@ -401,7 +469,7 @@ crops:
     water_need_mm: 300
     n_supply: 0.0
     n_demand: 0.2
-    residue_t_ha: 8
+    residue_t_ha: 7
     root: profundo
     heat_sensitivity: 0.1
     frost_sensitivity: 0.5
@@ -416,6 +484,9 @@ crops:
       nematode_host:
         - {source: debiasi_2013, page: 2, stance: apoia, note: "B. ruziziensis e B. brizantha tiveram as maiores populações no bioensaio, acima do milho."}
         - {source: fernandes_2015, page: 1, stance: diverge, note: "Forrageiras hospedaram o nematoide (230 espécimes/10 g) muito abaixo do milho (2372). Mantido alto porque o ensaio de campo em soja (Debiasi) mediu o efeito na cultura seguinte."}
+      residue_t_ha:
+        - {source: pacheco_2011, page: 5, stance: apoia, note: "Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha."}
+        - {source: carvalho_ct181_2018, page: 3, stance: diverge, note: "Na entressafra do milho no DF, mais seca, U. ruziziensis com 2,3 t/ha. Vale para a braquiária semeada tarde, não para a da safrinha após a soja."}
     notes:
       - "Mantém o solo coberto na seca e alimenta o gado (ILP); dessecar antes da soja."
       - "Multiplica Pratylenchus brachyurus: evitar onde a soja já sofre com ele."
