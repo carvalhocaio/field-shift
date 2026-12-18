@@ -41,6 +41,7 @@ from field_shift.domain.climate import (
     IMERG_DAILY_SOURCE,
     ClimateSummary,
     calendar_warning,
+    crop_calendar,
     summarize_climate,
     with_daily_rain,
     with_satellite_rain,
@@ -331,6 +332,7 @@ def build_workflow(
             "agua_subterranea": ctx.state.get("groundwater"),
             "comparacao": comparison.model_dump(mode="json"),
             "aviso_calendario": calendar_warning(climate),
+            "calendario": crop_calendar(climate).model_dump(mode="json"),
         }
         text = json.dumps(analysis, ensure_ascii=False)
         ctx.state["analysis_json"] = text
@@ -350,11 +352,17 @@ def build_workflow(
     )
 
 
+TROPIC_OF_CANCER = 23.44
+"""North of it winters are cold, not dry: the catalog's tropical crops and its
+rain-driven windows no longer describe the season."""
+
 NORTHERN_HEMISPHERE = (
-    "Por enquanto só comparo rotações no Cerrado brasileiro. O calendário que uso "
-    "(soja no verão chuvoso, safrinha até o começo da seca) não vale no "
-    "hemisfério norte, onde as estações são invertidas. Se tiver um talhão no "
-    "Cerrado, me diga onde fica."
+    "No hemisfério norte só comparo rotações na faixa tropical, até 23° N, como "
+    "as savanas de Roraima: lá a estação chuvosa marca o plantio, como no "
+    "Cerrado, só que seis meses depois. Mais ao norte o que limita o plantio é o "
+    "inverno frio, e as culturas e janelas que uso (soja no verão chuvoso, "
+    "safrinha até o começo da seca) não valem. Se tiver um talhão nos trópicos, "
+    "me diga onde fica."
 )
 
 
@@ -385,7 +393,7 @@ def profile_problem(profile: FieldProfile) -> str | None:
             f"Não reconheci {', '.join(unknown)} entre as culturas que sei avaliar. "
             "Pode me dizer de novo o que planta no verão e depois dele?"
         )
-    if profile.latitude >= 0:
+    if profile.latitude >= TROPIC_OF_CANCER:
         return NORTHERN_HEMISPHERE
     if profile.unknown_crops:
         return unknown_crops_question(profile.unknown_crops)
@@ -404,6 +412,7 @@ def _season(climate: ClimateSummary) -> dict | None:
     if season is None:
         return None
     return {
+        "media": season.mean_onset,
         "media_primeira_metade": season.early_mean_onset,
         "media_segunda_metade": season.recent_mean_onset,
         "deslocamento_dias": season.shift_days,

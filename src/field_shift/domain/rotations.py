@@ -18,6 +18,7 @@ from field_shift.domain.climate import (
     POWER_SOURCE,
     ClimateSummary,
     calendar_warning,
+    crop_calendar,
 )
 from field_shift.domain.crops import (
     Crop,
@@ -191,14 +192,25 @@ class Comparison(BaseModel):
     """Margin of each crop in the compared rotations, with price and cost source."""
 
 
-def occupied_months(system: RotationSystem) -> dict[str, list[int]]:
+def shifted(months: list[int], shift: int) -> list[int]:
+    """The same window moved by whole months, wrapping around the year."""
+    return [(m - 1 + shift) % 12 + 1 for m in months]
+
+
+def occupied_months(system: RotationSystem, shift: int = 0) -> dict[str, list[int]]:
+    """Months each crop holds the field, with the catalog's windows moved by
+    shift months (crop_calendar) to follow this point's rainy season."""
     catalog = load_catalog()
     slots = {
         Slot.VERAO: system.verao,
         Slot.SAFRINHA: system.safrinha,
         Slot.ENTRESSAFRA: system.entressafra,
     }
-    return {cid: catalog[cid].slots[slot] for slot, cid in slots.items() if cid}
+    return {
+        cid: shifted(catalog[cid].slots[slot], shift)
+        for slot, cid in slots.items()
+        if cid
+    }
 
 
 def conflict(system: RotationSystem) -> str | None:
@@ -287,7 +299,7 @@ def assess(
 ) -> RotationAssessment:
     catalog = load_catalog()
     crops = [catalog[c] for c in system.crop_ids()]
-    months = occupied_months(system)
+    months = occupied_months(system, crop_calendar(climate).shift_months)
     water = [
         crop_water(
             catalog[cid], ms, climate, after_first_crop=cid != system.verao, soil=soil
@@ -712,8 +724,18 @@ def compare(
             break
 
     warning = calendar_warning(climate)
+    calendar = crop_calendar(climate)
     gaps = [
         *([warning] if warning else []),
+        *(
+            [
+                f"Janelas de plantio ajustadas à chuva do ponto: {calendar.reason}. "
+                "Os meses de cada cultura nas evidências já estão deslocados; "
+                "confirmar com as datas de plantio da região."
+            ]
+            if calendar.shift_months and not warning
+            else []
+        ),
         *lab_gaps(nematodes, soil_test, soil),
         "Início das chuvas e veranicos vêm do NASA POWER, com grade de ~0,5° "
         "(~50 km): comparar com o pluviômetro da fazenda.",

@@ -193,6 +193,18 @@ async def test_a_northern_hemisphere_field_stops_before_the_nasa_data(
     assert run.outputs_of("climate") == []
 
 
+def test_the_northern_tropics_are_analysed() -> None:
+    from field_shift.agents.workflow import profile_problem
+    from field_shift.profile import FieldProfile
+
+    roraima = FieldProfile.model_validate(
+        PROFILE | {"latitude": 2.8, "longitude": -60.7}
+    )
+    assert profile_problem(roraima) is None
+    iowa = FieldProfile.model_validate(PROFILE | {"latitude": 42.03})
+    assert profile_problem(iowa) is not None
+
+
 async def test_without_daily_imerg_the_monthly_series_is_used(
     replay_settings: Settings, monkeypatch
 ) -> None:

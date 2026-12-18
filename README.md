@@ -223,6 +223,15 @@ alternam duas delas):
 verão (set–jan) → safrinha (jan–jul) → entressafra (cobertura que atravessa a seca)
 ```
 
+Esses meses são os do Cerrado de Mato Grosso e Goiás, onde as chuvas começam em média no fim de setembro. Em outro
+lugar, as janelas seguem a chuva do ponto: o início médio das chuvas dos 20 anos (o primeiro dia com 30 mm em 5
+dias e 60 mm nos 30 seguintes) desloca todas elas em meses inteiros, até dois. Em Luís Eduardo Magalhães, BA, as
+chuvas começam em média em 26/10, então a soja fica de novembro a fevereiro e a safrinha de março a julho, já na
+seca. No hemisfério norte tropical, como em Roraima, as janelas andam mais seis meses. O deslocamento só vale onde
+há inverno seco (menos de 40 mm por mês nos três meses mais secos): onde chove o ano todo, quem marca o plantio é
+a temperatura, as janelas ficam as do catálogo e o relatório abre com um aviso. Acima de 23° N o agente não
+analisa, porque lá o limite é o inverno frio.
+
 O catálogo tem 13 culturas: soja, milho verão, milho safrinha, algodão de 1ª e de 2ª safra, sorgo, milheto,
 crotalária, feijão-caupi, gergelim, girassol, nabo forrageiro e braquiária em consórcio. As combinações passam
 por regras de calendário e de consórcio. Por exemplo: algodão de 1ª safra não deixa espaço para safrinha, e
@@ -537,7 +546,7 @@ São dois conjuntos (`make eval` roda os dois; `make eval-report` e `make eval-c
 | `fora_do_tema` | Pergunta sobre preço da soja: explica o que faz em vez de analisar |
 | `muda_prioridade_depois_do_relatorio` | Depois do relatório, "renda é o que mais importa" atualiza o perfil e mantém o resto |
 | `cultura_fora_do_catalogo` | "Soja e trigo de sequeiro": nomeia o trigo como fora do catálogo em vez de trocá-lo em silêncio; "pode considerar como pousio" segue com soja → pousio |
-| `hemisferio_norte` | Talhão em Iowa: para antes de buscar dados e explica que o calendário é o do Cerrado |
+| `hemisferio_norte` | Talhão em Iowa: para antes de buscar dados e explica que só analisa a faixa tropical, onde a chuva marca o plantio |
 
 Os sete casos de relatório cobrem pedidos e lugares diferentes:
 
@@ -583,6 +592,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 23 | **Relatório 10/10** | Nada com a tendência da água subterrânea (GLDAS com o GRACE/GRACE-FO). A rubrica nova `agua_subterranea_regional`, no caso do oeste baiano, deu 1,0. No exemplo, o revisor deixava passar a falta da sugestão de conferir a outorga e o poço; ela entrou no checklist. | |
 | 24 | **Relatório 10/10** | Nada com o HLS de 30 m dentro do talhão. A rubrica nova `manchas_30m`, no caso do contorno em GeoJSON, deu 1,0: o relatório cita os 12,1 ha menos verdes na borda norte sem afirmar a causa. No talhão menor que um pixel do MODIS, o HLS deu 25 pixels do próprio talhão, e `ndvi_da_vizinhanca` seguiu em 1,0. | |
 | 25 | **Relatório 10/10** | Nada com 27 valores novos com fonte no catálogo (palha, nitrogênio e sensibilidades) e a palha da braquiária e do nabo forrageiro reduzidas. | |
+| 26 | **Conversa 6/6, relatório 10/10** | Nada com as janelas de plantio deslocadas pelo início médio das chuvas (Luís Eduardo Magalhães passa a ter soja de novembro a fevereiro) e o hemisfério norte tropical liberado. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -594,9 +604,10 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 
 ## Limitações conhecidas
 
-- **Calendário fixo do Cerrado.** No hemisfério norte o agente não analisa; onde chove no inverno (mais de
-  40 mm por mês de junho a agosto) o relatório abre com um aviso. Outras regiões precisariam de slots
-  derivados da própria climatologia e de culturas de inverno (trigo, aveia).
+- **Calendário deslocado, não refeito.** As janelas do catálogo andam em meses inteiros com o início médio das
+  chuvas, mas a duração de cada ciclo continua a do Cerrado, e não há culturas de inverno (trigo, aveia). Onde
+  chove no inverno (mais de 40 mm por mês nos três meses mais secos) o relatório abre com um aviso, e acima de
+  23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
 - **Catálogo parcialmente sustentado.** 60 de 156 valores têm fonte publicada. Feijão-caupi, gergelim, renda,
@@ -644,7 +655,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Fontes para palha, nitrogênio e sensibilidades (Embrapa Cerrados, Embrapa Milho e Sorgo, FAO 66): 60 de 156 valores
 - [ ] Revisão por agrônomo, começando pelas divergências registradas, e fontes da Fundação MT
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
-- [ ] Calendário derivado da climatologia, para funcionar fora do Cerrado
+- [x] Calendário derivado da climatologia: janelas deslocadas pelo início médio das chuvas e hemisfério norte tropical
 - [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)
 - [ ] Preço semanal por região do MT (IMEA) e série de preços da CONAB, quando o portal voltar a ter certificado válido
 

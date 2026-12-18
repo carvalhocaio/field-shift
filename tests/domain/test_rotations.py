@@ -233,7 +233,7 @@ async def test_a_wet_winter_puts_the_calendar_warning_first(
     wet = demo_climate.model_copy(
         update={
             "months": [
-                m.model_copy(update={"rain_mm": 120.0}) if m.month in (6, 7, 8) else m
+                m.model_copy(update={"rain_mm": max(m.rain_mm, 120.0)})
                 for m in demo_climate.months
             ]
         }
@@ -361,3 +361,21 @@ async def test_without_margins_income_stays_the_catalog_index(demo_climate) -> N
     assert result.current.margin_r_ha is None
     assert result.economics == []
     assert any("índice relativo" in gap for gap in result.data_gaps)
+
+
+async def test_a_late_rainy_season_moves_every_crop_window(
+    demo_climate, demo_vegetation
+) -> None:
+    from field_shift.domain.rotations import occupied_months, shifted
+
+    assert shifted([11, 12, 1], 2) == [1, 2, 3]
+    season = demo_climate.rainy_season.model_copy(update={"mean_offset_days": 72})
+    late = demo_climate.model_copy(update={"rainy_season": season})
+
+    result = compare(CURRENT, late, demo_vegetation, Priorities(), Constraints())
+
+    expected = occupied_months(CURRENT, 1)
+    assert [w.months for w in result.current.water] == list(expected.values())
+    assert any("atrasadas em 1 mês" in g for g in result.data_gaps)
+    plain = compare(CURRENT, demo_climate, demo_vegetation, Priorities(), Constraints())
+    assert not any("Janelas de plantio" in g for g in plain.data_gaps)

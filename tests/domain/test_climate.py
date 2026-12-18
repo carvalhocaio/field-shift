@@ -90,6 +90,57 @@ async def test_the_cerrado_calendar_holds_only_with_a_dry_winter(demo_climate) -
     assert "hemisfério norte" in calendar_warning(north)
 
 
+def _onset_moved(climate, days: float):
+    season = climate.rainy_season.model_copy(update={"mean_offset_days": days})
+    return climate.model_copy(update={"rainy_season": season})
+
+
+async def test_the_catalog_windows_follow_the_mean_start_of_the_rains(
+    demo_climate,
+) -> None:
+    from field_shift.domain.climate import crop_calendar
+
+    assert demo_climate.rainy_season.mean_offset_days < 60
+    assert crop_calendar(demo_climate).shift_months == 0
+    # Western Bahia: the rains start around Oct 26, a month after Mato Grosso.
+    late = crop_calendar(_onset_moved(demo_climate, 72))
+    assert late.shift_months == 1
+    assert "atrasadas em 1 mês" in late.reason
+    assert crop_calendar(_onset_moved(demo_climate, 200)).shift_months == 2
+
+
+async def test_a_wet_winter_keeps_the_catalog_windows(demo_climate) -> None:
+    from field_shift.domain.climate import crop_calendar
+
+    wet = _onset_moved(demo_climate, 72).model_copy(
+        update={
+            "months": [
+                m.model_copy(update={"rain_mm": max(m.rain_mm, 120.0)})
+                for m in demo_climate.months
+            ]
+        }
+    )
+    assert crop_calendar(wet).shift_months == 0
+
+
+async def test_the_northern_hemisphere_moves_the_windows_six_months(
+    demo_climate,
+) -> None:
+    from field_shift.domain.climate import calendar_warning, crop_calendar
+
+    mirrored = demo_climate.model_copy(
+        update={
+            "latitude": 12.8,
+            "months": [
+                demo_climate.month((m + 5) % 12 + 1).model_copy(update={"month": m})
+                for m in range(1, 13)
+            ],
+        }
+    )
+    assert crop_calendar(mirrored).shift_months == 6
+    assert "6 meses" in calendar_warning(mirrored)
+
+
 async def test_daily_imerg_moves_the_daily_indicators_too(replay_settings) -> None:
     from field_shift.data.http import JsonClient
     from field_shift.data.imerg import fetch_daily_rain

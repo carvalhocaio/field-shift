@@ -121,6 +121,11 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    (~50 km), e, se clima.power_annual_rain_mm existir, compare as duas médias
    anuais em uma frase. Com IMERG diário, o início das chuvas e os veranicos
    também vêm dele; com IMERG mensal, eles vêm do NASA POWER, e diga isso.
+   Se calendario.shift_months não for 0 e aviso_calendario for null, diga em
+   uma frase que as janelas de plantio foram ajustadas à chuva do ponto
+   (calendario.reason, com a data média de início das chuvas) e que os meses
+   de cada cultura na comparação já estão deslocados; peça para conferir com
+   as datas de plantio da região.
    Se "solo" não for null, diga em uma frase quanta água o solo ainda guarda
    para a safrinha quando as chuvas acabam (média e ano mais seco, de
    solo.readily_available_mm e solo.driest_year_mm), medida pelo
@@ -232,6 +237,9 @@ estava certo; corrigir não é resumir. Verifique:
   hectares e a parte do talhão com os números dos dados, diz que o HLS tem
   pixels de 30 m e não afirma a causa da mancha; se manchas for null, o texto
   não fala de manchas de 30 m.
+- Se calendario.shift_months não for 0 e aviso_calendario for null, o texto diz
+  que as janelas de plantio foram ajustadas à data média de início das chuvas
+  do ponto, com essa data.
 - Se agua_subterranea não for null, o texto dá a tendência com os números dos
   dados, diz que vem do GRACE/GRACE-FO combinado com um modelo e que vale para
   a região, não para o poço do talhão, e não a usa para mudar notas. Se

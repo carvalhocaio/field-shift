@@ -14,6 +14,14 @@ ONSET_WINDOW_DAYS = 5
 ONSET_MIN_MM = 30.0
 ONSET_FOLLOW_DAYS = 30
 ONSET_FOLLOW_MIN_MM = 60.0
+DRY_WINTER_MM = 40.0
+CATALOG_ONSET_OFFSET_DAYS = 45.0
+"""Mean rainy-season onset, in days after the search start (Aug 15 south), where
+the catalog's calendar was written: about Sep 29, as in Sorriso and Rio Verde."""
+MONTH_DAYS = 30.4
+MAX_CALENDAR_SHIFT = 2
+"""Months the windows may move away from the catalog's; further than that the
+crops themselves, not only their dates, would have to change."""
 
 
 class DailyWeather(BaseModel):
@@ -38,6 +46,9 @@ class SeasonTrend(BaseModel):
     """How the start of the rainy season moved over the record."""
 
     onset_by_year: dict[int, date]
+    mean_onset: str
+    mean_offset_days: float
+    """Mean onset, in days after the search start (Aug 15 south, Feb 15 north)."""
     early_mean_onset: str
     recent_mean_onset: str
     shift_days: float
@@ -170,14 +181,13 @@ def _mean_wet_season_dry_spell(days: list[DailyWeather]) -> float:
 def _rainy_season_trend(
     days: list[DailyWeather], latitude: float
 ) -> SeasonTrend | None:
-    """Onset: first day from Aug 15 with >= 30 mm in 5 days and >= 60 mm in the
-    following 30 days. Southern hemisphere (Cerrado calendar) only."""
-    if latitude >= 0:
-        return None
+    """Onset: first day from Aug 15 (Feb 15 in the northern hemisphere) with
+    >= 30 mm in 5 days and >= 60 mm in the following 30 days."""
+    start_month = _search_start_month(latitude)
     rain = {d.day: d.rain_mm for d in days}
     onsets: dict[int, date] = {}
     for year in sorted({d.day.year for d in days}):
-        start = date(year, 8, 15)
+        start = date(year, start_month, 15)
         for offset in range(0, 150):
             day = start + timedelta(days=offset)
             window = [
@@ -198,19 +208,105 @@ def _rainy_season_trend(
     half = len(years) // 2
 
     def mean_offset(ys: list[int]) -> float:
-        return fmean((onsets[y] - date(y, 8, 15)).days for y in ys)
+        return fmean((onsets[y] - date(y, start_month, 15)).days for y in ys)
 
     early, recent = mean_offset(years[:half]), mean_offset(years[half:])
+    overall = mean_offset(years)
     return SeasonTrend(
         onset_by_year=onsets,
-        early_mean_onset=_as_day_month(early),
-        recent_mean_onset=_as_day_month(recent),
+        mean_onset=_as_day_month(overall, start_month),
+        mean_offset_days=round(overall, 1),
+        early_mean_onset=_as_day_month(early, start_month),
+        recent_mean_onset=_as_day_month(recent, start_month),
         shift_days=round(recent - early, 1),
     )
 
 
-def _as_day_month(offset_days: float) -> str:
-    return (date(2001, 8, 15) + timedelta(days=round(offset_days))).strftime("%d/%m")
+def _search_start_month(latitude: float) -> int:
+    return 8 if latitude < 0 else 2
+
+
+def _as_day_month(offset_days: float, start_month: int = 8) -> str:
+    start = date(2001, start_month, 15)
+    return (start + timedelta(days=round(offset_days))).strftime("%d/%m")
+
+
+MONTH_NAMES = (
+    "janeiro",
+    "fevereiro",
+    "março",
+    "abril",
+    "maio",
+    "junho",
+    "julho",
+    "agosto",
+    "setembro",
+    "outubro",
+    "novembro",
+    "dezembro",
+)
+
+
+def dry_season(climate: ClimateSummary) -> list[int]:
+    """The three consecutive months with the least rain, which the catalog's
+    calendar expects to be the dry winter fallow (June to August in the Cerrado)."""
+    runs = [[(start + i - 1) % 12 + 1 for i in range(3)] for start in range(1, 13)]
+    return min(runs, key=lambda run: sum(climate.month(m).rain_mm for m in run))
+
+
+class CropCalendar(BaseModel):
+    """How far the catalog's sowing windows move to fit this point's rains."""
+
+    shift_months: int
+    """Added to every month of the catalog's windows (6 = other hemisphere)."""
+    mean_onset: str | None
+    """Mean rainy-season onset that set the shift, or None when it did not."""
+    reason: str
+
+
+def crop_calendar(climate: ClimateSummary) -> CropCalendar:
+    """Moves the catalog's Cerrado windows with the mean start of the rains.
+
+    The catalog's windows start with the rains of late September. Where the dry
+    winter holds, each month of delay in the mean onset delays every window by a
+    month (up to MAX_CALENDAR_SHIFT); in the northern hemisphere the seasons are
+    six months apart. Where it rains in winter the season is not set by the rain,
+    so the windows stay and calendar_warning says so."""
+    north = climate.latitude >= 0
+    base = 6 if north else 0
+    winter = fmean(climate.month(m).rain_mm for m in dry_season(climate))
+    season = climate.rainy_season
+    if winter >= DRY_WINTER_MM:
+        return CropCalendar(
+            shift_months=base,
+            mean_onset=None,
+            reason="inverno chuvoso: a época de plantio não é marcada pela chuva",
+        )
+    if season is None:
+        return CropCalendar(
+            shift_months=base,
+            mean_onset=None,
+            reason="sem início das chuvas estimado: janelas do catálogo"
+            + (" deslocadas em 6 meses (hemisfério norte)" if north else ""),
+        )
+    delay = round((season.mean_offset_days - CATALOG_ONSET_OFFSET_DAYS) / MONTH_DAYS)
+    delay = max(-MAX_CALENDAR_SHIFT, min(MAX_CALENDAR_SHIFT, delay))
+    if delay == 0:
+        what = "as janelas do catálogo valem"
+    else:
+        what = (
+            f"as janelas do catálogo foram {'atrasadas' if delay > 0 else 'adiantadas'}"
+            f" em {abs(delay)} {'mês' if abs(delay) == 1 else 'meses'}"
+        )
+    return CropCalendar(
+        shift_months=base + delay,
+        mean_onset=season.mean_onset,
+        reason=(
+            f"chuvas começam em média em {season.mean_onset}, contra o fim de "
+            f"setembro do calendário do catálogo: {what}"
+            + (", além dos 6 meses do hemisfério norte" if north else "")
+        ),
+    )
 
 
 def with_daily_rain(
@@ -276,26 +372,34 @@ def with_satellite_rain(
     )
 
 
-DRY_WINTER_MM = 40.0
 """Mean June-August rain below which a point has the Cerrado's dry winter.
 Recorded Cerrado fields get 4 to 14 mm a month in those months."""
 
 
 def calendar_warning(climate: ClimateSummary) -> str | None:
     """Why the catalog's Cerrado calendar (rainy summer, safrinha until the
-    dry season, dry winter fallow) may not hold here, or None if it does."""
-    if climate.latitude >= 0:
-        return (
-            "O ponto fica no hemisfério norte, onde as estações são invertidas: "
-            "o calendário do catálogo, que é o do Cerrado, não vale aqui."
-        )
-    winter = fmean(climate.month(m).rain_mm for m in (6, 7, 8))
+    dry season, dry winter fallow) may not hold here even after crop_calendar
+    moved its windows, or None if it does."""
+    north = climate.latitude >= 0
+    winter = fmean(climate.month(m).rain_mm for m in dry_season(climate))
     if winter < DRY_WINTER_MM:
-        return None
+        if not north:
+            return None
+        return (
+            "O ponto fica no hemisfério norte, onde as estações são invertidas: as "
+            "janelas de plantio do catálogo, que é do Cerrado, foram deslocadas em "
+            "6 meses pelo início das chuvas, mas as cultivares, os nematoides e a "
+            "renda do catálogo continuam sendo os do Brasil. Use a comparação com "
+            "cautela."
+        )
+    driest = dry_season(climate)
+    months = f"{MONTH_NAMES[driest[0] - 1]} a {MONTH_NAMES[driest[-1] - 1]}"
     return (
-        "O catálogo usa o calendário do Cerrado: verão chuvoso e inverno seco, com "
-        f"menos de {DRY_WINTER_MM:.0f} mm por mês de junho a agosto. Aqui chovem "
-        f"{winter:.0f} mm por mês nesses meses, então as janelas de plantio e o "
+        ("O ponto fica no hemisfério norte. " if north else "")
+        + "O catálogo usa o calendário do Cerrado: verão chuvoso e inverno seco, com "
+        f"menos de {DRY_WINTER_MM:.0f} mm por mês nos três meses mais secos. Aqui "
+        f"chovem {winter:.0f} mm por mês mesmo nos mais secos ({months}), "
+        "então as janelas de plantio e o "
         "pousio de inverno podem ser outros, e culturas de inverno (trigo, aveia) "
         "não estão no catálogo. Use a comparação com cautela."
     )
