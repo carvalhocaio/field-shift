@@ -196,13 +196,20 @@ diz onde caminhar primeiro. A primeira leitura de um talhão leva cerca de 2 min
 validar o token e depois responde em ~1 s com o cookie da sessão, e mais de 6 cenas em paralelo só o deixam mais
 lento. Depois, a janela de NDVI de cada cena fica gravada (não os bytes da imagem).
 
-**Desenhar o talhão no mapa.** `make mapa` abre uma página local com imagem de satélite. O produtor vai até a
-fazenda, desenha o talhão (polígono ou retângulo) e copia um texto pronto para colar na conversa, com o contorno em
-GeoJSON. A página mostra a área, o centro e, como pontos amarelos, os pixels de 250 m do NDVI que caem dentro do
+**Mapa e conversa na mesma página.** `make mapa` abre uma página local com imagem de satélite de um lado e a
+conversa com o agente do outro. O produtor vai até a fazenda, desenha o talhão (polígono ou retângulo) e escreve o
+que planta: o contorno em GeoJSON vai junto com a mensagem, sem copiar e colar. A página mostra a área, o centro e, como pontos amarelos, os pixels de 250 m do NDVI que caem dentro do
 contorno. Assim dá para ver, antes da análise, se o desenho pegou reserva, sede ou estrada. Ela também avisa quando
 o talhão é menor que um pixel ou passa de 10 km do centro. A conta é feita pelo mesmo código do agente: a grade
 global do MODIS é calculada localmente, sem chamar a NASA, e um teste confere que ela é a mesma que o serviço da
 ORNL devolve. A página usa Leaflet e Leaflet-Geoman (jsDelivr, com hash de integridade) e imagens da Esri.
+
+Enquanto o agente trabalha, a página mostra cada etapa assim que ela começa (clima, vegetação, solo, água
+subterrânea, comparação, relatório, revisão). O servidor roda um turno do agente por mensagem e devolve uma linha
+JSON por etapa e, no fim, a resposta. A resposta aparece formatada: títulos, listas e tabelas, com o HTML do texto
+escapado antes. A conversa fica no mesmo banco do `make chat`, então aparece no `make sessoes` e pode ser retomada
+no terminal com `make retomar`. O navegador guarda o id da sessão e o histórico, e o botão "Nova conversa" começa
+outra. A página precisa da chave do Gemini no `.env`, como o `make chat`.
 
 Duas checagens usam o satélite contra o que o produtor declarou:
 
@@ -433,7 +440,7 @@ make web
 | `make lint` / `make format` | Ruff |
 | `make demo` | Roda o talhão de exemplo com o Gemini |
 | `make chat` | Conversa com o agente no terminal (vários turnos, guardada como as sessões do `adk web`) |
-| `make mapa` | Abre um mapa de satélite local para desenhar o talhão e copiar o contorno para a conversa |
+| `make mapa` | Abre uma página local com o mapa de satélite para desenhar o talhão e a conversa com o agente |
 | `make retomar` | Retoma a conversa mais recente, do terminal ou do `adk web` (`--chat --resume ID` para outra) |
 | `make sessoes` | Lista as conversas guardadas, com data e talhão |
 | `make web` | Abre a Dev UI do ADK |
@@ -471,8 +478,9 @@ src/field_shift/
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
 ├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
 ├── map/
-│   ├── server.py         # página local para desenhar o talhão (make mapa)
-│   └── index.html        # mapa de satélite com Leaflet-Geoman
+│   ├── server.py         # página local com mapa e conversa (make mapa)
+│   ├── conversation.py   # roda os turnos do agente para a página
+│   └── index.html        # mapa de satélite (Leaflet-Geoman) e conversa
 ├── agents/
 │   ├── workflow.py       # o grafo (Workflow + JoinNode)
 │   ├── prompts.py        # intake, strategist, reviewer
@@ -679,7 +687,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [ ] Preço por região do MT: o IMEA não publica a série para download, e a da CONAB por município parou em 2025
 
 **5. Produto**
-- [ ] Interface própria com o mapa e a conversa na mesma página, sem copiar e colar
+- [x] Interface própria com o mapa e a conversa na mesma página, sem copiar e colar (`make mapa`)
 - [ ] Deploy (Cloud Run ou Vertex AI Agent Engine)
 
 ---

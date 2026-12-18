@@ -1,8 +1,10 @@
-"""Serves the field-drawing page on localhost.
+"""Serves the field-drawing page and the conversation with the agent on localhost.
 
 The page sends the drawn polygon to /api/talhao; the answer (area, MODIS
-pixels inside, the text to paste into the conversation) comes from the same
-geometry the agent uses, so the page and the report never disagree.
+pixels inside, the text that goes into the conversation) comes from the same
+geometry the agent uses, so the page and the report never disagree. Messages
+go to /api/conversa, which runs one turn of the agent and streams, one JSON
+object per line, each step as it starts and then the reply.
 
 `python -m field_shift.map.server` (or `make mapa`) starts it.
 """
@@ -14,6 +16,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from typing import Any
 
+from dotenv import load_dotenv
+
 from field_shift.domain.field import (
     area_ha,
     centroid,
@@ -21,11 +25,15 @@ from field_shift.domain.field import (
     modis_pixels_inside,
 )
 from field_shift.domain.vegetation import MODIS_PIXEL_HA
+from field_shift.map.conversation import AgentBridge, Failure, Reply, Step
+from field_shift.settings import REPO_ROOT
 
 HOST = "127.0.0.1"
 PORT = 8765
 MAX_BODY_BYTES = 1_000_000
 MAX_VERTICES = 2_000
+MAX_MESSAGE_CHARS = 200_000
+"""A long outline in GeoJSON fits; a pasted book does not."""
 MAX_HALF_KM = 10
 """The NDVI grid asked of the ORNL service stops 10 km from the centre."""
 
@@ -78,6 +86,9 @@ def describe_boundary(ring_lon_lat: list[list[float]]) -> dict[str, Any]:
 
 
 class Handler(BaseHTTPRequestHandler):
+    bridge: AgentBridge | None = None
+    """Set by serve(); built on first use otherwise."""
+
     def do_GET(self) -> None:
         if self.path not in ("/", "/index.html"):
             self.send_error(HTTPStatus.NOT_FOUND)
@@ -86,25 +97,68 @@ class Handler(BaseHTTPRequestHandler):
         self._send(HTTPStatus.OK, page, "text/html; charset=utf-8")
 
     def do_POST(self) -> None:
-        if self.path != "/api/talhao":
+        if self.path not in ("/api/talhao", "/api/conversa"):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         length = int(self.headers.get("Content-Length") or 0)
         if length > MAX_BODY_BYTES:
             self._json(
-                HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "contorno grande demais"}
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE, {"error": "pedido grande demais"}
             )
             return
         try:
             body = json.loads(self.rfile.read(length))
         except ValueError:
-            self._json(HTTPStatus.BAD_REQUEST, {"error": "o contorno não é GeoJSON"})
+            error = (
+                "o contorno não é GeoJSON"
+                if self.path == "/api/talhao"
+                else "o pedido não é JSON"
+            )
+            self._json(HTTPStatus.BAD_REQUEST, {"error": error})
+            return
+        if self.path == "/api/conversa":
+            self._conversation(body)
             return
         try:
             ring = body["coordinates"][0]
             self._json(HTTPStatus.OK, describe_boundary(ring))
         except (ValueError, KeyError, IndexError, TypeError) as error:
             self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+
+    def _conversation(self, body: object) -> None:
+        message = body.get("mensagem") if isinstance(body, dict) else None
+        session_id = body.get("sessao") if isinstance(body, dict) else None
+        if not isinstance(message, str) or not message.strip():
+            self._json(HTTPStatus.BAD_REQUEST, {"error": "mensagem vazia"})
+            return
+        if len(message) > MAX_MESSAGE_CHARS:
+            self._json(HTTPStatus.BAD_REQUEST, {"error": "mensagem longa demais"})
+            return
+        if session_id is not None and not isinstance(session_id, str):
+            self._json(HTTPStatus.BAD_REQUEST, {"error": "sessão inválida"})
+            return
+        bridge = Handler.bridge = Handler.bridge or AgentBridge()
+        # No Content-Length: the stream ends when the connection closes.
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", "application/x-ndjson; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
+        for event in bridge.turn(message.strip(), session_id or None):
+            if isinstance(event, Step):
+                line = {"etapa": event.name}
+            elif isinstance(event, Reply):
+                line = {"resposta": event.text, "sessao": event.session_id}
+            else:
+                assert isinstance(event, Failure)
+                line = {"erro": event.message}
+            try:
+                self.wfile.write(json.dumps(line, ensure_ascii=False).encode() + b"\n")
+                self.wfile.flush()
+            except (BrokenPipeError, ConnectionResetError):
+                # The page was closed: the turn still finishes and is stored in
+                # the session, it just has no one to show it to.
+                break
+        self.close_connection = True
 
     def _json(self, status: HTTPStatus, payload: dict) -> None:
         self._send(status, json.dumps(payload).encode(), "application/json")
@@ -121,9 +175,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def serve(port: int = PORT, open_browser: bool = True) -> None:
+    # The Gemini client reads GOOGLE_API_KEY from the process environment.
+    load_dotenv(REPO_ROOT / ".env")
+    Handler.bridge = AgentBridge()
     server = ThreadingHTTPServer((HOST, port), Handler)
     url = f"http://{HOST}:{port}/"
-    print(f"Mapa do talhão em {url} (Ctrl-C para sair)")
+    print(f"Mapa do talhão e conversa com o agente em {url} (Ctrl-C para sair)")
     if open_browser:
         webbrowser.open(url)
     try:

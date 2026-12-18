@@ -28,6 +28,7 @@ htmlcov/
 .adk/
 
 # IDE / Editor files
+.claude/launch.json
 .idea/
 .vscode/
 *.swp

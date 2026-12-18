@@ -10,6 +10,7 @@ and `--sessions` lists them.
 import argparse
 import asyncio
 import sys
+from collections.abc import Callable
 from datetime import datetime
 
 from dotenv import load_dotenv
@@ -82,7 +83,10 @@ class Chat:
     def session_id(self) -> str | None:
         return self._session_id
 
-    async def send(self, message: str) -> str:
+    async def send(
+        self, message: str, on_step: Callable[[str], None] | None = None
+    ) -> str:
+        """Runs one turn; on_step hears each graph node as it starts."""
         if self._session_id is None:
             session = await self._service.create_session(
                 app_name=APP_NAME, user_id=self._user_id
@@ -95,6 +99,8 @@ class Chat:
         ):
             if event.node_info and event.node_info.name:
                 print(f"· {event.node_info.name}", file=sys.stderr)
+                if on_step:
+                    on_step(event.node_info.name)
             if event.content and event.is_final_response():
                 reply = "".join(p.text or "" for p in event.content.parts or [])
         await self._log_profile()

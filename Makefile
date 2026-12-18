@@ -26,7 +26,7 @@ demo: ## Runs the demo field (Lucas do Rio Verde, MT) end to end with Gemini
 chat: ## Talks to the agent in the terminal (multi-turn, stored like adk web sessions)
 	@uv run python -m field_shift.cli --chat
 
-mapa: ## Opens a local satellite map to draw the field and copy its outline
+mapa: ## Opens a local page with the satellite map and the conversation with the agent
 	@uv run python -m field_shift.map.server
 
 retomar: ## Picks up the most recent conversation (terminal or adk web)

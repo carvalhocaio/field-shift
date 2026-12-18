@@ -97,3 +97,28 @@ def test_the_server_serves_the_page_and_measures_the_field(server: str) -> None:
         {"error": "o contorno não é GeoJSON"},
     )
     assert _post(f"{server}/api/talhao", b'{"coordinates": [[[1, 2]]]}')[0] == 400
+
+
+def test_the_conversation_streams_the_steps_and_the_reply(
+    server: str, replay_settings
+) -> None:
+    from google.adk.sessions import InMemorySessionService
+
+    from field_shift.agents.workflow import build_workflow
+    from field_shift.map.conversation import AgentBridge
+    from tests.workflow.test_workflow import PROFILE, READY, _models
+
+    workflow = build_workflow(replay_settings, _models([READY], [PROFILE]))
+    Handler.bridge = AgentBridge(InMemorySessionService(), workflow)
+    try:
+        body = json.dumps({"mensagem": "Planto soja e milho..."}).encode()
+        request = urllib.request.Request(f"{server}/api/conversa", data=body)
+        with urllib.request.urlopen(request) as response:
+            lines = [json.loads(line) for line in response.read().splitlines()]
+    finally:
+        Handler.bridge = None
+
+    steps = [line["etapa"] for line in lines if "etapa" in line]
+    assert "climate" in steps and "reviewer" in steps
+    assert lines[-1]["resposta"] == "relatório 1" and lines[-1]["sessao"]
+    assert _post(f"{server}/api/conversa", b'{"mensagem": " "}')[0] == 400
