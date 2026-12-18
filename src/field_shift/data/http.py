@@ -4,6 +4,7 @@ import asyncio
 import hashlib
 import json
 import random
+from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlencode
@@ -94,6 +95,27 @@ class JsonClient:
             headers=headers or {},
             follow_redirects=True,
         )
+
+    async def computed(
+        self,
+        key_url: str,
+        params: dict[str, Any],
+        produce: Callable[[], Awaitable[Any]],
+    ) -> Any:
+        """Records what `produce` derives from many requests (a window cut
+        from a large raster) under a made-up URL, instead of the raw bytes."""
+        path = fixture_path(self._settings.fixtures_dir, key_url, params)
+        if path.exists():
+            return json.loads(path.read_text())
+        if self._settings.data_mode is DataMode.REPLAY:
+            raise FixtureMissingError(f"no recording for {key_url} {params} ({path})")
+        payload = await produce()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload, separators=(",", ":")))
+        return payload
+
+    def is_computed(self, key_url: str, params: dict[str, Any]) -> bool:
+        return fixture_path(self._settings.fixtures_dir, key_url, params).exists()
 
     def is_recorded(self, url: str) -> bool:
         path = fixture_path(self._settings.fixtures_dir, url, {}, suffix=".txt")

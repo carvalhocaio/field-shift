@@ -4,7 +4,7 @@
                                 └ pronto → extract (LLM) → check ─ perguntar → ask
                                                                  └ pronto → analyze
     analyze ─┬─ climate (NASA POWER + GPM IMERG) ─┐
-             ├─ vegetation (MODIS) ───────────────┤
+             ├─ vegetation (MODIS + HLS) ─────────┤
              ├─ soil (SMAP L4) ───────────────────┼─ nasa_data (join)
              └─ groundwater (GLDAS + GRACE-FO) ───┘
     nasa_data → rotations (scoring) → strategist (LLM) → reviewer (LLM)
@@ -26,6 +26,7 @@ from google.genai import types
 
 from field_shift.agents import model, prompts
 from field_shift.data.gldas import fetch_groundwater
+from field_shift.data.hls import fetch_field_scenes
 from field_shift.data.http import FixtureMissingError, JsonClient
 from field_shift.data.imerg import (
     EarthdataTokenMissingError,
@@ -47,6 +48,7 @@ from field_shift.domain.climate import (
 from field_shift.domain.crops import Slot, crops_for, load_catalog
 from field_shift.domain.economics import crop_economics
 from field_shift.domain.groundwater import summarize_groundwater
+from field_shift.domain.patches import summarize_patches
 from field_shift.domain.rotations import compare, conflict
 from field_shift.domain.soil import SoilWater, summarize_soil
 from field_shift.domain.vegetation import (
@@ -211,8 +213,31 @@ def build_workflow(
             )
             summary = summarize_vegetation(observations)
         ctx.state["vegetation"] = summary.model_dump(mode="json")
+        ctx.state["patches"] = await field_patches(profile)
         ctx.state["vegetation_point"] = point
         return {"observations": summary.observations, "pixels": summary.pixels}
+
+    async def field_patches(profile: FieldProfile) -> dict | None:
+        """30 m HLS NDVI inside the boundary: weak patches of the last year."""
+        if not profile.boundary:
+            return None
+        year = settings.climate_end_year
+        try:
+            scenes = await fetch_field_scenes(client, settings, profile.boundary, year)
+        except (
+            EarthdataTokenMissingError,
+            FixtureMissingError,
+            httpx.HTTPError,
+            ValueError,
+        ) as error:
+            logger.warning(
+                "HLS unavailable (%s: %s); no in-field patches",
+                type(error).__name__,
+                str(error)[:160],
+            )
+            return None
+        patches = summarize_patches(scenes, year) if scenes else None
+        return patches.model_dump(mode="json") if patches else None
 
     async def soil(ctx: Context, profile: FieldProfile) -> dict:
         point = [profile.latitude, profile.longitude]
@@ -301,6 +326,7 @@ def build_workflow(
             "clima": climate.model_dump(mode="json", exclude={"rainy_season"})
             | {"inicio_das_chuvas": _season(climate)},
             "vegetacao": vegetation.model_dump(mode="json"),
+            "manchas": ctx.state.get("patches"),
             "solo": stored_soil,
             "agua_subterranea": ctx.state.get("groundwater"),
             "comparacao": comparison.model_dump(mode="json"),

@@ -320,6 +320,13 @@
             "text_property": "O relatório diz que o NDVI é a média dos pixels dentro do contorno do talhão e informa a área do talhão (cerca de 236 ha)."
           },
           "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "manchas_30m",
+          "rubric_content": {
+            "text_property": "O relatório diz que as imagens HLS (Landsat e Sentinel-2, pixels de 30 m) mostram uma área menos verde dentro do talhão, dá essa área em hectares e a parte do talhão onde ela fica, e sugere ir a campo ver a causa sem afirmar qual é."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
         }
       ],
       "conversation": [

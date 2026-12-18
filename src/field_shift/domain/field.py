@@ -34,6 +34,11 @@ def _ring(boundary: Sequence[LatLon]) -> list[LatLon]:
     return ring
 
 
+def vertices(boundary: Sequence[LatLon]) -> list[LatLon]:
+    """The boundary's distinct vertices (checks it is a polygon)."""
+    return _ring(boundary)
+
+
 def _signed_area_and_centroid(
     xy: list[tuple[float, float]],
 ) -> tuple[float, float, float]:
@@ -125,3 +130,49 @@ def modis_pixels_inside(boundary: Sequence[LatLon]) -> list[LatLon]:
         for c in cols
     )
     return [p for p in centers if contains(ring, p)]
+
+
+WGS84_A = 6_378_137.0
+WGS84_F = 1 / 298.257223563
+UTM_K0 = 0.9996
+
+
+def utm_zone_meridian(zone: int) -> float:
+    return -183.0 + 6.0 * zone
+
+
+def latlon_to_utm(point: LatLon, zone: int) -> tuple[float, float]:
+    """Easting and northing (m) in a UTM zone, northern-hemisphere convention
+    (no 10,000 km false northing: southern points get negative northings, as
+    in the HLS tiles). Krüger series to n³, millimetre-accurate in the zone."""
+    n = WGS84_F / (2 - WGS84_F)
+    big_a = WGS84_A / (1 + n) * (1 + n**2 / 4 + n**4 / 64)
+    alpha = (
+        n / 2 - 2 * n**2 / 3 + 5 * n**3 / 16,
+        13 * n**2 / 48 - 3 * n**3 / 5,
+        61 * n**3 / 240,
+    )
+    lat = math.radians(point[0])
+    lon = math.radians(point[1] - utm_zone_meridian(zone))
+    c = 2 * math.sqrt(n) / (1 + n)
+    t = math.sinh(math.atanh(math.sin(lat)) - c * math.atanh(c * math.sin(lat)))
+    xi = math.atan2(t, math.cos(lon))
+    eta = math.atanh(math.sin(lon) / math.sqrt(1 + t * t))
+    easting = eta + sum(
+        a * math.cos(2 * j * xi) * math.sinh(2 * j * eta)
+        for j, a in enumerate(alpha, 1)
+    )
+    northing = xi + sum(
+        a * math.sin(2 * j * xi) * math.cosh(2 * j * eta)
+        for j, a in enumerate(alpha, 1)
+    )
+    return 500_000 + UTM_K0 * big_a * easting, UTM_K0 * big_a * northing
+
+
+def contains_xy(ring: Sequence[tuple[float, float]], x: float, y: float) -> bool:
+    """Even-odd ray casting on projected coordinates."""
+    inside = False
+    for (x0, y0), (x1, y1) in zip(ring, [*ring[1:], ring[0]], strict=True):
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+            inside = not inside
+    return inside

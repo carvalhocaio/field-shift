@@ -1,6 +1,13 @@
 import pytest
 
-from field_shift.domain.field import area_ha, centroid, contains, sinusoidal_to_latlon
+from field_shift.domain.field import (
+    area_ha,
+    centroid,
+    contains,
+    contains_xy,
+    latlon_to_utm,
+    sinusoidal_to_latlon,
+)
 from field_shift.profile import FieldProfile
 
 # ~1.55 x 1.52 km around the demo point
@@ -100,3 +107,21 @@ def test_the_offline_pixel_grid_is_the_one_the_modis_service_returns() -> None:
     assert len(offline) == len(served) == 39
     for a, b in zip(sorted(offline), sorted(served), strict=True):
         assert a == pytest.approx(b, abs=1e-6)
+
+
+def test_utm_matches_known_coordinates() -> None:
+    # 45 N on the central meridian of zone 31: the textbook northing.
+    assert latlon_to_utm((45.0, 3.0), 31) == pytest.approx(
+        (500_000, 4_982_950.4), abs=0.1
+    )
+    # HLS keeps the northern false northing south of the equator.
+    assert latlon_to_utm((0.0, -57.0), 21) == pytest.approx((500_000, 0.0))
+    east, north = latlon_to_utm((-12.8, -56.2), 21)
+    assert north < 0
+    assert east == pytest.approx(586_824.6, abs=1)
+
+
+def test_a_point_is_inside_a_projected_square() -> None:
+    square = [(0, 0), (10, 0), (10, 10), (0, 10)]
+    assert contains_xy(square, 5, 5)
+    assert not contains_xy(square, 15, 5)

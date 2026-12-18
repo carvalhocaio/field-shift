@@ -54,6 +54,7 @@ async def test_the_graph_hands_nasa_backed_numbers_to_the_llm_nodes(
     assert "SMAP" in safrinha["soil_carryover_source"]
     groundwater = analysis["agua_subterranea"]
     assert "GRACE" in groundwater["source"]
+    assert analysis["manchas"] is None  # a point, not a boundary
     assert groundwater["direction"] == "queda"
     assert analysis["comparacao"]["current"]["margin_r_ha"] is not None
     assert analysis["comparacao"]["economics"]
@@ -155,6 +156,9 @@ async def test_a_field_boundary_averages_the_pixels_inside_it(
     assert analysis["perfil"]["latitude"] == DEMO_LAT  # centroid, not the model's
     assert analysis["vegetacao"]["pixels"] == 39
     assert analysis["vegetacao"]["area_ha"] == 236.3
+    patches = analysis["manchas"]
+    assert patches["pixels"] == 2625
+    assert patches["weak_where"] == "noroeste"
     assert run.outputs_of("vegetation") == [
         {"observations": analysis["vegetacao"]["observations"], "pixels": 39}
     ]
