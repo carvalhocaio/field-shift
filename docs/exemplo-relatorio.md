@@ -1,147 +1,122 @@
 ### 0. Como entendemos seu pedido
 
-* **Área e localização**: Talhão de 800 ha em Lucas do Rio Verde - MT, com coordenadas geográficas informadas diretamente.
-* **Rotação atual**: Soja no verão, seguida por milho safrinha e pousio na entressafra.
-* **Restrições**: Sem integração com pecuária e sem cultivo de algodão (1ª ou 2ª safra), por falta de estrutura específica na propriedade.
-* **Prioridades informadas (escala de 0 a 1)**:
-  * Solo: **0,9** (alta prioridade)
-  * Pragas (com foco no controle de nematoides): **0,9** (alta prioridade)
-  * Renda: **0,7**
-  * Água: **0,5**
-  * Nitrogênio: **0,3**
-  * Forragem: **0,0**
+* **Talhão:** Talhão Lucas do Rio Verde (área informada de 800 ha; coordenadas informadas).
+* **Rotação atual:** Soja no verão seguida de milho safrinha e pousio na entressafra.
+* **Restrições consideradas:** Área de 800 ha, sem pecuária (sem demanda de forragem) e sem estrutura para algodão (algodão 1ª e 2ª safras excluídos do catálogo).
+* **Suas prioridades (pesos de 0 a 1):** Solo (0,9), Pragas (0,8), Renda (0,7), Água (0,5), Nitrogênio (0,3) e Forragem (0,0).
+* **Observações do produtor:** O aumento de nematoides foi informado sem laudo laboratorial com contagens. Por isso, a nota de pragas baseou-se na hospedabilidade ao nematoide-das-lesões (*Pratylenchus brachyurus*), padrão do catálogo. Não foram informados dados de análise de solo do talhão (textura, MO, P, K, V%).
 
 ---
 
 ### 1. O que os dados da NASA mostram sobre o talhão
 
-* **Chuva e balanço hídrico**: A precipitação anual média é de **1.915,0 mm**, obtida pelo satélite GPM IMERG diário (grade de 0,1°, ~10 km). Os meses com balanço hídrico positivo vão de outubro a abril, com excedente hídrico entre dezembro e fevereiro (acima de 160 mm mensais sobre a evapotranspiração). A evapotranspiração (ET0) é a medida de quanta água o solo e a lavoura perdem juntos para a atmosfera por evaporação e transpiração.
-* **Início das chuvas e veranicos**: Estimados a partir do histórico do NASA POWER (grade de ~0,5°, ~50 km), o início médio das chuvas ocorre em **24/09** (tanto na primeira quanto na segunda metade da série de 20 anos avaliada). O veranico mais longo durante a estação chuvosa tem média de **3,8 dias**.
-* **Cobertura do solo (NDVI)**: O NDVI é um índice obtido por satélite que varia de 0 a 1 e indica a quantidade e o vigor da vegetação verde sobre o solo. Como a resolução do sensor MODIS é de 250 m (pixel único), a leitura abrange também áreas vizinhas, bordaduras e estradas, não representando com exclusividade o talhão. No histórico analisado, os meses com menor cobertura de vegetação verde (NDVI abaixo de 0,45) são **fevereiro, junho, julho, agosto, setembro e outubro**, com pico de vegetação em abril (0,89).
-* **Reserva de água no solo (SMAP)**: O satélite SMAP monitora a umidade na zona radicular de 0 a 100 cm. Na transição para a safrinha e encerramento das chuvas, a água prontamente disponível na média histórica é de **91,0 mm em maio** e **67,0 mm em junho**; no ano mais seco da série histórica, essa reserva caiu para 67,0 mm em maio e 47,0 mm em junho.
-* **Água subterrânea da região (GLDAS / GRACE-FO)**: Os dados do modelo GLDAS combinados com medições gravimétricas dos satélites GRACE/GRACE-FO (que medem variações regionais em blocos de grande escala) apontam tendência de **queda** de **-5,3 mm por ano**, acumulando retração de **-101,0 mm entre 2005 e 2024** (média inicial de 1.408,0 mm e média recente de 1.341,0 mm, com variação sazonal média de 343,0 mm e o menor nível em 2024). Essa medição é regional e não reflete o nível do poço do talhão, nem altera as notas calculadas; caso haja planejamento de irrigação, sugere-se conferir a outorga e medir o nível estático do poço da fazenda antes de contar com essa água.
+* **Chuva e balanço hídrico:** A precipitação média anual é de 1.915,0 mm, obtida via satélite GPM IMERG diário em grade de ~10 km (0,1°). O início médio das chuvas ocorre em 24/09 (estável ao longo dos 20 anos analisados), com veranicos curtos na estação chuvosa (máximo histórico médio de 3,8 dias consecutivos sem chuva). A evapotranspiração de referência (ET0 – o volume de água que a atmosfera retira do solo e da vegetação) varia de 113,4 mm/mês no meio do ano a 181,9 mm em setembro. O balanço hídrico (chuva menos ET0) é positivo de outubro a abril (+199,5 mm em janeiro, +226,5 mm em fevereiro, +141,0 mm em março e +11,4 mm em abril) e negativo de maio a setembro (-77,4 mm em maio, -106,1 mm em junho, -137,8 mm em julho, -154,1 mm em agosto e -125,8 mm em setembro).
+* **Água no solo para a safrinha (SMAP L4, 0–100 cm):** O perfil armazena em média 107,0 mm de água prontamente disponível em fevereiro, 118,0 mm em março, 115,0 mm em abril, 91,0 mm em maio e 67,0 mm em junho. No ano mais seco da série histórica, essa reserva cai para 81,0 mm em fevereiro, 67,0 mm em março, 79,0 mm em abril, 67,0 mm em maio e 47,0 mm em junho.
+* **Cobertura vegetal por satélite (MODIS):** O NDVI (índice de vegetação por diferença normalizada, que mede o vigor e a presença de vegetação verde de 0 a 1) baseia-se em 1 pixel de 250 m (112 observações entre 2022 e 2026). Como o pixel cobre uma área de 250 m, ele pode captar e misturar áreas de talhões vizinhos, estradas e reservas. Os meses de baixa cobertura (NDVI < 0,45) são fevereiro (0,37, transição de safra), junho (0,40), julho (0,29), agosto (0,28), setembro (0,32) e outubro (0,33). O pico de verde ocorre em abril (NDVI 0,89).
+* **Água subterrânea regional:** Os dados do satélite GRACE/GRACE-FO combinados ao modelo GLDAS 2.2 (em grade regional de ~28 km, com o GRACE captando blocos de ~300 km) indicam uma tendência regional de queda de -5,3 mm por ano, com perda acumulada de -101,0 mm entre 2005 e 2024 (média inicial de 1.408,0 mm contra 1.341,0 mm recentes; menor nível registrado em 2024). A variação sazonal média é de 343,0 mm. Essa estimativa reflete o aquífero regional e não o poço do talhão, não alterando as notas do modelo. Por estar em queda, recomenda-se conferir a outorga e medir o nível do poço antes de planejar uso para irrigação.
 
 ---
 
-### 2. Rotação atual e alternativas avaliadas
+### 2. Comparação das Rotações de Culturas
 
-> **Sobre as margens financeiras**: As margens operacionais estimadas referem-se à receita bruta menos os custos variáveis (insumos e operações diretas), não incluindo custos fixos, depreciação de máquinas, frete da fazenda ou arrendamento. Trata-se de uma referência comparativa entre rotações e não de lucro garantido. Os preços de soja, milho safrinha, gergelim e girassol baseiam-se na média estadual recebida pelo produtor em MT (IBGE 2025) — caso você tenha os preços reais negociados na fazenda, eles refinam a análise. Os custos variáveis baseiam-se nos painéis CONAB para Mato Grosso (Sorriso a 57 km para soja e milho safrinha; Campo Novo do Parecis a 212 km para girassol), enquanto os custos de crotalária e gergelim são estimativas do projeto.
+*Nota sobre custos e receitas:* As margens sobre o custo variável apresentadas servem como referência comparativa e não representam lucro líquido garantido (não incluem depreciação, arrendamento nem frete próprio). Os custos de soja e milho safrinha vêm do painel CONAB Sorriso-MT (57 km), com preços de mercado em MT (média de 52 semanas até 11/12/2026: soja a R$ 118,43/sc e milho a R$ 45,66/sc). Na oscilação de mercado, a margem da soja varia de R$ 1.773,00/ha (R$ 102,00/sc) a R$ 4.185,00/ha (R$ 142,20/sc); a do milho varia de R$ 1.127,00/ha (R$ 40,20/sc) a R$ 2.279,00/ha (R$ 49,80/sc). Os custos de crotalária e gergelim foram estimados pelo projeto, e os preços de gergelim e girassol derivam de médias estaduais do IBGE (2025); convidamos o produtor a informar os seus preços e custos reais para personalizar a análise.
 
 #### Rotação Atual: Soja → Milho safrinha → pousio
+* **Por que foi sugerida:** Sistema padrão adotado na fazenda, focado na geração máxima de caixa imediato (nota de renda 1,00) e boa formação de palhada (nota de solo 0,79), porém com desempenho desfavorável para o manejo de pragas e nematoides (nota 0,32) e nitrogênio (0,35). Nota total: 0,597 (viabilidade 0,90).
+* **Evidência:**
+  * Água: Soja (meses 10, 11, 12 e 1) tem 848 mm de chuva efetiva e reserva para 550 mm de necessidade (razão 1,54). Milho safrinha (meses 2, 3, 4, 5 e 6) conta com 717 mm disponíveis (incluindo 91,0 mm de reserva do SMAP L4 no mês 5) para 450 mm necessários (razão 1,59).
+  * Solo e Cobertura: Cobertura viva em 9 dos 12 meses (protegendo 96% da chuva anual); palha estimada em 9 t/ha. Meses sem cultura viva: 7, 8 e 9.
+  * Pragas: Fator de reprodução de *Pratylenchus brachyurus* após o verão é 0,8 (ótima hospedeira).
+  * Renda: Margem de referência sobre custo variável de R$ 4.540,00/ha/ano (Soja: R$ 2.758,00/ha; Milho: R$ 1.782,00/ha).
+* **Benefícios:** Aporte expressivo de palhada para cobertura do solo e o mais elevado retorno financeiro por hectare entre os sistemas de safra única anual avaliados.
+* **Riscos e o que validar no campo:**
+  * Nematoides são prioridade, mas o milho safrinha multiplica *Pratylenchus* na entressafra: o sistema tende a manter ou aumentar a população. É indispensável confirmar a espécie com análise nematológica.
+  * Semeadura do milho após o fim de fevereiro eleva muito o risco de falta d'água no enchimento; além disso, no ano mais seco da série histórica, a reserva de água do solo (SMAP L4) cai de 91,0 mm para 67,0 mm no mês 5.
 
-* **Por que foi sugerida**: É o sistema atualmente praticado na fazenda, com foco na geração de receita e comercialização consolidada.
-* **Evidência**:
-  * Soja (meses 10 a 1): necessidade de 550 mm para 848 mm de água disponível (chuva efetiva), razão de 1,54.
-  * Milho safrinha (meses 2 a 6): necessidade de 450 mm para 717 mm de água disponível (chuva efetiva somada à reserva do solo de 91,0 mm estimada pelo SMAP no mês 5), razão de 1,59.
-  * Cobertura viva em 9 de 12 meses, protegendo 96% da chuva anual; palhada estimada em 9 t/ha.
-  * Hospedabilidade pós-verão ao nematoide das lesões (*Pratylenchus brachyurus*): 0,8 (alta hospedeira).
-  * Margem de referência: **R$ 3.566/ha/ano** (Soja R$ 2.134/ha; Milho safrinha R$ 1.432/ha). Nota de renda: 1,00.
-* **Benefícios**:
-  * Maior retorno financeiro operacional entre os sistemas analisados.
-  * Boa produção de palhada para proteção do solo contra erosão superficial.
-* **Riscos e o que validar no campo**:
-  * Nematoides são prioridade, mas o milho safrinha multiplica *Pratylenchus* na entressafra: o sistema tende a manter ou aumentar a população. Recomenda-se confirmar a espécie com análise nematológica.
-  * Semeadura do milho safrinha após o fim de fevereiro eleva muito o risco de falta d'água no enchimento de grãos. No ano mais seco da série, a reserva de água no solo em maio caiu de 91 mm para 67 mm.
-
----
-
-#### Alternativa 1: Soja → Crotalária (*spectabilis* / *ochroleuca*) → pousio
-
-* **Por que foi sugerida**: Desenvolvida para atender diretamente à prioridade de manejo de nematoides e conservação do solo, além de aportar nitrogênio biológico.
-* **Evidência**:
-  * Crotalária (meses 2 a 6): necessidade de 300 mm para 717 mm disponíveis (incluindo 91,0 mm de reserva do solo), razão de 2,39.
-  * Hospedabilidade pós-verão a *Pratylenchus brachyurus*: 0,0 (supressora/não hospedeira).
-  * Proteção do solo por 9 meses com palhada estimada em 9 t/ha.
-  * Margem de referência: **R$ 1.484/ha/ano** (Soja R$ 2.134/ha; Crotalária -R$ 650/ha de custo operacional de implantação).
-  * Comparação com a rotação atual: ganho em pragas (+0,43), nitrogênio (+0,65) e água (+0,05), com nota de solo igual (0,0); **perda acentuada de renda (-0,58 na nota e perda de R$ 2.082/ha/ano na margem)**. Nota total: +0,059 em relação à atual.
-* **Benefícios**:
-  * Redução direta da infestação de nematoides no solo, criando condições sanitárias favoráveis para a soja subsequente.
-  * Fixação biológica de nitrogênio e elevada formação de biomassa para o solo.
-* **Riscos e o que validar no campo**:
-  * Reduz populações de nematoides de galha e das lesões; contudo, a renda direta só ocorre se houver venda de sementes colhidas, resultando em margem negativa na safrinha como adubo verde.
-
----
+#### Alternativa 1: Soja → Crotalária (*spectabilis*/*ochroleuca*) → pousio
+* **Por que foi sugerida:** Desenvolvida para atender diretamente às prioridades máximas do produtor em controle de pragas (nematoides) e recuperação do solo via fixação biológica de nitrogênio, alcançando a maior nota total (0,655; viabilidade 0,91).
+* **Evidência:**
+  * Água: Soja idêntica à atual. Crotalária (meses 2 a 6) demanda 300 mm para 717 mm disponíveis (razão 2,39), incluindo 91,0 mm de reserva de solo em maio.
+  * Solo e Nitrogênio: 9 meses de solo coberto (protegendo 96% da chuva anual); palha estimada em 9 t/ha; nota máxima em nitrogênio (1,00).
+  * Pragas: Hospedabilidade a *Pratylenchus brachyurus* cai para 0,0 (planta não hospedeira/supressora).
+  * Renda: Margem sobre o custo variável de R$ 2.108,00/ha/ano (Soja: R$ 2.758,00/ha; Crotalária: custo de R$ -650,00/ha, sem receita de grãos).
+  * Comparativo versus rotação atual: Ganho de +0,43 em pragas, +0,65 em nitrogênio e +0,05 em água; solo empata (0,0); perda de -0,54 na nota de renda (perda financeira de -R$ 2.432,00/ha/ano).
+* **Benefícios:** Quebra efetiva do ciclo biológico de nematoides no perfil do solo, expressiva ciclagem e fixação de nitrogênio e manutenção da palhada em 9 t/ha.
+* **Riscos e o que validar no campo:**
+  * A crotalária reduz populações de nematoides de galha e das lesões, mas a renda depende exclusivamente de eventual colheita e venda de semente, representando desembolso financeiro sem retorno de grãos comerciais.
+  * No ano mais seco da série do SMAP L4, a água do solo no mês 5 cai para 67,0 mm (frente à média de 91,0 mm).
 
 #### Alternativa 2: Soja → Gergelim → pousio
-
-* **Por que foi sugerida**: Alternativa para diversificação de família botânica na safrinha com menor custo de implantação e menor demanda hídrica.
-* **Evidência**:
-  * Gergelim (meses 2 a 6): necessidade de 300 mm para 717 mm disponíveis (incluindo 91,0 mm de reserva do solo), razão de 2,39.
-  * Hospedabilidade pós-verão a *Pratylenchus brachyurus*: 0,3 (baixa hospedeira).
-  * Cobertura viva em 9 meses com palhada estimada em 5 t/ha.
-  * Margem de referência: **R$ 2.557/ha/ano** (Soja R$ 2.134/ha; Gergelim R$ 423/ha).
-  * Comparação com a rotação atual: ganho em pragas (+0,17), nitrogênio (+0,15) e água (+0,05); **perda na conservação do solo (-0,08), perda de renda (-0,28 na nota e perda de R$ 1.009/ha/ano na margem)** e ligeira redução na nota global (-0,007).
-* **Benefícios**:
-  * Multiplica significativamente menos nematoides das lesões do que o milho safrinha.
-  * Alta tolerância ao fechamento de chuvas em anos com corte antecipado em abril.
-* **Riscos e o que validar no campo**:
-  * Pertence a uma família botânica diferente que quebra ciclos de pragas; entretanto, o mercado de exportação é concentrado e requer canais de venda assegurados.
-  * Menor aporte de biomassa para cobertura permanente do solo em comparação ao milho e à crotalária.
-
----
+* **Por que foi sugerida:** Proposta de rotação que busca conciliar menor hospedabilidade a nematoides e alternância de família botânica com geração de receita na safrinha. Nota total: 0,581 (viabilidade 0,91).
+* **Evidência:**
+  * Água: Gergelim (meses 2 a 6) demanda 300 mm para 717 mm disponíveis (razão 2,39), incluindo a reserva de 91,0 mm em maio.
+  * Solo e Cobertura: 9 meses de cobertura viva; palha estimada em 5 t/ha (nota de solo 0,71).
+  * Pragas: Hospedabilidade ao nematoide-das-lesões de 0,3.
+  * Renda: Margem sobre custo variável de R$ 3.181,00/ha/ano (Soja: R$ 2.758,00/ha; Gergelim: R$ 423,00/ha, considerando produtividade de 650 kg/ha a R$ 2,9581/kg pelo IBGE e custo estimado de R$ 1.500,00/ha).
+  * Comparativo versus rotação atual: Ganho de +0,17 em pragas, +0,15 em nitrogênio e +0,05 em água; perda de -0,08 na nota de solo e perda de -0,30 na nota de renda (perda financeira de -R$ 1.359,00/ha/ano).
+* **Benefícios:** Quebra de ciclo com espécie de família botânica diferente das gramíneas e leguminosas tradicionais, com demanda hídrica baixa e margem positiva na safrinha.
+* **Riscos e o que validar no campo:**
+  * O gergelim pertence a uma família diferente e quebra ciclos de pragas, mas o mercado de exportação é concentrado.
+  * Menor formação de palhada (5 t/ha contra 9 t/ha do milho), deixando o solo menos protegido na seca.
+  * Em ano mais seco, a reserva hídrica do SMAP L4 em maio recua para 67,0 mm.
 
 #### Alternativa 3: Soja → Girassol → pousio
-
-* **Por que foi sugerida**: Opção de oleaginosa com enraizamento profundo para a safrinha comercial.
-* **Evidência**:
-  * Girassol (meses 2 a 6): necessidade de 400 mm para 717 mm disponíveis (incluindo 91,0 mm de reserva do solo), razão de 1,79.
-  * Hospedabilidade pós-verão a *Pratylenchus brachyurus*: 0,5 (hospedeira intermediária).
-  * Palhada estimada em 6 t/ha com solo coberto por 9 meses.
-  * Margem de referência: **R$ 2.715/ha/ano** (Soja R$ 2.134/ha; Girassol R$ 581/ha).
-  * Comparação com a rotação atual: ganho em pragas (+0,10), nitrogênio (+0,10) e água (+0,02); **perda na conservação do solo (-0,06), perda de renda (-0,24 na nota e perda de R$ 851/ha/ano na margem)** e perda na nota total (-0,020).
-* **Benefícios**:
-  * Sistema radicular pivotante que recicla nutrientes e tolera períodos mais secos no início do outono.
-  * Menor índice de multiplicação de *Pratylenchus* do que o milho safrinha.
-* **Riscos e o que validar no campo**:
-  * O girassol é hospedeiro de mofo-branco (*Sclerotinia*), patógeno de solo de difícil controle que também ataca severamente a soja no verão.
+* **Por que foi sugerida:** Alternativa comercial de safrinha com menor hospedabilidade ao nematoide-das-lesões em relação ao milho e sistema radicular profundo. Nota total: 0,567 (viabilidade 0,90).
+* **Evidência:**
+  * Água: Girassol (meses 2 a 6) necessita de 400 mm para 717 mm disponíveis (razão 1,79), incluindo reserva de 91,0 mm em maio.
+  * Solo e Cobertura: 9 meses de solo coberto; palha estimada em 6 t/ha (nota de solo 0,73).
+  * Pragas: Hospedabilidade a *Pratylenchus brachyurus* estimada em 0,5.
+  * Renda: Margem sobre custo variável de R$ 3.339,00/ha/ano (Soja: R$ 2.758,00/ha; Girassol: R$ 581,00/ha, com base no painel CONAB Campo Novo do Parecis a 212 km e preço IBGE de R$ 1,9184/kg).
+  * Comparativo versus rotação atual: Ganho de +0,10 em pragas, +0,10 em nitrogênio e +0,02 em água; perda de -0,06 na nota de solo e perda de -0,26 na nota de renda (perda financeira de -R$ 1.201,00/ha/ano).
+* **Benefícios:** Enraizamento vigoroso com capacidade de ciclagem de nutrientes e receita financeira operacional positiva no outono-inverno.
+* **Riscos e o que validar no campo:**
+  * O girassol é hospedeiro de mofo-branco (*Sclerotinia*), patógeno severo que também ataca a soja.
+  * Em anos secos, a reserva útil do solo (SMAP L4) no mês 5 diminui de 91,0 mm para 67,0 mm.
 
 ---
 
 ### Plano de dois anos
 
-* **Ano 1**: Soja → Milho safrinha → pousio
-* **Ano 2**: Soja → Crotalária (*spectabilis* / *ochroleuca*) → pousio
-
-* **Por que foi sugerido**: Intercala a receita do milho safrinha no primeiro ano com a limpeza biológica e enriquecimento do solo da crotalária no segundo ano.
-* **Evidência**:
-  * Nota de pragas: 0,32 no ano 1 e 0,75 no ano 2 (nota ponderada de 0,62). Uma safra de safrinha sem hospedeira reduz a população de nematoides e permite que a soja volte na safra seguinte sob menor pressão.
-  * Margem média estimada em **R$ 2.525/ha/ano** (R$ 3.566/ha no 1º ano e R$ 1.484/ha no 2º ano; nota média de renda de 0,71).
-  * Comparação com a rotação atual: ganho de +0,30 em pragas, +0,33 em nitrogênio, +0,02 em água e solo estável (0,0); **perda de renda (-0,29 na nota e perda de R$ 1.041/ha/ano na margem média)**, com ganho global de +0,054.
-  * Frente à melhor opção de um ano isolado (Soja → Crotalária contínua, nota 0,646), o plano de dois anos (nota 0,641) tem diferença de -0,005: uma alternativa repetida todo ano tem nota maior do que o plano bienal, pois o retorno do milho no ano 1 rebaixa o índice fitossanitário.
-* **Benefícios**:
-  * Equilibra a necessidade de renda a curto prazo com o controle gradual de fitonematoides.
-  * Alterna a deposição de palha rica em carbono (milho) com biomassa rica em nitrogênio (crotalária).
-* **Riscos e o que validar no campo**:
-  * Nematoides continuam como prioridade, mas o milho safrinha no ano 1 multiplica *Pratylenchus* na entressafra, tendendo a sustentar a população. Recomenda-se confirmar as espécies presentes por análise nematológica.
-  * Semeadura do milho safrinha após o fim de fevereiro eleva muito o risco de estresse hídrico no enchimento de grãos.
-  * A crotalária no ano 2 reduz nematoides de galha e de lesões, mas a renda da safrinha só existirá se houver mercado e colheita para sementes.
+* **Estrutura do plano:**
+  * **Ano 1:** Soja → Milho safrinha → pousio
+  * **Ano 2:** Soja → Crotalária (*spectabilis*/*ochroleuca*) → pousio
+* **Por que adotar:** Alterna um ano de máxima receita com o milho safrinha e um ano de choque sanitário contra nematoides com a crotalária, permitindo que a soja retorne no ciclo seguinte sob menor pressão biológica (Circular Técnica 202 da Embrapa Soja).
+* **Evidência:**
+  * Nota de pragas salta de 0,32 no ano 1 para 0,75 no ano 2 (média de 0,62).
+  * Renda com margem de R$ 4.540,00/ha no ano 1 e R$ 2.108,00/ha no ano 2, resultando em média anual de R$ 3.324,00/ha (nota 0,73).
+  * Nota ponderada global de 0,647 (viabilidade 0,91).
+* **Comparação com o sistema atual e alternativas:**
+  * Frente à rotação atual exclusiva, o plano entrega ganho de +0,30 em pragas, +0,33 em nitrogênio e +0,02 em água, com estabilidade no solo (0,0), mas impõe perda de -0,27 na nota de renda (perda financeira de -R$ 1.216,00/ha/ano).
+  * Em relação ao sistema anual contínuo de Soja → Crotalária (nota 0,655), o plano de dois anos tem diferença de -0,008; nesse caso, uma alternativa repetida todo ano tem nota maior.
+* **Riscos do plano:**
+  * No primeiro ano, o milho safrinha continua multiplicando *Pratylenchus* e sofre elevado risco hídrico caso semeado após fevereiro.
+  * A crotalária reduz nematoides de galha e das lesões, mas traz custo sem venda de grãos no segundo ano.
 
 ---
 
-### 3. Tabela-resumo
+### 3. Tabela-resumo comparativa
 
-| Rotação | Nota Total | Água | Solo | Nitrogênio | Pragas | Renda | Margem de Referência (R$/ha/ano) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Soja → Milho safrinha → pousio (Atual)** | **0,587** | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | R$ 3.566 |
-| **Soja → Crotalária → pousio** | **0,646** | 0,76 | 0,79 | 1,00 | 0,75 | 0,42 | R$ 1.484 |
-| **Soja → Gergelim → pousio** | **0,580** | 0,76 | 0,71 | 0,50 | 0,49 | 0,72 | R$ 2.557 |
-| **Soja → Girassol → pousio** | **0,567** | 0,73 | 0,73 | 0,45 | 0,42 | 0,76 | R$ 2.715 |
-| **Plano Bienal (Ano 1 Milho / Ano 2 Crotalária)** | **0,641** | 0,73 | 0,79 | 0,68 | 0,62 | 0,71 | R$ 2.525 |
+| Sistema | Nota Total | Viabilidade | Água | Solo | N | Pragas | Renda | Margem ref. (R$/ha/ano) | Dif. Margem vs Atual |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Atual: Soja / Milho safrinha** | 0,597 | 0,90 | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | R$ 4.540,00 | — |
+| **Alt. 1: Soja / Crotalária** | 0,655 | 0,91 | 0,76 | 0,79 | 1,00 | 0,75 | 0,46 | R$ 2.108,00 | -R$ 2.432,00 |
+| **Alt. 2: Soja / Gergelim** | 0,581 | 0,91 | 0,76 | 0,71 | 0,50 | 0,49 | 0,70 | R$ 3.181,00 | -R$ 1.359,00 |
+| **Alt. 3: Soja / Girassol** | 0,567 | 0,90 | 0,73 | 0,73 | 0,45 | 0,42 | 0,74 | R$ 3.339,00 | -R$ 1.201,00 |
+| **Plano 2 Anos: Milho / Crotalária** | 0,647 | 0,91 | 0,73 | 0,79 | 0,68 | 0,62 | 0,73 | R$ 3.324,00 | -R$ 1.216,00 |
 
 #### Regras regionais e riscos comuns:
-* **Vazio sanitário da soja**: Em Mato Grosso (junho a setembro), é obrigatória a ausência de plantas vivas de soja, sendo proibido o cultivo de soja na safrinha.
-* **Riscos climáticos e sanitários da cultura de verão**: A soja enfrenta em média cerca de 17 dias por ciclo (16,6 dias) com temperatura máxima igual ou superior a 35 °C (sensibilidade ao calor de 0,4); além disso, a soja é hospedeira natural de *Pratylenchus brachyurus* e do nematoide de cisto (*Heterodera glycines*).
+* **Regra regional obrigatória:** Vazio sanitário da soja em Mato Grosso (junho a setembro): cultivo de soja permitido apenas no verão, sendo proibido o cultivo em safrinha.
+* **Riscos comuns da cultura de verão:** A soja enfrenta em média 16,6 dias com temperaturas máximas ≥ 35 °C por ciclo (cultura sensível a calor excessivo) e atua como hospedeira de *Pratylenchus brachyurus* e *Heterodera glycines*.
 
 ---
 
-### 4. O que falta confirmar (lacunas de informação)
+### 4. Lacunas de dados a validar no talhão
 
-* **Ausência de laudo nematológico laboratorial**: A nota de pragas baseou-se na hospedabilidade padrão do catálogo a *Pratylenchus brachyurus*. É indispensável realizar amostragem de solo e raízes para quantificar a população e identificar se há outras espécies (como *Meloidogyne incognita* ou *Heterodera glycines*).
-* **Ausência de análise de solo do talhão**: Textura (teor de argila) e parâmetros de fertilidade (matéria orgânica, saturação por bases V%, fósforo e potássio) não foram avaliados localmente.
-* **Dados climáticos de escala regional**: O início das chuvas e o histórico de veranicos vêm do NASA POWER em grade de ~50 km; recomenda-se confrontar com o pluviômetro da fazenda.
-* **Resolução espacial do NDVI**: As imagens MODIS possuem 250 m de resolução, misturando a resposta do talhão com áreas vizinhas, estradas e reservas.
-* **Custos operacionais sem planilha CONAB**: Os custos de crotalária e gergelim foram estimados pelo projeto, devendo ser validados com as cotações de insumos locais.
-* **Preços de venda**: Os valores utilizados refletem a média recebida em MT (IBGE 2025); informar os preços praticados nos contratos da propriedade tornará o cálculo de renda mais exato.
+* **Sem laudo nematológico:** O talhão não possui contagens laboratoriais de espécies; a pontuação foi estimada com base na reação ao nematoide-das-lesões (*Pratylenchus brachyurus*). É essencial coletar amostras de solo e raízes para quantificar se há presença concomitante de espécies como *Heterodera glycines* ou *Meloidogyne*.
+* **Sem análise química e física de solo:** Textura e níveis de fertilidade (matéria orgânica, P, K e saturação por bases V%) não foram informados e alteram diretamente a capacidade de retenção hídrica e a resposta a adubações.
+* **Resolução climática:** As métricas de início de chuvas e veranicos apoiam-se no NASA POWER (~50 km); compare sempre esses dados com as leituras do pluviômetro da fazenda.
+* **Tamanho do pixel de vegetação:** O NDVI MODIS (250 m) agrega a resposta espectral média de 1 pixel e mistura talhões vizinhos, estradas e reservas.
+* **Custos e preços de mercado:** Os custos de gergelim e crotalária foram estimados pelo projeto, e os preços de gergelim e girassol baseiam-se em séries históricas do IBGE em MT. Caso a fazenda tenha contratos ou cotações locais consolidadas, convém revisar as margens com esses valores.
 
 ---
 

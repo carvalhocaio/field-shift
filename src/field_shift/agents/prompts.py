@@ -178,7 +178,11 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    na primeira menção, que margem é a receita (produtividade de referência
    vezes o preço) menos o custo variável da lavoura, e diga de onde vêm o preço
    e o custo de cada cultura (comparacao.economics: price_source e
-   cost_source). Se algum preço veio do IBGE, convide o produtor a informar o
+   cost_source). Se o preço veio da série semanal da CONAB, diga a média, o
+   período e, para a cultura principal da rotação atual, a margem com a semana
+   mais barata e a mais cara do ano (margin_low_r_ha e margin_high_r_ha em
+   comparacao.economics), para mostrar quanto o preço sozinho move a conta.
+   Se algum preço veio do IBGE, convide o produtor a informar o
    preço que ele recebe para refazer a conta. Apresente a margem como
    referência para comparar as rotações, nunca como lucro esperado da fazenda.
    A nota de renda vai de 0 a 1, e 1 é a rotação de maior margem entre as
@@ -263,7 +267,8 @@ estava certo; corrigir não é resumir. Verifique:
 - Toda margem em reais citada é margin_r_ha, margin_versus_current_r_ha ou
   margin_r_ha de comparacao.economics, e aparece como referência para comparar,
   não como lucro garantido; o texto diz de onde vêm preço e custo, e, se algum
-  preço veio do IBGE, convida o produtor a informar o dele.
+  preço veio do IBGE, convida o produtor a informar o dele. Uma margem na pior
+  ou na melhor semana de preço vem de margin_low_r_ha ou margin_high_r_ha.
 - Toda diferença negativa em versus_current, principalmente de renda, aparece no
   texto como perda em relação à rotação atual.
 - A rotação atual e cada alternativa têm os quatro subtítulos: Por que foi

@@ -265,17 +265,23 @@ ficam de fora porque não mudam com a rotação escolhida.
 | Dado | Fonte |
 |---|---|
 | Produtividade esperada e custo variável | Planilhas de custo de produção da [CONAB](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/planilhas-de-custos-de-producao), do painel mais próximo do talhão (Sorriso, Rio Verde, Barreiras, Primavera do Leste...), safra 2024 em diante |
-| Preço | O que o produtor informar na conversa; se não informar, o preço médio recebido no estado no último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade) |
+| Preço | O que o produtor informar na conversa; se não informar, a média das últimas 52 semanas do preço recebido pelo produtor no estado, da série semanal de [Preços Agropecuários da CONAB](https://portaldeinformacoes.conab.gov.br/precos-agropecuarios.html), com a semana mais barata e a mais cara; para girassol e gergelim, que a CONAB não cota, o preço médio do último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade) |
 | Culturas sem planilha da CONAB | Gergelim, feijão-caupi e plantas de cobertura: custo estimado pelo projeto ([`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml)), dito no relatório |
 
-`make economia` baixa as planilhas e consulta o IBGE e grava
+`make economia` baixa as planilhas e a série de preços da CONAB, consulta o IBGE e grava
 [`economics.yaml`](src/field_shift/domain/economics.yaml), com o painel, a safra e o mês de referência de cada
-custo. O agente só lê esse arquivo, então uma análise não depende de a CONAB ou o IBGE estarem no ar. O portal de
-dados da CONAB, onde estaria a série de preços por estado, apresenta um certificado de outro domínio, por isso os
-preços vêm do IBGE.
+custo e o período de cada preço. O agente só lê esse arquivo, então uma análise não depende de a CONAB ou o IBGE
+estarem no ar. Com o preço da CONAB vem também a margem na semana mais barata e na mais cara do ano: em MT, a soja
+foi de R$ 102 a R$ 142 a saca nas 52 semanas até 11/12/2026, e a margem da soja de R$ 1,8 mil a R$ 4,2 mil por
+hectare.
+
+O preço é o do estado, não o da região. A CONAB também publica preços por município, mas a série de preço recebido
+pelo produtor por município só tem dezembro de 2025, e os preços regionais do IMEA para Mato Grosso não são
+publicados para download: aparecem só em boletins e em sites que os reproduzem.
 
 Um preço de milho dito pelo produtor vale para milho verão e safrinha. Algodão é cotado em arroba de pluma, com a
-produtividade de pluma da CONAB; sem preço do produtor, usa o preço e a produtividade do algodão em caroço do IBGE.
+produtividade de pluma da CONAB, venha o preço do produtor ou da CONAB; a receita do caroço fica de fora. Só no
+preço de reserva do IBGE o algodão entra em caroço, com a produtividade de caroço do próprio IBGE.
 Quando um custo vem de painel a mais de 400 km ou de estimativa, o relatório põe isso nas lacunas.
 
 ### Planos de dois anos
@@ -355,14 +361,15 @@ quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para
 
 | Rotação | Nota | Água | Solo | Nitrogênio | Pragas | Renda | Margem (R$/ha/ano) |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Soja → Milho safrinha → pousio *(atual)* | 0,587 | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | 3.566 |
-| Soja → Crotalária → pousio | **0,646** | 0,76 | 0,79 | 1,00 | 0,75 | 0,42 | 1.484 |
-| Soja → Gergelim → pousio | 0,580 | 0,76 | 0,71 | 0,50 | 0,49 | 0,72 | 2.557 |
-| Soja → Girassol → pousio | 0,567 | 0,73 | 0,73 | 0,45 | 0,42 | 0,76 | 2.715 |
-| Plano de dois anos: soja e milho, depois soja e crotalária | 0,641 | 0,73 | 0,79 | 0,68 | 0,62 | 0,71 | 2.525 |
+| Soja → Milho safrinha → pousio *(atual)* | 0,597 | 0,71 | 0,79 | 0,35 | 0,32 | 1,00 | 4.540 |
+| Soja → Crotalária → pousio | **0,655** | 0,76 | 0,79 | 1,00 | 0,75 | 0,46 | 2.108 |
+| Soja → Gergelim → pousio | 0,581 | 0,76 | 0,71 | 0,50 | 0,49 | 0,70 | 3.181 |
+| Soja → Girassol → pousio | 0,567 | 0,73 | 0,73 | 0,45 | 0,42 | 0,74 | 3.339 |
+| Plano de dois anos: soja e milho, depois soja e crotalária | 0,647 | 0,73 | 0,79 | 0,68 | 0,62 | 0,73 | 3.324 |
 
 Sem algodão, a rotação atual tem a maior margem do talhão. A crotalária ganha em pragas e nitrogênio e custa
-cerca de R$ 2,1 mil por hectare ao ano, com soja e milho a preços médios de MT em 2025.
+cerca de R$ 2,4 mil por hectare ao ano, com soja e milho à média de 52 semanas da CONAB em MT. Só o preço da
+soja, entre a semana mais barata e a mais cara do ano, move a margem dela em R$ 2,4 mil por hectare.
 
 O que os dados da NASA mostram nesse ponto:
 
@@ -426,7 +433,7 @@ make web
 | `make eval` | Roda os dois conjuntos de avaliação do `adk eval` com o Gemini (`eval-report` e `eval-conversa`) |
 | `make eval-variacao` | Roda os dois conjuntos três vezes e resume a aprovação por caso e por rubrica |
 | `make catalogo-fontes` | Regera `docs/catalogo-fontes.md`, com a fonte ou a marca de estimativa de cada valor do catálogo |
-| `make economia` | Regera `economics.yaml` com os custos da CONAB e os preços do IBGE |
+| `make economia` | Regera `economics.yaml` com os custos e a série de preços da CONAB e os preços do IBGE |
 
 ## Configuração
 
@@ -473,7 +480,7 @@ src/field_shift/
 │   ├── cog.py            # janela de um GeoTIFF otimizado (COG) por faixa de bytes
 │   ├── hls.py            # HLS 30 m: NDVI dos pixels dentro do talhão, cena a cena
 │   ├── modis.py          # MODIS NDVI via ORNL DAAC
-│   └── economics_build.py # monta economics.yaml (CONAB + IBGE)
+│   └── economics_build.py # monta economics.yaml (custos e preços da CONAB, IBGE)
 └── domain/
     ├── climate.py        # climatologia, ET₀, veranicos, início das chuvas
     ├── vegetation.py     # resumo do NDVI
@@ -484,7 +491,7 @@ src/field_shift/
     ├── field.py          # contorno do talhão: área, centroide, pixels do MODIS dentro, UTM
     ├── crops.yaml        # catálogo curado + regras regionais + fontes de cada valor
     ├── crops.py
-    ├── economics.yaml    # custos da CONAB e preços do IBGE (gerado por make economia)
+    ├── economics.yaml    # custos e preços da CONAB, preços do IBGE (gerado por make economia)
     ├── economics_estimates.yaml # custos estimados das culturas sem planilha da CONAB
     ├── economics.py      # margem por cultura no ponto do talhão
     ├── catalog_sources.py # relatório de cobertura das fontes (docs/catalogo-fontes.md)
@@ -593,6 +600,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 24 | **Relatório 10/10** | Nada com o HLS de 30 m dentro do talhão. A rubrica nova `manchas_30m`, no caso do contorno em GeoJSON, deu 1,0: o relatório cita os 12,1 ha menos verdes na borda norte sem afirmar a causa. No talhão menor que um pixel do MODIS, o HLS deu 25 pixels do próprio talhão, e `ndvi_da_vizinhanca` seguiu em 1,0. | |
 | 25 | **Relatório 10/10** | Nada com 27 valores novos com fonte no catálogo (palha, nitrogênio e sensibilidades) e a palha da braquiária e do nabo forrageiro reduzidas. | |
 | 26 | **Conversa 6/6, relatório 10/10** | Nada com as janelas de plantio deslocadas pelo início médio das chuvas (Luís Eduardo Magalhães passa a ter soja de novembro a fevereiro) e o hemisfério norte tropical liberado. | |
+| 27 | **Conversa 6/6, relatório 10/10** | Nada com o preço de referência vindo da série semanal da CONAB (média de 52 semanas, com a margem na pior e na melhor semana) e o algodão em pluma. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -620,9 +628,9 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 - **Laudos opcionais e catálogo indicativo.** Sem análise de solo e laudo, solo e pragas usam valores genéricos do
   catálogo; com eles, a hospedabilidade por espécie ainda precisa de validação local.
 - **Margem de referência, não da fazenda.** Produtividade e custo são os de um painel da CONAB, e o preço de
-  referência é a média do estado no último ano do IBGE, que pode estar um ano atrás do mercado. Algodão de 1ª e de
-  2ª safra recebem a mesma produtividade do IBGE, e o custo de gergelim, feijão-caupi e plantas de cobertura é
-  estimado.
+  referência é a média de um ano no estado, não o da praça do talhão nem o de hoje. O algodão não conta a venda do
+  caroço, então a margem dele fica abaixo da real; algodão de 1ª e de 2ª safra recebem a mesma produtividade, e o
+  custo de gergelim, feijão-caupi e plantas de cobertura é estimado.
 
 ## Roadmap
 
@@ -657,7 +665,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
 - [x] Calendário derivado da climatologia: janelas deslocadas pelo início médio das chuvas e hemisfério norte tropical
 - [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)
-- [ ] Preço semanal por região do MT (IMEA) e série de preços da CONAB, quando o portal voltar a ter certificado válido
+- [x] Série semanal de preços da CONAB por estado (52 semanas, com a pior e a melhor semana)
+- [ ] Preço por região do MT: o IMEA não publica a série para download, e a da CONAB por município parou em 2025
 
 **5. Produto**
 - [ ] Interface própria com o mapa e a conversa na mesma página, sem copiar e colar
@@ -665,4 +674,4 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 ---
 
-<sub>Dados: NASA POWER (NASA Langley Research Center), MODIS MOD13Q1 (ORNL DAAC), GPM IMERG (GES DISC e Giovanni), GLDAS 2.2 com assimilação do GRACE/GRACE-FO (GES DISC e Giovanni), SMAP L4 (NSIDC DAAC), HLS v2.0 (LP DAAC); custos de produção da CONAB e preços da Produção Agrícola Municipal do IBGE. Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>
+<sub>Dados: NASA POWER (NASA Langley Research Center), MODIS MOD13Q1 (ORNL DAAC), GPM IMERG (GES DISC e Giovanni), GLDAS 2.2 com assimilação do GRACE/GRACE-FO (GES DISC e Giovanni), SMAP L4 (NSIDC DAAC), HLS v2.0 (LP DAAC); custos de produção e preços agropecuários da CONAB e preços da Produção Agrícola Municipal do IBGE. Projeto de estudo, sem vínculo com a NASA nem com o Space Apps Challenge.</sub>

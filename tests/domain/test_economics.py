@@ -37,10 +37,17 @@ def test_a_field_in_mato_grosso_uses_the_nearest_panel_and_state_prices():
 
     soy = economics["soja"]
     assert soy.cost_source.startswith("CONAB, painel Sorriso-MT")
-    assert (
-        soy.price_source
-        == f"IBGE, preço médio recebido em MT em {load_table()['price_year']}"
+    weekly = load_table()["weekly_prices"]["soja"]["MT"]
+    assert soy.price_source.startswith(
+        "CONAB, preço recebido pelo produtor em MT, média de 52 semanas"
     )
+    assert soy.price_r_kg == weekly["r_per_kg"]
+    assert soy.margin_low_r_ha < soy.margin_r_ha < soy.margin_high_r_ha
+    # CONAB does not quote sunflower: its price stays the IBGE one.
+    assert economics["girassol"].price_source == (
+        f"IBGE, preço médio recebido em MT em {load_table()['price_year']}"
+    )
+    assert economics["girassol"].margin_low_r_ha is None
     assert soy.margin_r_ha == pytest.approx(
         soy.revenue_r_ha - soy.variable_cost_r_ha, abs=1
     )
@@ -79,3 +86,15 @@ def test_cotton_priced_per_arroba_uses_the_conab_lint_yield():
 
 def test_a_field_far_from_every_panel_has_no_margin():
     assert crop_economics(40.0, -100.0) == {}
+
+
+def test_cotton_from_conab_is_lint_against_the_lint_yield():
+    table = load_table()
+    sheet = table["costs"]["algodao_1a"]["sorriso_mt"]
+    lint = table["weekly_prices"]["algodao_1a"]["MT"]["r_per_kg"]
+
+    cotton = crop_economics(*LUCAS)["algodao_1a"]
+
+    assert cotton.yield_kg_ha == sheet["yield_kg_ha"]
+    assert cotton.revenue_r_ha == round(sheet["yield_kg_ha"] * lint)
+    assert "/@ de pluma" in cotton.price_source

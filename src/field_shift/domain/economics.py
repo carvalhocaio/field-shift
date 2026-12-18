@@ -4,16 +4,20 @@ Margin = expected yield * price - variable cost, per crop and season:
 
 - yield and variable cost: the CONAB cost panel nearest the field;
 - price: the farmer's own, when given; otherwise the price received in the
-  state of the nearest panel (IBGE PAM, production value / quantity);
+  state of the nearest panel: CONAB's weekly series averaged over 52 weeks,
+  with its low and high weeks, or, for crops CONAB does not quote, IBGE PAM
+  (production value / quantity of the latest year);
 - crops without a CONAB sheet: project estimates (economics_estimates.yaml).
 
 Fixed costs (machinery depreciation, land) are left out: they do not change
 with the rotation chosen, so the variable-cost margin is what compares them.
-Cotton is priced as the farmer sells it (arroba of lint) or, as a reference,
-as IBGE reports it (seed cotton, with IBGE's own seed-cotton yield).
+Cotton is priced as lint (the farmer's arroba or CONAB's lint price, against
+the lint yield of CONAB's sheets); only the IBGE fallback prices seed cotton,
+paired with IBGE's own seed-cotton yield.
 """
 
 import math
+from datetime import date
 from functools import lru_cache
 from importlib.resources import files
 from typing import Literal
@@ -69,6 +73,12 @@ class CropEconomics(BaseModel):
     estimate: bool
     """Cost (and yield) is a project estimate, not a CONAB panel."""
     panel_km: float | None = None
+    price_low_r_kg: float | None = None
+    price_high_r_kg: float | None = None
+    """Lowest and highest week of the CONAB series behind the price, if any."""
+    margin_low_r_ha: float | None = None
+    margin_high_r_ha: float | None = None
+    """Margin at those two prices: how much the price alone moves it."""
 
 
 def _km(a: tuple[float, float], b: tuple[float, float]) -> float:
@@ -91,6 +101,13 @@ def load_table() -> dict:
 def load_estimates() -> dict:
     raw = files("field_shift.domain").joinpath("economics_estimates.yaml")
     return yaml.safe_load(raw.read_text())["crops"]
+
+
+def _quote(crop_group: str | None, r_per_kg: float) -> str:
+    """A price per kg in the unit the market quotes it."""
+    if crop_group == COTTON:
+        return f"R$ {r_per_kg * ARROBA_KG:.2f}/@ de pluma"
+    return f"R$ {r_per_kg * 60:.2f}/sc"
 
 
 def _per_kg(price: FarmerPrice) -> float | None:
@@ -122,6 +139,7 @@ def crop_economics(
     for cid, crop in catalog.items():
         group = PRICE_GROUP.get(cid)
         reference = table["prices"].get(cid, {}).get(uf) if group else None
+        weekly = table.get("weekly_prices", {}).get(cid, {}).get(uf) if group else None
         farmer = own.get(group) if group else None
         sheets = table["costs"].get(cid, {})
         if sheets:
@@ -144,12 +162,24 @@ def crop_economics(
             continue
 
         price_kg, price_source = 0.0, "sem venda"
+        low = high = None
         if group == COTTON and farmer and farmer.unit == "arroba de pluma":
             price_kg = farmer.price_r / ARROBA_KG  # per kg of lint
             price_source = f"produtor, R$ {farmer.price_r:.2f}/@ de pluma"
         elif farmer and (per_kg := _per_kg(farmer)) is not None:
             price_kg = per_kg
             price_source = f"produtor, R$ {farmer.price_r:.2f}/{farmer.unit}"
+        elif weekly:
+            price_kg = weekly["r_per_kg"]
+            low, high = weekly["low_r_per_kg"], weekly["high_r_per_kg"]
+            last = date.fromisoformat(weekly["latest_week"])
+            price_source = (
+                f"CONAB, preço recebido pelo produtor em {uf}, média de "
+                f"{weekly['weeks']} semanas até {last:%d/%m/%Y}: "
+                f"{_quote(group, price_kg)}"
+                f" (semanas de {_quote(group, low)} a {_quote(group, high)}; "
+                f"última {_quote(group, weekly['latest_r_per_kg'])})"
+            )
         elif reference:
             price_kg = reference["r_per_kg"]
             price_source = f"IBGE, preço médio recebido em {uf} em {year}"
@@ -173,5 +203,11 @@ def crop_economics(
             cost_source=cost_source,
             estimate=estimate,
             panel_km=round(km) if km is not None else None,
+            price_low_r_kg=low,
+            price_high_r_kg=high,
+            margin_low_r_ha=round(yield_kg * low - cost) if low is not None else None,
+            margin_high_r_ha=(
+                round(yield_kg * high - cost) if high is not None else None
+            ),
         )
     return result

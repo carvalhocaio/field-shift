@@ -7,16 +7,24 @@ agent never depends on CONAB or IBGE being up.
   cost panel, from the historical series spreadsheets on gov.br. The CONAB
   data portal would be the natural source, but its certificate names another
   host, so it is not used.
-- Price received by the farmer: IBGE Produção Agrícola Municipal (table 5457),
-  production value divided by quantity, per state, for the latest year.
+- Price received by the farmer: the CONAB weekly series per state (Preços
+  Agropecuários, "preço recebido pelo produtor"), averaged over the last 52
+  weeks, with the range and the latest week. The municipal file has no recent
+  producer prices, so the state is the finest level kept. IMEA's regional
+  prices for Mato Grosso are not published for download.
+- Fallback price, for crops CONAB does not quote (sunflower, sesame): IBGE
+  Produção Agrícola Municipal (table 5457), production value divided by
+  quantity, per state, for the latest year.
 - Panel location: IBGE centroid of the panel's municipality.
 """
 
+import csv
 import io
 import re
 import unicodedata
-from datetime import date
+from datetime import date, datetime, timedelta
 from pathlib import Path
+from statistics import fmean
 from typing import Any
 
 import httpx
@@ -71,6 +79,20 @@ CATALOG_PRICE = {
     "gergelim": "gergelim",
     "feijao_caupi": "feijao",
 }
+CONAB_PRICES = (
+    "https://portaldeinformacoes.conab.gov.br/downloads/arquivos/PrecosSemanalUF.txt"
+)
+PRODUCER_LEVEL = "PREÇO RECEBIDO P/ PR"
+CONAB_PRODUCTS = {
+    "soja": ("SOJA", "EM GRÃOS"),
+    "milho": ("MILHO", "EM GRÃOS"),
+    "sorgo": ("SORGO GRANIFERO", "EM GRÃOS"),
+    "algodao": ("ALGODAO EM PLUMA", "TIPO BÁSICO - SLM 41"),
+    "feijao": ("FEIJAO", "CAUPI"),
+}
+"""Catalog price group -> (product, classification) in the CONAB file. Cotton
+is lint, which matches the lint yield of CONAB's cotton cost sheets."""
+WEEKS = 52
 UF_CODES = {
     "RO": 11, "AC": 12, "AM": 13, "RR": 14, "PA": 15, "AP": 16, "TO": 17,
     "MA": 21, "PI": 22, "CE": 23, "RN": 24, "PB": 25, "PE": 26, "AL": 27,
@@ -224,6 +246,57 @@ def ibge_prices(client: httpx.Client) -> tuple[int, dict[str, dict[str, Any]]]:
     return year, prices
 
 
+def _week_end(text: str) -> date:
+    """'09-03-2026 - 13-03-2026' -> the Friday that closes the week."""
+    return datetime.strptime(text.split(" - ")[-1].strip(), "%d-%m-%Y").date()
+
+
+def weekly_prices(text: str) -> dict[str, dict[str, dict[str, Any]]]:
+    """Mean of the last WEEKS weeks of the price received per price group and
+    state (R$/kg), with its range and the latest week."""
+    wanted = {v: k for k, v in CONAB_PRODUCTS.items()}
+    weeks: dict[tuple[str, str], dict[date, list[float]]] = {}
+    for row in csv.DictReader(io.StringIO(text), delimiter=";"):
+        field = {k: (v or "").strip() for k, v in row.items()}
+        if field["dsc_nivel_comercializacao"] != PRODUCER_LEVEL:
+            continue
+        group = wanted.get((field["produto"], field["classificao_produto"]))
+        if group is None:
+            continue
+        try:
+            value = float(field["valor_produto_kg"].replace(",", "."))
+        except ValueError:
+            continue
+        if value <= 0:
+            continue
+        end = _week_end(field["data_inicial_final_semana"])
+        weeks.setdefault((group, field["uf"]), {}).setdefault(end, []).append(value)
+    prices: dict[str, dict[str, dict[str, Any]]] = {}
+    for (group, uf), series in sorted(weeks.items()):
+        last = max(series)
+        kept = {
+            d: fmean(v) for d, v in series.items() if d > last - timedelta(weeks=WEEKS)
+        }
+        if len(kept) < WEEKS // 2:
+            continue  # a state quoted only now and then
+        prices.setdefault(group, {})[uf] = {
+            "r_per_kg": round(fmean(kept.values()), 4),
+            "low_r_per_kg": round(min(kept.values()), 4),
+            "high_r_per_kg": round(max(kept.values()), 4),
+            "latest_r_per_kg": round(kept[last], 4),
+            "first_week": min(kept).isoformat(),
+            "latest_week": last.isoformat(),
+            "weeks": len(kept),
+        }
+    return prices
+
+
+def conab_prices(client: httpx.Client) -> dict[str, dict[str, dict[str, Any]]]:
+    response = client.get(CONAB_PRICES)
+    response.raise_for_status()
+    return weekly_prices(response.content.decode("latin-1"))
+
+
 def build() -> dict[str, Any]:
     with httpx.Client(
         timeout=120, follow_redirects=True, headers={"User-Agent": "field-shift"}
@@ -236,6 +309,7 @@ def build() -> dict[str, Any]:
         }
         locations = panel_locations(client, panels)
         year, prices = ibge_prices(client)
+        weekly = conab_prices(client)
     return {
         "generated": date.today().isoformat(),
         "sources": {
@@ -245,6 +319,13 @@ def build() -> dict[str, Any]:
                     "(planilhas por painel e safra)"
                 ),
                 "url": CONAB.rstrip("/"),
+            },
+            "conab_precos": {
+                "citation": (
+                    "CONAB, Preços Agropecuários, série semanal por UF do preço "
+                    f"recebido pelo produtor, média das últimas {WEEKS} semanas"
+                ),
+                "url": CONAB_PRICES,
             },
             "ibge_pam": {
                 "citation": (
@@ -266,6 +347,11 @@ def build() -> dict[str, Any]:
         },
         "price_year": year,
         "prices": {crop: prices[product] for crop, product in CATALOG_PRICE.items()},
+        "weekly_prices": {
+            crop: weekly[product]
+            for crop, product in CATALOG_PRICE.items()
+            if product in weekly
+        },
     }
 
 
@@ -284,7 +370,8 @@ def main() -> None:
     costs = sum(len(v) for v in table["costs"].values())
     print(
         f"{OUTPUT.relative_to(DOMAIN.parents[2])}: {costs} custos, "
-        f"{len(table['panels'])} painéis, preços IBGE {table['price_year']}"
+        f"{len(table['panels'])} painéis, preços IBGE {table['price_year']}, "
+        f"preços semanais da CONAB para {len(table['weekly_prices'])} culturas"
     )
 
 
