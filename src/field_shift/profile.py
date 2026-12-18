@@ -88,8 +88,11 @@ class FieldProfile(BaseModel):
 class IntakeTurn(BaseModel):
     """The intake's decision for one farmer message: ask, or go to the analysis."""
 
-    status: Literal["perguntar", "pronto"] = Field(
-        description="'pronto' só quando local, rotação atual e objetivos são conhecidos"
+    status: Literal["perguntar", "pronto", "responder"] = Field(
+        description=(
+            "'pronto' só quando local, rotação atual e objetivos são conhecidos; "
+            "'responder' para uma pergunta sobre um relatório já entregue"
+        )
     )
     pergunta: str = Field(
         "", description="Quando status='perguntar': a mensagem curta ao produtor"

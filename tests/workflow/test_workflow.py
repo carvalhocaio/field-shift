@@ -18,6 +18,7 @@ PROFILE = {
 READY = json.dumps({"status": "pronto", "pergunta": ""})
 QUESTION = "Onde fica o talhão e o que você planta depois da soja?"
 ASK = json.dumps({"status": "perguntar", "pergunta": QUESTION})
+ANSWER = json.dumps({"status": "responder", "pergunta": ""})
 
 
 def _models(
@@ -32,6 +33,7 @@ def _models(
         "reviewer": ScriptedLlm(
             model="scripted", replies=[f"relatório {i + 1}" for i in range(reports)]
         ),
+        "answer": ScriptedLlm(model="scripted", replies=["resposta direta"]),
     }
 
 
@@ -136,6 +138,38 @@ async def test_a_later_change_of_priorities_reuses_the_nasa_data(
         == 1.0
     )
     assert reply_text(second) == "relatório 2"
+
+
+async def test_a_question_about_the_report_gets_a_direct_answer(
+    replay_settings: Settings,
+) -> None:
+    models = _models([READY, ANSWER], [PROFILE])
+    chat = Conversation(build_workflow(replay_settings, models))
+
+    await chat.say("Talhão completo...")
+    second = await chat.say("Por que a crotalária ficou à frente?")
+
+    assert reply_text(second) == "resposta direta"
+    assert second.outputs_of("climate") == []
+    assert len(models["strategist"].requests) == 1  # only the first report
+    (request,) = models["answer"].requests
+    # It reads the analysis and the report it was given, then the question.
+    assert '"comparacao"' in request.config.system_instruction
+    assert "relatório 1" in request.config.system_instruction
+    (seen,) = models["answer"].seen_texts()
+    assert seen[-1] == "Por que a crotalária ficou à frente?"
+    assert second.state["report"] == "relatório 1"
+
+
+async def test_a_question_before_any_report_goes_to_the_analysis(
+    replay_settings: Settings,
+) -> None:
+    models = _models([ANSWER], [PROFILE])
+
+    run = await Conversation(build_workflow(replay_settings, models)).say("...")
+
+    assert reply_text(run) == "relatório 1"
+    assert models["answer"].requests == []
 
 
 async def test_a_field_boundary_averages_the_pixels_inside_it(

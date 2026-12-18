@@ -1,0 +1,6 @@
+# What gcloud run deploy --source uploads to Cloud Build. Never the .env:
+# the keys reach the service through Secret Manager.
+.git
+.gitignore
+.gcloudignore
+#!include:.dockerignore

@@ -90,7 +90,9 @@ flowchart LR
 Cada mensagem do produtor roda o grafo de novo na mesma sessão. O `intake` e o `extract` usam
 `include_contents="default"` para ler o histórico (nós LLM de um `Workflow` só veem a própria entrada por padrão),
 então o agente não pergunta o que já foi dito e, depois do relatório, entende pedidos como *"e se renda for o que mais importa?"*: atualiza o perfil e
-o grafo refaz a pontuação e o relatório sem buscar os dados da NASA de novo.
+o grafo refaz a pontuação e o relatório sem buscar os dados da NASA de novo. Uma pergunta sobre o relatório (*"por
+que a crotalária ficou à frente?"*) não refaz nada: o `intake` responde `responder` e o nó `answer` responde direto,
+em poucas linhas, lendo a análise e o último relatório. O relatório completo só volta quando o produtor pede.
 
 ```
 você> Quero ideias de rotação para minha fazenda.
@@ -100,6 +102,8 @@ você> Fica em Sorriso, MT. Soja e depois milho safrinha. Quero mais renda e men
 agente> (relatório)
 você> E se eu não puder plantar milho na safrinha?
 agente> (relatório refeito, sem chamar a NASA de novo)
+você> Por que a crotalária ficou à frente?
+agente> (resposta curta, com os números da análise)
 ```
 
 A conversa fica guardada num SQLite local, o mesmo do `adk web` (`src/field_shift/.adk/session.db`), e pode ser
@@ -441,6 +445,8 @@ make web
 | `make demo` | Roda o talhão de exemplo com o Gemini |
 | `make chat` | Conversa com o agente no terminal (vários turnos, guardada como as sessões do `adk web`) |
 | `make mapa` | Abre uma página local com o mapa de satélite para desenhar o talhão e a conversa com o agente |
+| `make deploy` | Publica a página do mapa e a conversa no Cloud Run, com acesso restrito (veja [Deploy no Cloud Run](#deploy-no-cloud-run)) |
+| `make nuvem` | Abre o serviço do Cloud Run por um túnel autenticado em `http://127.0.0.1:8765` |
 | `make retomar` | Retoma a conversa mais recente, do terminal ou do `adk web` (`--chat --resume ID` para outra) |
 | `make sessoes` | Lista as conversas guardadas, com data e talhão |
 | `make web` | Abre a Dev UI do ADK |
@@ -449,6 +455,28 @@ make web
 | `make catalogo-fontes` | Regera `docs/catalogo-fontes.md`, com a fonte ou a marca de estimativa de cada valor do catálogo |
 | `make economia` | Regera `economics.yaml` com os custos e a série de preços da CONAB e os preços do IBGE |
 
+### Deploy no Cloud Run
+
+`make deploy` publica a mesma página do `make mapa` (mapa e conversa) no Cloud Run, a partir do
+[`Dockerfile`](Dockerfile), com o script [`deploy/cloud-run.sh`](deploy/cloud-run.sh). Ele precisa do `gcloud`
+autenticado, de um projeto com faturamento ativo e da `GOOGLE_API_KEY` no `.env`. O script:
+
+1. Ativa as APIs do Cloud Run, Cloud Build, Artifact Registry e Secret Manager.
+2. Cria uma conta de serviço só para o Field Shift (`field-shift-run`).
+3. Leva a `GOOGLE_API_KEY` e o `EARTHDATA_TOKEN` do `.env` para o Secret Manager por um pipe, sem mostrar os valores,
+   e só cria uma versão nova quando o valor mudou. O `.env` não vai para o build (`.gcloudignore`).
+4. Faz o build no Cloud Build e publica o serviço, privado (`--no-allow-unauthenticated`).
+
+O serviço não fica aberto na internet: cada mensagem gasta a chave do Gemini e a cota da NASA. Quem tem o papel
+`roles/run.invoker` no projeto (o dono já tem) abre a página com `make nuvem`, que cria um túnel autenticado com a
+conta do `gcloud` em `http://127.0.0.1:8765`.
+
+Projeto, região e nome vêm de `GOOGLE_CLOUD_PROJECT` (senão, o projeto do `gcloud`), `FIELD_SHIFT_REGION`
+(`southamerica-east1`, São Paulo) e `FIELD_SHIFT_SERVICE` (`field-shift`). O serviço roda com uma instância de
+2 GiB, que desliga quando fica sem uso, e um turno pode levar até 15 minutos. As respostas gravadas em
+`fixtures/http` vão na imagem e servem de cache inicial; o que a instância busca da NASA fica no disco dela até ela
+desligar. O token do Earthdata vence em 60 dias: depois de trocar no `.env`, rode `make deploy` de novo.
+
 ## Configuração
 
 As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
@@ -456,7 +484,7 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 | Variável | Padrão | Descrição |
 |---|---|---|
 | `GOOGLE_API_KEY` | | Chave do Gemini |
-| `FIELD_SHIFT_MODEL` | `gemini-flash-latest` | Modelo dos três nós LLM |
+| `FIELD_SHIFT_MODEL` | `gemini-flash-latest` | Modelo dos nós LLM |
 | `FIELD_SHIFT_MODEL_TIMEOUT_SECONDS` | `180` | Tempo limite de cada chamada ao Gemini, nos nós do agente e no juiz das avaliações; passado o limite, a chamada é refeita |
 | `FIELD_SHIFT_MODEL_ATTEMPTS` | `3` | Tentativas por chamada ao Gemini, contando a primeira, para tempo esgotado e erros 429 e 503 |
 | `FIELD_SHIFT_SESSION_URI` | `src/field_shift/.adk/session.db` | Onde as conversas ficam guardadas, no formato de `adk web --session_service_uri` |
@@ -473,7 +501,7 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 src/field_shift/
 ├── agent.py              # root_agent para a CLI e a Dev UI do ADK
 ├── cli.py                # uma mensagem, conversa com --chat, --resume e --sessions
-├── profile.py            # FieldProfile e IntakeTurn (perguntar ou pronto)
+├── profile.py            # FieldProfile e IntakeTurn (perguntar, pronto ou responder)
 ├── settings.py
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
 ├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
@@ -483,7 +511,7 @@ src/field_shift/
 │   └── index.html        # mapa de satélite (Leaflet-Geoman) e conversa
 ├── agents/
 │   ├── workflow.py       # o grafo (Workflow + JoinNode)
-│   ├── prompts.py        # intake, strategist, reviewer
+│   ├── prompts.py        # intake, answer, strategist, reviewer
 │   └── model.py          # Gemini com tempo limite e nova tentativa
 ├── data/
 │   ├── http.py           # cliente JSON com gravação/replay
@@ -511,10 +539,12 @@ src/field_shift/
     ├── economics.py      # margem por cultura no ponto do talhão
     ├── catalog_sources.py # relatório de cobertura das fontes (docs/catalogo-fontes.md)
     └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
+Dockerfile                     # imagem do Cloud Run (página do mapa e conversa)
+deploy/cloud-run.sh            # make deploy: segredos no Secret Manager e serviço privado
 evals/
 ├── field_shift.evalset.json   # 10 talhões com pedidos completos numa só mensagem
 ├── eval_config.json           # métrica do perfil + rubricas julgadas por LLM
-├── conversa.evalset.json      # 6 conversas de vários turnos
+├── conversa.evalset.json      # 7 conversas de vários turnos
 └── conversa_config.json       # status de cada turno + perfil final
 ```
 
@@ -533,7 +563,8 @@ A suíte roda **sem rede e sem chave**. O [CI](.github/workflows/ci.yml) roda o 
 - **Workflow:** o grafo inteiro roda com LLMs roteirizados (`ScriptedLlm`). Os testes verificam que o estrategista
   recebe exatamente o JSON calculado, que o revisor recebe os mesmos dados nas instruções, que uma informação
   faltando encerra o turno com uma pergunta e sem chamar a NASA, que o intake lê o histórico da sessão, que um
-  perfil impossível de pontuar vira pergunta e que mudar prioridades depois do relatório reaproveita os dados.
+  perfil impossível de pontuar vira pergunta, que mudar prioridades depois do relatório reaproveita os dados e que uma
+  pergunta sobre o relatório recebe uma resposta direta, sem análise nova nem relatório novo.
 
 ## Avaliação com `adk eval`
 
@@ -617,6 +648,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 26 | **Conversa 6/6, relatório 10/10** | Nada com as janelas de plantio deslocadas pelo início médio das chuvas (Luís Eduardo Magalhães passa a ter soja de novembro a fevereiro) e o hemisfério norte tropical liberado. | |
 | 27 | **Conversa 6/6, relatório 10/10** | Nada com o preço de referência vindo da série semanal da CONAB (média de 52 semanas, com a margem na pior e na melhor semana) e o algodão em pluma. | |
 | 28 | **Conversa 6/6, relatório 10/10** | Nada com cinco valores do catálogo trocados pelo que a fonte mediu (palha de soja, sorgo e crotalária, N da crotalária e do milheto) e a soja de verão contando como hospedeira do nematoide de cisto. | |
+| 29 | **Conversa 7/7, relatório 10/10** | Nada com a rota nova `responder`: no caso novo, a pergunta sobre a crotalária teve resposta direta e o pedido do relatório completo refez a análise. Rodando em `replay`, o caso sem local falhou porque o município estimado caiu num ponto sem gravação do MODIS; em `live`, passou. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -644,6 +676,9 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   o NDVI de 250 m mistura talhões vizinhos; abaixo de 5,4 ha o talhão cabe dentro de um pixel.
 - **Laudos opcionais e catálogo indicativo.** Sem análise de solo e laudo, solo e pragas usam valores genéricos do
   catálogo; com eles, a hospedabilidade por espécie ainda precisa de validação local.
+- **Conversas na nuvem duram o quanto dura a instância.** No Cloud Run as conversas ficam num SQLite no disco da
+  instância, que some quando ela desliga depois de um tempo sem uso. A página avisa quando isso acontece (o agente
+  recomeça sem o histórico). Guardar de vez pede um banco externo (Cloud SQL) em `FIELD_SHIFT_SESSION_URI`.
 - **Margem de referência, não da fazenda.** Produtividade e custo são os de um painel da CONAB, e o preço de
   referência é a média de um ano no estado, não o da praça do talhão nem o de hoje. O algodão não conta a venda do
   caroço, então a margem dele fica abaixo da real; algodão de 1ª e de 2ª safra recebem a mesma produtividade, e o
@@ -688,7 +723,9 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 **5. Produto**
 - [x] Interface própria com o mapa e a conversa na mesma página, sem copiar e colar (`make mapa`)
-- [ ] Deploy (Cloud Run ou Vertex AI Agent Engine)
+- [x] Deploy no Cloud Run, privado, com as chaves no Secret Manager (`make deploy`, `make nuvem`)
+- [x] Perguntas sobre o relatório respondidas direto; o relatório completo só quando o produtor pede
+- [ ] Conversas guardadas fora da instância (Cloud SQL) para sobreviverem quando ela desliga
 
 ---
 

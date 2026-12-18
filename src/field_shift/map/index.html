@@ -262,6 +262,7 @@ const STEPS = {
   intake: "Lendo a mensagem",
   gate: "Conferindo se dá para analisar",
   ask: "Preparando uma pergunta",
+  answer: "Respondendo à pergunta",
   extract: "Extraindo o perfil do talhão",
   check: "Conferindo o perfil",
   analyze: "Organizando a análise",
@@ -364,6 +365,11 @@ async function send(text) {
           scroll();
         } else if (event.resposta !== undefined) {
           reply = event.resposta;
+          if (state.session && event.sessao !== state.session) {
+            // The server lost the conversation (a new instance in the cloud).
+            state.messages.push({ role: "note", text: "A conversa anterior não estava mais no servidor: " +
+              "o agente começou do zero e não vê as mensagens acima." });
+          }
           state.session = event.sessao;
         } else if (event.erro) {
           failure = event.erro;

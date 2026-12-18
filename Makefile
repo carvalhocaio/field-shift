@@ -1,4 +1,4 @@
-.PHONY: mapa retomar sessoes help sync test lint format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes economia clean
+.PHONY: mapa deploy nuvem retomar sessoes help sync test lint format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes economia clean
 
 help: ## Lists all available Makefile commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -28,6 +28,13 @@ chat: ## Talks to the agent in the terminal (multi-turn, stored like adk web ses
 
 mapa: ## Opens a local page with the satellite map and the conversation with the agent
 	@uv run python -m field_shift.map.server
+
+deploy: ## Deploys the map and the conversation to Cloud Run (private; keys from .env to Secret Manager)
+	@./deploy/cloud-run.sh
+
+nuvem: ## Opens the Cloud Run service through an authenticated tunnel on http://127.0.0.1:8765
+	@echo "Abra http://127.0.0.1:8765 (Ctrl-C fecha o túnel)"
+	@gcloud run services proxy $${FIELD_SHIFT_SERVICE:-field-shift} --region $${FIELD_SHIFT_REGION:-southamerica-east1} --port 8765
 
 retomar: ## Picks up the most recent conversation (terminal or adk web)
 	@uv run python -m field_shift.cli --chat --resume

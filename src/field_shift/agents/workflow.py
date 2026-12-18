@@ -115,9 +115,23 @@ def build_workflow(
         generate_content_config=config,
     )
 
-    def gate(node_input: dict) -> Event:
-        """Asks the farmer for what is missing, or goes on to extract the profile."""
-        return Event(route=IntakeTurn.model_validate(node_input).status)
+    # Questions about a report already delivered get a direct reply: the
+    # farmer asked for the full report once, and gets it again on request.
+    answer = Agent(
+        name="answer",
+        model=model_for("answer"),
+        instruction=prompts.ANSWER,
+        output_key="answer",
+        include_contents="default",
+        generate_content_config=config,
+    )
+
+    def gate(ctx: Context, node_input: dict) -> Event:
+        """Asks for what is missing, answers about the report, or analyses."""
+        status = IntakeTurn.model_validate(node_input).status
+        if status == "responder" and not ctx.state.get("analysis_json"):
+            status = "pronto"  # nothing to answer about yet
+        return Event(route=status)
 
     def check(ctx: Context, profile: FieldProfile) -> Event:
         """Turns a profile the scorer cannot use into a question."""
@@ -343,7 +357,7 @@ def build_workflow(
         name="field_shift",
         edges=[
             ("START", intake, gate),
-            (gate, {"perguntar": ask, "pronto": extract}),
+            (gate, {"perguntar": ask, "pronto": extract, "responder": answer}),
             (extract, check),
             (check, {"perguntar": ask, "pronto": analyze}),
             (analyze, (climate, vegetation, soil, groundwater), nasa_data),

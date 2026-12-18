@@ -6,10 +6,13 @@ geometry the agent uses, so the page and the report never disagree. Messages
 go to /api/conversa, which runs one turn of the agent and streams, one JSON
 object per line, each step as it starts and then the reply.
 
-`python -m field_shift.map.server` (or `make mapa`) starts it.
+`python -m field_shift.map.server` (or `make mapa`) starts it on localhost. On
+Cloud Run (K_SERVICE set) it listens on every interface, on the port Cloud Run
+gives in PORT, and opens no browser.
 """
 
 import json
+import os
 import webbrowser
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -174,13 +177,16 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def serve(port: int = PORT, open_browser: bool = True) -> None:
+def serve(port: int = PORT, open_browser: bool = True, host: str = HOST) -> None:
     # The Gemini client reads GOOGLE_API_KEY from the process environment.
     load_dotenv(REPO_ROOT / ".env")
     Handler.bridge = AgentBridge()
-    server = ThreadingHTTPServer((HOST, port), Handler)
-    url = f"http://{HOST}:{port}/"
-    print(f"Mapa do talhão e conversa com o agente em {url} (Ctrl-C para sair)")
+    server = ThreadingHTTPServer((host, port), Handler)
+    url = f"http://{host}:{port}/"
+    print(
+        f"Mapa do talhão e conversa com o agente em {url} (Ctrl-C para sair)",
+        flush=True,
+    )
     if open_browser:
         webbrowser.open(url)
     try:
@@ -191,5 +197,12 @@ def serve(port: int = PORT, open_browser: bool = True) -> None:
         server.server_close()
 
 
+def main() -> None:
+    if os.environ.get("K_SERVICE"):  # Cloud Run
+        serve(int(os.environ.get("PORT", "8080")), open_browser=False, host="0.0.0.0")
+    else:
+        serve()
+
+
 if __name__ == "__main__":
-    serve()
+    main()

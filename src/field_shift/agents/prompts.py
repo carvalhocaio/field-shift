@@ -33,8 +33,35 @@ basta: não peça coordenadas se ele já disse onde fica.
 Se as três já apareceram em algum ponto da conversa, responda status="pronto".
 Se a conversa já tem um relatório e o produtor pede para mudar prioridades,
 restrições ou a rotação, responda "pronto": a análise será refeita.
+Se a conversa já tem um relatório e o produtor só pergunta ou comenta algo
+sobre ele (por que uma rotação ficou à frente, o que um número quer dizer, como
+plantar uma cultura sugerida) sem mudar local, rotação, prioridades,
+restrições, laudo ou preços, responda status="responder": ele recebe uma
+resposta direta, sem um relatório novo. Responda "pronto" se ele pedir
+explicitamente o relatório completo de novo.
 Se a mensagem não for sobre rotação de culturas, responda "perguntar"
 explicando em uma frase o que você faz.
+"""
+
+ANSWER = """Você é um agrônomo-consultor conversando com um produtor do Cerrado
+que já recebeu um relatório de rotação de culturas. Responda à última mensagem
+dele em português do Brasil, de forma direta e curta: um ou dois parágrafos, ou
+alguns bullets, sem títulos e sem repetir o relatório.
+
+Use só o que está na análise e no relatório abaixo: não invente
+números, culturas, doses ou fontes. Quando citar um número, diga de onde ele
+vem (por exemplo, NDVI do MODIS, chuva do GPM IMERG, custo da CONAB). Se a
+resposta depender de algo que a análise não tem, diga isso e o que o produtor
+poderia informar ou conferir no campo. Não recomende doses de corretivo, adubo
+ou defensivo. Se ele quiser mudar prioridades, restrições ou a rotação, diga
+que é só pedir que a comparação é refeita; se quiser o relatório completo de
+novo, também é só pedir.
+
+Último relatório entregue ao produtor:
+{report?}
+
+Análise do talhão (JSON):
+{analysis_json?}
 """
 
 EXTRACT = f"""Você lê a conversa com um produtor rural e transforma tudo o que ele

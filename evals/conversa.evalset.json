@@ -292,6 +292,85 @@
         "user_id": "eval",
         "state": {}
       }
+    },
+    {
+      "eval_id": "pergunta_sobre_o_relatorio",
+      "conversation": [
+        {
+          "invocation_id": "pergunta_sobre_o_relatorio-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Tenho um talhão perto de Lucas do Rio Verde, MT, nas coordenadas -12.8, -56.2. Planto soja e milho safrinha. Quero mais palhada e os nematoides estão aumentando. Não tenho gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"pronto\", \"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"high_priorities\": [\"solo\", \"pragas\"], \"near\": [-12.8, -56.2, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "invocation_id": "pergunta_sobre_o_relatorio-2",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Por que a crotalária ficou à frente do milho safrinha?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"responder\", \"reply_contains\": \"crotal\"}"
+                  }
+                ]
+              ]
+            ]
+          }
+        },
+        {
+          "invocation_id": "pergunta_sobre_o_relatorio-3",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Pode me mandar o relatório completo de novo?"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"status\": \"pronto\"}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
     }
   ]
 }
