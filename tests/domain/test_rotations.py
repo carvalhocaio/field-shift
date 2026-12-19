@@ -351,7 +351,7 @@ async def test_income_is_the_share_of_the_best_margin_on_the_field(
         best.margin_r_ha - result.current.margin_r_ha
     )
     assert {e.crop for e in result.economics} >= set(CURRENT.crop_ids())
-    assert any("IBGE" in gap for gap in result.data_gaps)
+    assert any("município" in gap and "IBGE" in gap for gap in result.data_gaps)
     assert not any("índice relativo" in gap for gap in result.data_gaps)
 
 

@@ -61,7 +61,7 @@ eval-variacao: ## Runs both eval sets RUNS times (default 3) and summarizes pass
 catalogo-fontes: ## Rewrites docs/catalogo-fontes.md (which catalog values have a published source)
 	uv run python -m field_shift.domain.catalog_sources
 
-economia: ## Rebuilds domain/economics.yaml from CONAB cost sheets and prices and IBGE farm prices
+economia: ## Rebuilds domain/economics.yaml and municipal_prices.yaml from CONAB and IBGE
 	uv run --group dados python -m field_shift.data.economics_build
 
 clean: ## Cleans caches

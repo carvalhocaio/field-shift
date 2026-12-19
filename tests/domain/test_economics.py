@@ -6,7 +6,9 @@ from field_shift.domain.economics import (
     FarmerPrice,
     crop_economics,
     load_estimates,
+    load_municipal,
     load_table,
+    local_factor,
 )
 
 LUCAS = (-13.05, -55.91)
@@ -32,18 +34,23 @@ def test_every_catalog_crop_has_a_cost_from_conab_or_an_estimate():
     assert not set(estimates) & {c for c, s in table["costs"].items() if s}
 
 
-def test_a_field_in_mato_grosso_uses_the_nearest_panel_and_state_prices():
+def test_a_field_in_mato_grosso_uses_the_nearest_panel_and_local_prices():
     economics = crop_economics(*LUCAS)
 
     soy = economics["soja"]
     assert soy.cost_source.startswith("CONAB, painel Sorriso-MT")
     weekly = load_table()["weekly_prices"]["soja"]["MT"]
+    place, factor = local_factor(LUCAS, "MT", "soja")
+    assert place == "Lucas do Rio Verde-MT"
     assert soy.price_source.startswith(
         "CONAB, preço recebido pelo produtor em MT, média de 52 semanas"
     )
-    assert soy.price_r_kg == weekly["r_per_kg"]
+    assert "ajustado a Lucas do Rio Verde-MT pelo IBGE PAM" in soy.price_source
+    assert soy.price_r_kg == pytest.approx(weekly["r_per_kg"] * factor, abs=1e-4)
     assert soy.margin_low_r_ha < soy.margin_r_ha < soy.margin_high_r_ha
-    # CONAB does not quote sunflower: its price stays the IBGE one.
+    # CONAB does not quote sunflower, and Lucas grows too little of it for a
+    # municipal price: it stays the state's IBGE price.
+    assert local_factor(LUCAS, "MT", "girassol") is None
     assert economics["girassol"].price_source == (
         f"IBGE, preço médio recebido em MT em {load_table()['price_year']}"
     )
@@ -91,10 +98,39 @@ def test_a_field_far_from_every_panel_has_no_margin():
 def test_cotton_from_conab_is_lint_against_the_lint_yield():
     table = load_table()
     sheet = table["costs"]["algodao_1a"]["sorriso_mt"]
-    lint = table["weekly_prices"]["algodao_1a"]["MT"]["r_per_kg"]
+    _, factor = local_factor(LUCAS, "MT", "algodao")
+    lint = table["weekly_prices"]["algodao_1a"]["MT"]["r_per_kg"] * factor
 
     cotton = crop_economics(*LUCAS)["algodao_1a"]
 
     assert cotton.yield_kg_ha == sheet["yield_kg_ha"]
     assert cotton.revenue_r_ha == round(sheet["yield_kg_ha"] * lint)
     assert "/@ de pluma" in cotton.price_source
+
+
+def test_a_crop_ibge_prices_only_takes_the_municipal_price():
+    sorriso = (-12.55, -55.71)
+    place, factor = local_factor(sorriso, "MT", "gergelim")
+    state = load_table()["prices"]["gergelim"]["MT"]["r_per_kg"]
+
+    sesame = crop_economics(*sorriso)["gergelim"]
+
+    assert place == "Sorriso-MT"
+    assert sesame.price_source == (
+        f"IBGE, preço médio recebido em Sorriso-MT em {load_municipal()['year']}"
+    )
+    assert sesame.price_r_kg == pytest.approx(state * factor, abs=1e-4)
+
+
+def test_no_municipal_price_far_from_every_centroid_or_across_a_state_line():
+    assert local_factor((-11.5, -53.5), "MT", "soja") is None  # Xingu park
+    assert local_factor(LUCAS, "GO", "soja") is None
+
+
+def test_municipal_ratios_stay_near_the_state_price():
+    table = load_municipal()
+    factors = [
+        f for m in table["municipalities"].values() for f in m["factors"].values()
+    ]
+    assert len(factors) > 1000
+    assert all(0.7 <= f <= 1.3 for f in factors)

@@ -862,8 +862,15 @@ def income_gaps(used: Sequence[CropEconomics], priced: bool) -> list[str]:
     ]
     if any(e.price_source.startswith("IBGE") for e in used):
         gaps.append(
-            "Os preços são a média recebida no estado no último ano do IBGE; "
+            "Alguns preços são a média recebida no último ano do IBGE; "
             "informar o preço que a fazenda recebe deixa a renda mais certa."
+        )
+    local = [e for e in used if "ajustado a" in e.price_source]
+    if local:
+        gaps.append(
+            "O preço do estado foi levado ao município pela diferença média do "
+            "último ano do IBGE (Produção Agrícola Municipal): a diferença de "
+            "uma safra para outra pode ser outra."
         )
     far = [e for e in used if e.panel_km and e.panel_km > FAR_PANEL_KM]
     if far:

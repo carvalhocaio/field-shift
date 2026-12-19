@@ -6,7 +6,10 @@ Margin = expected yield * price - variable cost, per crop and season:
 - price: the farmer's own, when given; otherwise the price received in the
   state of the nearest panel: CONAB's weekly series averaged over 52 weeks,
   with its low and high weeks, or, for crops CONAB does not quote, IBGE PAM
-  (production value / quantity of the latest year);
+  (production value / quantity of the latest year). Either is then moved to
+  the field's municipality by IBGE PAM's ratio of the municipal price to the
+  state's (municipal_prices.yaml), when a municipality of the same state that
+  grows the crop has its centroid within MUNICIPAL_KM of the field;
 - crops without a CONAB sheet: project estimates (economics_estimates.yaml).
 
 Fixed costs (machinery depreciation, land) are left out: they do not change
@@ -38,7 +41,8 @@ PRICE_GROUP = {
     "gergelim": "gergelim",
     "feijao_caupi": "feijao",
 }
-"""Crops that share a market price: a farmer's corn price is both corn crops'."""
+"""Crops that share a market price: a farmer's corn price is both corn crops'.
+The groups are named as IBGE PAM's products in municipal_prices.yaml."""
 COTTON = "algodao"
 ARROBA_KG = 15.0
 MAX_PANEL_KM = 1500.0
@@ -46,6 +50,8 @@ MAX_PANEL_KM = 1500.0
 margin is not computed and income falls back to the catalog index."""
 FAR_PANEL_KM = 400.0
 """A cost panel farther than this is named as a data gap."""
+MUNICIPAL_KM = 40.0
+"""A municipality whose centroid is farther than this is not the field's."""
 
 Unit = Literal["saca de 60 kg", "arroba de pluma", "tonelada"]
 
@@ -95,6 +101,38 @@ def load_table() -> dict:
     return yaml.safe_load(
         files("field_shift.domain").joinpath("economics.yaml").read_text()
     )
+
+
+@lru_cache
+def load_municipal() -> dict:
+    return yaml.safe_load(
+        files("field_shift.domain").joinpath("municipal_prices.yaml").read_text()
+    )
+
+
+def local_factor(
+    here: tuple[float, float], uf: str, product: str
+) -> tuple[str, float] | None:
+    """Name and price ratio of the nearest municipality that grows the product."""
+    best = None
+    for m in load_municipal()["municipalities"].values():
+        if m["uf"] != uf or product not in m["factors"]:
+            continue
+        km = _km(here, (m["latitude"], m["longitude"]))
+        if km <= MUNICIPAL_KM and (best is None or km < best[0]):
+            best = (km, m)
+    if best is None:
+        return None
+    return f"{best[1]['name']}-{uf}", best[1]["factors"][product]
+
+
+def _local_note(place: str, factor: float, year: int) -> str:
+    gap = round((factor - 1) * 100)
+    if gap == 0:
+        side = "igual à média do estado"
+    else:
+        side = f"{abs(gap)}% {'acima' if gap > 0 else 'abaixo'} da média do estado"
+    return f"; ajustado a {place} pelo IBGE PAM {year}: {side}"
 
 
 @lru_cache
@@ -163,6 +201,7 @@ def crop_economics(
 
         price_kg, price_source = 0.0, "sem venda"
         low = high = None
+        local = local_factor(here, uf, group) if group and not farmer else None
         if group == COTTON and farmer and farmer.unit == "arroba de pluma":
             price_kg = farmer.price_r / ARROBA_KG  # per kg of lint
             price_source = f"produtor, R$ {farmer.price_r:.2f}/@ de pluma"
@@ -170,19 +209,28 @@ def crop_economics(
             price_kg = per_kg
             price_source = f"produtor, R$ {farmer.price_r:.2f}/{farmer.unit}"
         elif weekly:
-            price_kg = weekly["r_per_kg"]
-            low, high = weekly["low_r_per_kg"], weekly["high_r_per_kg"]
+            f = local[1] if local else 1.0
+            price_kg = weekly["r_per_kg"] * f
+            low, high = weekly["low_r_per_kg"] * f, weekly["high_r_per_kg"] * f
             last = date.fromisoformat(weekly["latest_week"])
             price_source = (
                 f"CONAB, preço recebido pelo produtor em {uf}, média de "
                 f"{weekly['weeks']} semanas até {last:%d/%m/%Y}: "
                 f"{_quote(group, price_kg)}"
                 f" (semanas de {_quote(group, low)} a {_quote(group, high)}; "
-                f"última {_quote(group, weekly['latest_r_per_kg'])})"
+                f"última {_quote(group, weekly['latest_r_per_kg'] * f)})"
             )
+            if local:
+                price_source += _local_note(*local, load_municipal()["year"])
         elif reference:
             price_kg = reference["r_per_kg"]
             price_source = f"IBGE, preço médio recebido em {uf} em {year}"
+            if local:
+                price_kg *= local[1]
+                price_source = (
+                    f"IBGE, preço médio recebido em {local[0]} em "
+                    f"{load_municipal()['year']}"
+                )
             if group == COTTON and reference.get("yield_kg_ha"):
                 # IBGE prices seed cotton: pair it with IBGE's seed-cotton yield.
                 yield_kg = reference["yield_kg_ha"]

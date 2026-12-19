@@ -15,6 +15,13 @@ agent never depends on CONAB or IBGE being up.
 - Fallback price, for crops CONAB does not quote (sunflower, sesame): IBGE
   Produção Agrícola Municipal (table 5457), production value divided by
   quantity, per state, for the latest year.
+- Regional price: the same IBGE table per municipality, written as the ratio
+  of the municipal price to the state's (domain/municipal_prices.yaml). The
+  analysis applies it to the state price of the nearest municipality, so the
+  CONAB weekly average keeps its recency and gains the local difference.
+  Only municipalities that produced at least MIN_MUNICIPAL_T of the crop are
+  kept: a price from a few tonnes is noise. A ratio more than MAX_FACTOR_GAP
+  away from 1 is dropped as a data error.
 - Panel location: IBGE centroid of the panel's municipality.
 """
 
@@ -32,6 +39,10 @@ import yaml
 
 DOMAIN = Path(__file__).resolve().parents[1] / "domain"
 OUTPUT = DOMAIN / "economics.yaml"
+MUNICIPAL_OUTPUT = DOMAIN / "municipal_prices.yaml"
+MIN_MUNICIPAL_T = 500.0
+MAX_FACTOR_GAP = 0.3
+"""A municipal price more than 30% off its state's is taken for a data error."""
 
 CONAB = (
     "https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/"
@@ -221,20 +232,11 @@ def ibge_prices(client: httpx.Client) -> tuple[int, dict[str, dict[str, Any]]]:
         f"?localidades=N3[{states}]&classificacao=782[{products}]"
     )
     data = client.get(url).raise_for_status().json()
-    code_uf = {v: k for k, v in UF_CODES.items()}
-    product_of = {str(v): k for k, v in PAM_PRODUCTS.items()}
-    raw: dict[tuple[str, str], dict[str, float]] = {}
-    for variable in data:
-        for result in variable["resultados"]:
-            (category,) = result["classificacoes"][0]["categoria"]
-            for series in result["series"]:
-                value = series["serie"].get(str(year), "")
-                uf = code_uf[int(series["localidade"]["id"])]
-                key = (product_of[category], uf)
-                try:
-                    raw.setdefault(key, {})[variable["id"]] = float(value)
-                except ValueError:
-                    continue
+    code_uf = {str(v): k for k, v in UF_CODES.items()}
+    raw = {
+        (product, code_uf[code]): v
+        for (product, code), v in _pam_values(data, year).items()
+    }
     prices: dict[str, dict[str, Any]] = {}
     for (product, uf), v in sorted(raw.items()):
         # 214: quantity (t); 215: value (R$ 1000); 112: yield (kg/ha).
@@ -244,6 +246,74 @@ def ibge_prices(client: httpx.Client) -> tuple[int, dict[str, dict[str, Any]]]:
                 "yield_kg_ha": round(v["112"]) if "112" in v else None,
             }
     return year, prices
+
+
+def _pam_values(data: list[dict], year: int) -> dict[tuple[str, str], dict[str, float]]:
+    """(product, locality id) -> {variable id: value} from a PAM response."""
+    product_of = {str(v): k for k, v in PAM_PRODUCTS.items()}
+    raw: dict[tuple[str, str], dict[str, float]] = {}
+    for variable in data:
+        for result in variable["resultados"]:
+            (category,) = result["classificacoes"][0]["categoria"]
+            for series in result["series"]:
+                value = series["serie"].get(str(year), "")
+                key = (product_of[category], str(series["localidade"]["id"]))
+                try:
+                    raw.setdefault(key, {})[variable["id"]] = float(value)
+                except ValueError:
+                    continue
+    return raw
+
+
+def municipal_factors(
+    data: list[dict],
+    centroids: dict[str, dict[str, Any]],
+    uf: str,
+    year: int,
+    state_prices: dict[str, dict[str, Any]],
+) -> dict[str, dict[str, Any]]:
+    """Each municipality's price as a ratio of its state's, per product."""
+    out: dict[str, dict[str, Any]] = {}
+    for (product, code), v in sorted(_pam_values(data, year).items()):
+        state = state_prices.get(product, {}).get(uf)
+        if not state or v.get("214", 0) < MIN_MUNICIPAL_T or "215" not in v:
+            continue
+        if code not in centroids:
+            continue
+        factor = v["215"] / v["214"] / state["r_per_kg"]
+        if abs(factor - 1) > MAX_FACTOR_GAP:
+            continue
+        entry = out.setdefault(code, {**centroids[code], "uf": uf, "factors": {}})
+        entry["factors"][product] = round(factor, 3)
+    return out
+
+
+def municipal_prices(
+    client: httpx.Client, year: int, state_prices: dict[str, dict[str, Any]]
+) -> dict[str, dict[str, Any]]:
+    products = ",".join(str(c) for c in PAM_PRODUCTS.values())
+    out: dict[str, dict[str, Any]] = {}
+    for uf, code in UF_CODES.items():
+        meta = client.get(
+            f"{IBGE}/v3/malhas/estados/{code}/metadados",
+            params={"intrarregiao": "municipio"},
+        ).raise_for_status()
+        names = client.get(f"{IBGE}/v1/localidades/estados/{code}/municipios")
+        name_of = {str(m["id"]): m["nome"] for m in names.raise_for_status().json()}
+        centroids = {
+            m["id"]: {
+                "name": name_of.get(m["id"], m["id"]),
+                "latitude": round(m["centroide"]["latitude"], 4),
+                "longitude": round(m["centroide"]["longitude"], 4),
+            }
+            for m in meta.json()
+        }
+        data = client.get(
+            f"{IBGE}/v3/agregados/{PAM_TABLE}/periodos/{year}/variaveis/214|215"
+            f"?localidades=N6[N3[{code}]]&classificacao=782[{products}]"
+        ).raise_for_status()
+        out.update(municipal_factors(data.json(), centroids, uf, year, state_prices))
+    return out
 
 
 def _week_end(text: str) -> date:
@@ -309,8 +379,20 @@ def build() -> dict[str, Any]:
         }
         locations = panel_locations(client, panels)
         year, prices = ibge_prices(client)
+        municipal = municipal_prices(client, year, prices)
         weekly = conab_prices(client)
     return {
+        "municipal": {
+            "year": year,
+            "min_t": MIN_MUNICIPAL_T,
+            "citation": (
+                f"IBGE, Produção Agrícola Municipal {year}, tabela {PAM_TABLE}: "
+                "valor da produção dividido pela quantidade, por município, "
+                "como razão do preço médio do estado"
+            ),
+            "url": f"https://sidra.ibge.gov.br/tabela/{PAM_TABLE}",
+            "municipalities": municipal,
+        },
         "generated": date.today().isoformat(),
         "sources": {
             "conab_custos": {
@@ -362,16 +444,34 @@ HEADER = """\
 """
 
 
+MUNICIPAL_HEADER = """\
+# Gerado por `make economia` (field_shift.data.economics_build). Não edite à mão.
+# Razão entre o preço médio recebido em cada município e o do estado (IBGE PAM).
+"""
+
+
 def main() -> None:
     table = build()
+    municipal = table.pop("municipal")
     OUTPUT.write_text(
         HEADER + yaml.safe_dump(table, allow_unicode=True, sort_keys=False)
+    )
+    MUNICIPAL_OUTPUT.write_text(
+        MUNICIPAL_HEADER
+        + yaml.safe_dump(
+            municipal,
+            allow_unicode=True,
+            sort_keys=False,
+            width=100,
+            default_flow_style=None,
+        )
     )
     costs = sum(len(v) for v in table["costs"].values())
     print(
         f"{OUTPUT.relative_to(DOMAIN.parents[2])}: {costs} custos, "
         f"{len(table['panels'])} painéis, preços IBGE {table['price_year']}, "
-        f"preços semanais da CONAB para {len(table['weekly_prices'])} culturas"
+        f"preços semanais da CONAB para {len(table['weekly_prices'])} culturas, "
+        f"{len(municipal['municipalities'])} municípios com preço do IBGE"
     )
 
 

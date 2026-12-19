@@ -276,7 +276,7 @@ ficam de fora porque não mudam com a rotação escolhida.
 | Dado | Fonte |
 |---|---|
 | Produtividade esperada e custo variável | Planilhas de custo de produção da [CONAB](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/planilhas-de-custos-de-producao), do painel mais próximo do talhão (Sorriso, Rio Verde, Barreiras, Primavera do Leste...), safra 2024 em diante |
-| Preço | O que o produtor informar na conversa; se não informar, a média das últimas 52 semanas do preço recebido pelo produtor no estado, da série semanal de [Preços Agropecuários da CONAB](https://portaldeinformacoes.conab.gov.br/precos-agropecuarios.html), com a semana mais barata e a mais cara; para girassol e gergelim, que a CONAB não cota, o preço médio do último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade) |
+| Preço | O que o produtor informar na conversa; se não informar, a média das últimas 52 semanas do preço recebido pelo produtor no estado, da série semanal de [Preços Agropecuários da CONAB](https://portaldeinformacoes.conab.gov.br/precos-agropecuarios.html), com a semana mais barata e a mais cara; para girassol e gergelim, que a CONAB não cota, o preço médio do último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade). Os dois são levados ao município do talhão pela diferença entre o preço do município e o do estado na mesma tabela do IBGE |
 | Culturas sem planilha da CONAB | Gergelim, feijão-caupi e plantas de cobertura: custo estimado pelo projeto ([`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml)), dito no relatório |
 
 `make economia` baixa as planilhas e a série de preços da CONAB, consulta o IBGE e grava
@@ -286,9 +286,17 @@ estarem no ar. Com o preço da CONAB vem também a margem na semana mais barata 
 foi de R$ 102 a R$ 142 a saca nas 52 semanas até 11/12/2026, e a margem da soja de R$ 1,8 mil a R$ 4,2 mil por
 hectare.
 
-O preço é o do estado, não o da região. A CONAB também publica preços por município, mas a série de preço recebido
-pelo produtor por município só tem dezembro de 2025, e os preços regionais do IMEA para Mato Grosso não são
-publicados para download: aparecem só em boletins e em sites que os reproduzem.
+O preço vai do estado para o município. A CONAB tem série semanal só por estado (a de preço recebido por
+município só tem dezembro de 2025), e os preços regionais do IMEA para Mato Grosso não são publicados para
+download. Mas o IBGE publica todo ano, para cada município, quanto se colheu de cada cultura e quanto isso valeu,
+e a divisão dá o preço médio recebido ali. `make economia` grava em
+[`municipal_prices.yaml`](src/field_shift/domain/municipal_prices.yaml) a razão entre esse preço e o do estado,
+para os municípios que colheram ao menos 500 t da cultura, e descarta razões mais de 30% longe de 1, que são
+erro de dado. A análise aplica a razão do município mais próximo do talhão (até 40 km do centro dele, no mesmo
+estado) à média de 52 semanas da CONAB, que guarda a semana mais recente e ganha a diferença local. Em MT, a soja
+vai de 0,92 a 1,18 vez o preço do estado conforme o município; em Lucas do Rio Verde fica 1% acima, e o algodão, 5%
+acima. A diferença é a média do último ano do IBGE (2025), e o relatório avisa que a de outra safra pode ser
+outra.
 
 Um preço de milho dito pelo produtor vale para milho verão e safrinha. Algodão é cotado em arroba de pluma, com a
 produtividade de pluma da CONAB, venha o preço do produtor ou da CONAB; a receita do caroço fica de fora. Só no
@@ -394,16 +402,17 @@ quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para
 
 | Rotação | Nota | Água | Solo | Nitrogênio | Pragas | Renda | Margem (R$/ha/ano) |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
-| Soja → Milho safrinha → pousio *(atual)* | 0,607 | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | 4.540 |
-| Soja → Crotalária → pousio | 0,636 | 0,76 | 0,75 | 0,90 | 0,75 | 0,46 | 2.108 |
-| Soja → Gergelim → pousio | 0,591 | 0,70 | 0,75 | 0,50 | 0,53 | 0,70 | 3.181 |
-| Soja → Girassol → pousio | 0,577 | 0,73 | 0,77 | 0,45 | 0,42 | 0,74 | 3.339 |
-| Plano de dois anos: soja e milho, depois soja e crotalária | **0,643** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | 3.324 |
+| Soja → Milho safrinha → pousio *(atual)* | 0,607 | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | 4.550 |
+| Soja → Crotalária → pousio | 0,638 | 0,76 | 0,75 | 0,90 | 0,75 | 0,47 | 2.151 |
+| Soja → Gergelim → pousio | 0,593 | 0,70 | 0,75 | 0,50 | 0,53 | 0,71 | 3.224 |
+| Soja → Girassol → pousio | 0,579 | 0,73 | 0,77 | 0,45 | 0,42 | 0,74 | 3.382 |
+| Plano de dois anos: soja e milho, depois soja e crotalária | **0,644** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | 3.350 |
 
 Sem algodão, a rotação atual tem a maior margem do talhão. Com a palha medida pela Embrapa (2 t/ha), a crotalária
 já não ganha em solo do milho safrinha, mas ganha em pragas e nitrogênio, e alternar os dois sistemas fica à
 frente por pouco. A crotalária custa
-cerca de R$ 2,4 mil por hectare ao ano, com soja e milho à média de 52 semanas da CONAB em MT. Só o preço da
+cerca de R$ 2,4 mil por hectare ao ano, com soja e milho à média de 52 semanas da CONAB em MT, levada a Lucas do
+Rio Verde. Só o preço da
 soja, entre a semana mais barata e a mais cara do ano, move a margem dela em R$ 2,4 mil por hectare.
 
 O que os dados da NASA mostram nesse ponto:
@@ -675,6 +684,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 28 | **Conversa 6/6, relatório 10/10** | Nada com cinco valores do catálogo trocados pelo que a fonte mediu (palha de soja, sorgo e crotalária, N da crotalária e do milheto) e a soja de verão contando como hospedeira do nematoide de cisto. | |
 | 29 | **Conversa 7/7, relatório 10/10** | Nada com a rota nova `responder`: no caso novo, a pergunta sobre a crotalária teve resposta direta e o pedido do relatório completo refez a análise. Rodando em `replay`, o caso sem local falhou porque o município estimado caiu num ponto sem gravação do MODIS; em `live`, passou. | |
 | 30 | Conversa 7/7, relatório 10/10, `cisto_e_milho` em 0 | Com 15 valores novos com fonte e o gergelim mudado (500 mm de água, mau hospedeiro de galhas e lesões), o caso do laudo passou, mas o relatório disse que o milho safrinha multiplica "os nematoides", sem separar o de cisto, que o milho não hospeda. | Estrategista e revisor exigem o nome da espécie em toda frase sobre uma cultura multiplicar ou reduzir nematoides. Repetido duas vezes, o caso deu 1,0 em todas as rubricas. |
+| 31 | Conversa 7/7, relatório 10/10, `manchas_30m` em 0 | Com o preço levado ao município, o relatório citou o ajuste (+1% na soja, -1% no milho em Lucas do Rio Verde), mas no caso do contorno descreveu a mancha de 12,1 ha sem sugerir ir a campo. | O revisor passa a conferir a sugestão de ir a campo, que só o estrategista pedia. Repetido duas vezes, o caso deu 1,0. |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -751,7 +761,7 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Calendário derivado da climatologia: janelas deslocadas pelo início médio das chuvas e hemisfério norte tropical
 - [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)
 - [x] Série semanal de preços da CONAB por estado (52 semanas, com a pior e a melhor semana)
-- [ ] Preço por região do MT: o IMEA não publica a série para download, e a da CONAB por município parou em 2025
+- [x] Preço por município: a média da CONAB no estado levada ao município pela diferença do IBGE (Produção Agrícola Municipal)
 
 **5. Produto**
 - [x] Interface própria com o mapa e a conversa na mesma página, sem copiar e colar (`make mapa`)

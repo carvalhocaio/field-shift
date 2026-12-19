@@ -66,3 +66,47 @@ def test_weekly_prices_keep_the_producer_price_of_the_last_year():
     assert mt["low_r_per_kg"] == 2.4 and mt["high_r_per_kg"] == 2.7
     assert 2.4 < mt["r_per_kg"] < 2.41
     assert "GO" not in prices["soja"]
+
+
+def test_municipal_factors_are_the_local_price_over_the_state_price():
+    from field_shift.data.economics_build import MIN_MUNICIPAL_T, municipal_factors
+
+    def series(code, value):
+        return {"localidade": {"id": code}, "serie": {"2025": value}}
+
+    def variable(vid, soy, corn):
+        return {
+            "id": vid,
+            "resultados": [
+                {"classificacoes": [{"categoria": {"40124": "Soja"}}], "series": soy},
+                {"classificacoes": [{"categoria": {"40122": "Milho"}}], "series": corn},
+            ],
+        }
+
+    data = [
+        # 214: quantity (t); 215: value (R$ 1000).
+        variable(
+            "214",
+            [series("1", "10000"), series("2", "100"), series("3", "8000")],
+            [series("1", "-"), series("3", "20000")],
+        ),
+        variable(
+            "215",
+            [series("1", "22000"), series("2", "220"), series("3", "40000")],
+            [series("1", "-"), series("3", "18000")],
+        ),
+    ]
+    centroids = {
+        c: {"name": f"M{c}", "latitude": -13.0, "longitude": -56.0}
+        for c in ("1", "2", "3")
+    }
+    state = {"soja": {"MT": {"r_per_kg": 2.0}}, "milho": {"MT": {"r_per_kg": 1.0}}}
+
+    out = municipal_factors(data, centroids, "MT", 2025, state)
+
+    assert out["1"]["factors"] == {"soja": 1.1}
+    assert out["1"]["uf"] == "MT" and out["1"]["name"] == "M1"
+    assert "2" not in out  # 100 t is below MIN_MUNICIPAL_T
+    assert MIN_MUNICIPAL_T > 100
+    # Soy at R$ 5/kg is 2.5 times the state's: a data error, dropped.
+    assert out["3"]["factors"] == {"milho": 0.9}

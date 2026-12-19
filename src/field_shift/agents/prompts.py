@@ -212,6 +212,9 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    período e, para a cultura principal da rotação atual, a margem com a semana
    mais barata e a mais cara do ano (margin_low_r_ha e margin_high_r_ha em
    comparacao.economics), para mostrar quanto o preço sozinho move a conta.
+   Se price_source disser que o preço foi ajustado a um município, diga em uma
+   frase que o preço do estado foi levado ao município do talhão e quanto ele
+   fica acima ou abaixo da média do estado.
    Se algum preço veio do IBGE, convide o produtor a informar o
    preço que ele recebe para refazer a conta. Apresente a margem como
    referência para comparar as rotações, nunca como lucro esperado da fazenda.
@@ -269,8 +272,8 @@ estava certo; corrigir não é resumir. Verifique:
   (soil_carryover_driest_year_mm) deixar bem menos água, isso aparece como risco.
 - Se manchas.weak_pixels não for null, o texto dá a área menos verde em
   hectares e a parte do talhão com os números dos dados, diz que o HLS tem
-  pixels de 30 m e não afirma a causa da mancha; se manchas for null, o texto
-  não fala de manchas de 30 m.
+  pixels de 30 m, sugere ir a campo nessa parte para ver a causa e não afirma
+  qual é; se manchas for null, o texto não fala de manchas de 30 m.
 - Se calendario.shift_months não for 0 e aviso_calendario for null, o texto diz
   que as janelas de plantio foram ajustadas à data média de início das chuvas
   do ponto, com essa data.
