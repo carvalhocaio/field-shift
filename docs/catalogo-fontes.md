@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-90 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+91 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -16,7 +16,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Palha (t/ha) | 5 F | 8 F | 3 est. | 6 F | 3 est. | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
 | Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 F | 0,2 F | 0,3 est. | 0,2 F | 0,3 est. | 0,6 F | 0,1 F |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 est. | 0,8 F | 0,6 est. | 0,2 F | 0,5 F |
-| Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,5 est. | 0,9 F |
+| Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,7 F | 0,9 F |
 | Renda | 1 est. | 0,7 est. | 1 est. | 0,7 est. | 1 est. | 0,45 est. | 0,1 est. | 0,1 est. | 0,5 est. | 0,6 est. | 0,45 est. | 0,05 est. | 0,15 est. |
 | Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 F | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 F |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 F* | 0,9 F* |
@@ -157,6 +157,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Palha (t/ha) = 2: Nabo-forrageiro na entressafra do milho no DF: 1,9 t/ha, com decomposição rápida (96 dias). [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,6: Cresce melhor em clima fresco e úmido, como o outono temperado. [usda_oilseed_radish_2012, p. 1 do PDF]
 - Sensível a geada = 0,2: Só morre com geada abaixo de -7 °C (20 °F). [usda_oilseed_radish_2012, p. 1 do PDF]
+- Tolera seca = 0,7: Em Rio Verde (GO), de julho a outubro, com 33% da capacidade de campo: espécie tolerante à seca, com a tolerância na fase vegetativa; só o grão e o óleo caíram. Antes 0,5; ajustado à fonte. [moura_plants_2024, p. 1 do PDF]
 - Pratylenchus = 0,3: Em sucessão à soja, o nabo reduziu em 46,9% a população de P. brachyurus. [tavares_silva_2017, p. 2 do PDF]
 - Pratylenchus = 0,3 **(diverge)**: O nabo IPR 116 teve FR de 1,0 e 1,5 para P. brachyurus, o limite de suscetível. Mantido 0,3: o FR é baixo perto do da soja, e a sucessão de campo reduziu o nematoide. [lopes_pat_2023, p. 6 do PDF]
 - Galhas (Meloidogyne) = 0,2: O nabo-forrageiro contribui para reduzir M. javanica e M. incognita. [embrapa_ct202_2024, p. 6 do PDF]
@@ -207,4 +208,5 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `menezes_ruziziensis_ufmg`: MENEZES, G. L.; JAYME, D. G.; GONÇALVES, L. C. et al. Urochloa ruziziensis (Syn. Brachiaria ruziziensis). Capítulo 17 de livro sobre forrageiras (Repositório Institucional da UFMG). <https://repositorio.ufmg.br/bitstreams/798f72b5-397b-4283-99fa-1b7803ffd6ef/download>
 - `usda_oilseed_radish_2012`: USDA NRCS. Oilseed radish, Raphanus sativus L. Plant Fact Sheet. Booneville, AR: Booneville Plant Materials Center, 2012. <https://plants.sc.egov.usda.gov/DocumentLibrary/factsheet/pdf/fs_rasa2.pdf>
 - `silva_rbms_2006`: SILVA, D. A.; VITORINO, A. C. T.; SOUZA, L. C. F. et al. Culturas antecessoras e adubação nitrogenada na cultura do milho, em sistema plantio direto. Revista Brasileira de Milho e Sorgo, v. 5, n. 1, p. 75-88, 2006. DOI: 10.18512/1980-6477/rbms.v5n1p75-88. <https://rbms.sede.embrapa.br/ojs/article/download/172/pdf_208/5869>
+- `moura_plants_2024`: MOURA, L. M. F.; DA COSTA, A. C.; MÜLLER, C. et al. Morpho-physiological traits and oil quality in drought-tolerant Raphanus sativus L. used for biofuel production. Plants, v. 13, n. 12, 1583, 2024. DOI: 10.3390/plants13121583. <https://www.mdpi.com/2223-7747/13/12/1583>
 - `patterson_1982`: PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448. <https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C>

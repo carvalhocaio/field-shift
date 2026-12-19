@@ -127,6 +127,9 @@ sources:
   silva_rbms_2006:
     citation: "SILVA, D. A.; VITORINO, A. C. T.; SOUZA, L. C. F. et al. Culturas antecessoras e adubação nitrogenada na cultura do milho, em sistema plantio direto. Revista Brasileira de Milho e Sorgo, v. 5, n. 1, p. 75-88, 2006. DOI: 10.18512/1980-6477/rbms.v5n1p75-88."
     url: https://rbms.sede.embrapa.br/ojs/article/download/172/pdf_208/5869
+  moura_plants_2024:
+    citation: "MOURA, L. M. F.; DA COSTA, A. C.; MÜLLER, C. et al. Morpho-physiological traits and oil quality in drought-tolerant Raphanus sativus L. used for biofuel production. Plants, v. 13, n. 12, 1583, 2024. DOI: 10.3390/plants13121583."
+    url: https://www.mdpi.com/2223-7747/13/12/1583
   patterson_1982:
     citation: "PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448."
     url: https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C
@@ -555,7 +558,7 @@ crops:
     root: profundo
     heat_sensitivity: 0.6
     frost_sensitivity: 0.2
-    drought_tolerance: 0.5
+    drought_tolerance: 0.7
     income: 0.05
     forage: 0.3
     nematode_suppressor: false
@@ -575,6 +578,8 @@ crops:
         - {source: usda_oilseed_radish_2012, page: 1, stance: apoia, note: "Cresce melhor em clima fresco e úmido, como o outono temperado."}
       frost_sensitivity:
         - {source: usda_oilseed_radish_2012, page: 1, stance: apoia, note: "Só morre com geada abaixo de -7 °C (20 °F)."}
+      drought_tolerance:
+        - {source: moura_plants_2024, page: 1, stance: apoia, note: "Em Rio Verde (GO), de julho a outubro, com 33% da capacidade de campo: espécie tolerante à seca, com a tolerância na fase vegetativa; só o grão e o óleo caíram. Antes 0,5; ajustado à fonte."}
       n_supply:
         - {source: silva_rbms_2006, page: 1, stance: apoia, note: "Em Dourados, o milho depois do nabo chegou ao máximo com 175 kg/ha de N, contra 205 depois da aveia-preta: recicla algum N, sem fixar."}
     notes:

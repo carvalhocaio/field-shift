@@ -341,7 +341,7 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 90 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje 91 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
 e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca e
@@ -351,13 +351,13 @@ nitrogênio exigido pelo feijão-caupi (Embrapa Rondônia e Embrapa Amazônia Oc
 Algodão), seca da crotalária (Embrapa Agropecuária Oeste) e nematoides de cisto e de galhas, seca e forragem da
 braquiária (Embrapa Agropecuária Oeste e Embrapa Algodão), calor e geada da braquiária (capítulo da UFMG) e
 nematoide das lesões no nabo forrageiro (Tavares-Silva et al., Summa Phytopathologica 2017), calor, geada e
-nitrogênio deixado pelo nabo (USDA NRCS e Silva et al., Revista Brasileira de Milho e Sorgo 2006) e calor e geada
-da crotalária (Patterson, Weed Science 1982). Renda continua estimativa, assim como a água e a seca do nabo
-forrageiro, o nitrogênio que o feijão-caupi deixa para a cultura seguinte e a hospedabilidade dele ao nematoide de
+nitrogênio deixado pelo nabo (USDA NRCS e Silva et al., Revista Brasileira de Milho e Sorgo 2006), seca do nabo
+(Moura et al., Plants 2024, em Rio Verde) e calor e geada da crotalária (Patterson, Weed Science 1982). Renda
+continua estimativa, assim como a água no ciclo do nabo forrageiro, o nitrogênio que o feijão-caupi deixa para a cultura seguinte e a hospedabilidade dele ao nematoide de
 cisto. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
-muda para o que ela mediu. Foram catorze mudanças:
+muda para o que ela mediu. Foram quinze mudanças:
 
 | Cultura | Valor | Antes | Agora | Por quê |
 |---|---|---|---|---|
@@ -375,6 +375,7 @@ muda para o que ela mediu. Foram catorze mudanças:
 | Gergelim | Água no ciclo | 300 mm | 500 mm | Consumiu 502 mm na Chapada do Apodi; a Embrapa Algodão dá o máximo com 500 a 650 mm |
 | Gergelim | Meloidogyne | 0,7 | 0,1 | Oito genótipos foram maus hospedeiros de M. javanica, com menos de 10% da reprodução na soja |
 | Gergelim | Pratylenchus | 0,3 | 0,2 | Predominantemente mau hospedeiro; a BRS Anahí chegou a 10-17% da reprodução na soja |
+| Nabo forrageiro | Tolerância à seca | 0,5 | 0,7 | Tolerante à seca na fase vegetativa com 33% da capacidade de campo, na safrinha seca de Rio Verde (GO) |
 
 A mesma regra mudou o modelo em um ponto. Com o nematoide de cisto confirmado no laudo, a soja do verão passou a
 contar como hospedeira na nota de pragas, e não só a cultura depois dela: a Embrapa recomenda um verão sem soja
@@ -685,6 +686,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 29 | **Conversa 7/7, relatório 10/10** | Nada com a rota nova `responder`: no caso novo, a pergunta sobre a crotalária teve resposta direta e o pedido do relatório completo refez a análise. Rodando em `replay`, o caso sem local falhou porque o município estimado caiu num ponto sem gravação do MODIS; em `live`, passou. | |
 | 30 | Conversa 7/7, relatório 10/10, `cisto_e_milho` em 0 | Com 15 valores novos com fonte e o gergelim mudado (500 mm de água, mau hospedeiro de galhas e lesões), o caso do laudo passou, mas o relatório disse que o milho safrinha multiplica "os nematoides", sem separar o de cisto, que o milho não hospeda. | Estrategista e revisor exigem o nome da espécie em toda frase sobre uma cultura multiplicar ou reduzir nematoides. Repetido duas vezes, o caso deu 1,0 em todas as rubricas. |
 | 31 | Conversa 7/7, relatório 10/10, `manchas_30m` em 0 | Com o preço levado ao município, o relatório citou o ajuste (+1% na soja, -1% no milho em Lucas do Rio Verde), mas no caso do contorno descreveu a mancha de 12,1 ha sem sugerir ir a campo. | O revisor passa a conferir a sugestão de ir a campo, que só o estrategista pedia. Repetido duas vezes, o caso deu 1,0. |
+| 32 | **Relatório 10/10** | Nada com a tolerância à seca do nabo forrageiro de 0,5 para 0,7 (Moura et al., Plants 2024). | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -702,8 +704,8 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 90 de 156 valores têm fonte publicada. Renda,
-  a água e a seca do nabo forrageiro e o nitrogênio que o feijão-caupi deixa são estimativas. Algumas fontes de
+- **Catálogo parcialmente sustentado.** 91 de 156 valores têm fonte publicada. Renda,
+  a água no ciclo do nabo forrageiro e o nitrogênio que o feijão-caupi deixa são estimativas. Algumas fontes de
   clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
   entressafra do DF). A Fundação MT ainda não está entre as fontes: o ensaio dela com plantas de cobertura e
@@ -756,7 +758,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Fontes para a seca da crotalária, para nematoides, seca e forragem da braquiária e para o nitrogênio do caupi e do gergelim: 82 de 156 valores
 - [x] Fontes para o calor e a geada da braquiária e para o nematoide das lesões no nabo forrageiro: 85 de 156 valores
 - [x] Fontes para calor, geada e nitrogênio do nabo forrageiro e para calor e geada da crotalária: 90 de 156 valores
-- [ ] Fontes para a água e a seca do nabo forrageiro e da Fundação MT
+- [x] Fonte para a seca do nabo forrageiro (Moura et al., Plants 2024): 91 de 156 valores
+- [ ] Fontes para a água no ciclo do nabo forrageiro e da Fundação MT
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
 - [x] Calendário derivado da climatologia: janelas deslocadas pelo início médio das chuvas e hemisfério norte tropical
 - [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)
