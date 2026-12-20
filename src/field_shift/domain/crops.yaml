@@ -442,7 +442,7 @@ crops:
       residue_t_ha:
         - {source: pacheco_2011, page: 5, stance: apoia, note: "Após a soja: 8,5 t/ha no florescimento semeado em 25/3 (Santo Antônio de Goiás) e 3,6 t/ha semeado em 10/4 (Rio Verde)."}
         - {source: coelho_circ111_2008, page: 2, stance: apoia, note: "Palhada de milheto com 7,1 t/ha de matéria seca."}
-        - {source: carvalho_ct181_2018, page: 3, stance: apoia, note: "Milheto BR05 na entressafra do milho no DF, semeado mais tarde: 4,1 t/ha, a maior entre as coberturas do ensaio."}
+        - {source: carvalho_ct181_2018, page: 3, stance: apoia, note: "Milheto BR05 na entressafra do milho no DF: 4,1 t/ha, a maior entre as coberturas do ensaio (média de Carvalho et al., 2015)."}
       n_demand:
         - {source: carvalho_ct181_2018, page: 6, stance: apoia, note: "O milheto exige mais N e compete pelo nitrogênio com o milho seguinte. Antes 0,2; ajustado à fonte."}
       water_need_mm:
@@ -453,7 +453,7 @@ crops:
       heat_sensitivity:
         - {source: embrapa_milheto_clima, page: 2, stance: apoia, note: "Temperatura ótima de 31 a 34 °C."}
       frost_sensitivity:
-        - {source: embrapa_milheto_ecofisiologia, page: 7, stance: apoia, note: "Temperaturas de 15 °C ou menos estressam a planta no crescimento e no enchimento de grãos."}
+        - {source: embrapa_milheto_ecofisiologia, page: 7, stance: apoia, note: "Frio de 15 °C ou menos na formação da panícula reduz a fertilidade das espiguetas e o rendimento; nas outras fases tem pouco efeito. Não trata de geada: o valor de geada é inferência a partir disso."}
       forage:
         - {source: embrapa_circ29_milheto, page: 2, stance: apoia, note: "Usado como forrageira em pastejo, corte, silagem e feno; até 70 t/ha de massa verde."}
     notes:
@@ -489,9 +489,9 @@ crops:
       n_supply:
         - {source: carvalho_ct181_2018, page: 6, stance: apoia, note: "O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Antes 0,8; ajustado à fonte: deixa N, mas não o bastante para dispensar a adubação."}
       heat_sensitivity:
-        - {source: patterson_1982, page: 1, stance: apoia, note: "A C. spectabilis cresceu melhor a 32/26 °C (dia/noite); abaixo disso, altura e área foliar caíram."}
+        - {source: patterson_1982, page: 1, stance: apoia, note: "Baixar a temperatura de 32/26 °C (dia/noite) reduziu altura, área foliar e emissão de folhas da C. spectabilis."}
       frost_sensitivity:
-        - {source: patterson_1982, page: 1, stance: apoia, note: "A produção de matéria seca caiu abaixo de 29/23 °C: planta de clima quente, que sofre com frio."}
+        - {source: patterson_1982, page: 1, stance: apoia, note: "A matéria seca caiu abaixo de 29/23 °C. O artigo não trata de geada: mostra uma planta de clima quente, e o valor de geada é inferência a partir disso."}
       drought_tolerance:
         - {source: garcia_bp84_2019, page: 8, stance: apoia, note: "Em consórcio com o milho safrinha em Dourados, a C. spectabilis teve a produção mais estável, independente da condição climática."}
         - {source: garcia_bp84_2019, page: 19, stance: diverge, note: "A C. ochroleuca, com deficiência hídrica, tem morte acentuada de plântulas. Mantido 0,7 porque a spectabilis, a mais usada contra nematoides, segurou a produção na estiagem."}
@@ -638,9 +638,9 @@ crops:
       frost_sensitivity:
         - {source: usda_oilseed_radish_2012, page: 1, stance: apoia, note: "Só morre com geada abaixo de -7 °C (20 °F)."}
       water_need_mm:
-        - {source: fietz_cigr_2008, page: 3, stance: apoia, note: "Lisímetro de pesagem em Dourados (MS), semeado em 31 de maio: 108 dias da emergência à maturação, de 2,6 a 4,1 mm/dia, cerca de 340 mm no ciclo sem déficit. Antes 250; ajustado à fonte."}
+        - {source: fietz_cigr_2008, page: 3, stance: apoia, note: "Lisímetro de pesagem em Dourados (MS), semeado em 31 de maio: 108 dias da emergência à maturação, de 2,6 a 4,1 mm/dia, sem déficit. O artigo não dá o total: a soma das fases da tabela dá cerca de 340 mm (a média de 3,05 mm/dia nos 108 dias daria 330). Antes 250; ajustado à fonte."}
       drought_tolerance:
-        - {source: moura_plants_2024, page: 1, stance: apoia, note: "Em Rio Verde (GO), de julho a outubro, com 33% da capacidade de campo: espécie tolerante à seca, com a tolerância na fase vegetativa; só o grão e o óleo caíram. Antes 0,5; ajustado à fonte."}
+        - {source: moura_plants_2024, page: 1, stance: apoia, note: "Em Rio Verde (GO), de julho a outubro, com 33% da capacidade de campo: os autores a classificam como tolerante à seca, com a tolerância na fase vegetativa; o enchimento de grãos foi a fase mais sensível, com menos grão e óleo. Antes 0,5; ajustado à fonte."}
       n_supply:
         - {source: silva_rbms_2006, page: 1, stance: apoia, note: "Em Dourados, o milho depois do nabo chegou ao máximo com 175 kg/ha de N, contra 205 depois da aveia-preta: recicla algum N, sem fixar."}
     notes:
@@ -674,7 +674,7 @@ crops:
         - {source: fernandes_2015, page: 1, stance: diverge, note: "Forrageiras hospedaram o nematoide (230 espécimes/10 g) muito abaixo do milho (2372). Mantido alto porque o ensaio de campo em soja (Debiasi) mediu o efeito na cultura seguinte."}
       residue_t_ha:
         - {source: pacheco_2011, page: 5, stance: apoia, note: "Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha."}
-        - {source: carvalho_ct181_2018, page: 3, stance: diverge, note: "Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha. Semeada tarde; a braquiária do catálogo vai após a soja, época que Pacheco et al. mediram."}
+        - {source: carvalho_ct181_2018, page: 3, stance: diverge, note: "Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha, um número só, sem a época da medida. Mantido: Pacheco et al. mediram a braquiária semeada logo após a soja, a janela do catálogo, ao longo de toda a entressafra."}
       heterodera_host:
         - {source: asmus_doc144_2020, page: 13, stance: apoia, note: "A grande maioria das espécies e cultivares de Brachiaria é resistente ou imune ao nematoide de cisto."}
       meloidogyne_host:

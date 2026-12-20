@@ -114,9 +114,9 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - N exigido = 0,5: O milheto exige mais N e compete pelo nitrogênio com o milho seguinte. Antes 0,2; ajustado à fonte. [carvalho_ct181_2018, p. 6 do PDF]
 - Palha (t/ha) = 6: Após a soja: 8,5 t/ha no florescimento semeado em 25/3 (Santo Antônio de Goiás) e 3,6 t/ha semeado em 10/4 (Rio Verde). [pacheco_2011, p. 5 do PDF]
 - Palha (t/ha) = 6: Palhada de milheto com 7,1 t/ha de matéria seca. [coelho_circ111_2008, p. 2 do PDF]
-- Palha (t/ha) = 6: Milheto BR05 na entressafra do milho no DF, semeado mais tarde: 4,1 t/ha, a maior entre as coberturas do ensaio. [carvalho_ct181_2018, p. 3 do PDF]
+- Palha (t/ha) = 6: Milheto BR05 na entressafra do milho no DF: 4,1 t/ha, a maior entre as coberturas do ensaio (média de Carvalho et al., 2015). [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,1: Temperatura ótima de 31 a 34 °C. [embrapa_milheto_clima, p. 2 do PDF]
-- Sensível a geada = 0,6: Temperaturas de 15 °C ou menos estressam a planta no crescimento e no enchimento de grãos. [embrapa_milheto_ecofisiologia, p. 7 do PDF]
+- Sensível a geada = 0,6: Frio de 15 °C ou menos na formação da panícula reduz a fertilidade das espiguetas e o rendimento; nas outras fases tem pouco efeito. Não trata de geada: o valor de geada é inferência a partir disso. [embrapa_milheto_ecofisiologia, p. 7 do PDF]
 - Tolera seca = 0,9: Tolera déficit hídrico prolongado e menos de 400 mm de chuva. [embrapa_circ29_milheto, p. 1 do PDF]
 - Tolera seca = 0,9: Gramínea C4 de regiões semidesérticas; escapa da seca florescendo cedo. [embrapa_milheto_ecofisiologia, p. 2 do PDF]
 - Forragem = 0,6: Usado como forrageira em pastejo, corte, silagem e feno; até 70 t/ha de massa verde. [embrapa_circ29_milheto, p. 2 do PDF]
@@ -130,8 +130,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 - N deixado = 0,5: O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Antes 0,8; ajustado à fonte: deixa N, mas não o bastante para dispensar a adubação. [carvalho_ct181_2018, p. 6 do PDF]
 - Palha (t/ha) = 2: Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Antes 6; ajustado à fonte, a única medida para a crotalária nessa janela. [carvalho_ct181_2018, p. 3 do PDF]
-- Sensível a calor = 0,2: A C. spectabilis cresceu melhor a 32/26 °C (dia/noite); abaixo disso, altura e área foliar caíram. [patterson_1982, p. 1 do PDF]
-- Sensível a geada = 0,7: A produção de matéria seca caiu abaixo de 29/23 °C: planta de clima quente, que sofre com frio. [patterson_1982, p. 1 do PDF]
+- Sensível a calor = 0,2: Baixar a temperatura de 32/26 °C (dia/noite) reduziu altura, área foliar e emissão de folhas da C. spectabilis. [patterson_1982, p. 1 do PDF]
+- Sensível a geada = 0,7: A matéria seca caiu abaixo de 29/23 °C. O artigo não trata de geada: mostra uma planta de clima quente, e o valor de geada é inferência a partir disso. [patterson_1982, p. 1 do PDF]
 - Tolera seca = 0,7: Em consórcio com o milho safrinha em Dourados, a C. spectabilis teve a produção mais estável, independente da condição climática. [garcia_bp84_2019, p. 8 do PDF]
 - Tolera seca = 0,7 **(diverge)**: A C. ochroleuca, com deficiência hídrica, tem morte acentuada de plântulas. Mantido 0,7 porque a spectabilis, a mais usada contra nematoides, segurou a produção na estiagem. [garcia_bp84_2019, p. 19 do PDF]
 - Pratylenchus = 0: C. spectabilis, C. ochroleuca e C. juncea tiveram as menores populações na soja seguinte. [debiasi_2013, p. 2 do PDF]
@@ -173,12 +173,12 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ### Nabo forrageiro (`nabo_forrageiro`)
 
-- Água no ciclo (mm) = 340: Lisímetro de pesagem em Dourados (MS), semeado em 31 de maio: 108 dias da emergência à maturação, de 2,6 a 4,1 mm/dia, cerca de 340 mm no ciclo sem déficit. Antes 250; ajustado à fonte. [fietz_cigr_2008, p. 3 do PDF]
+- Água no ciclo (mm) = 340: Lisímetro de pesagem em Dourados (MS), semeado em 31 de maio: 108 dias da emergência à maturação, de 2,6 a 4,1 mm/dia, sem déficit. O artigo não dá o total: a soma das fases da tabela dá cerca de 340 mm (a média de 3,05 mm/dia nos 108 dias daria 330). Antes 250; ajustado à fonte. [fietz_cigr_2008, p. 3 do PDF]
 - N deixado = 0,1: Em Dourados, o milho depois do nabo chegou ao máximo com 175 kg/ha de N, contra 205 depois da aveia-preta: recicla algum N, sem fixar. [silva_rbms_2006, p. 1 do PDF]
 - Palha (t/ha) = 2: Nabo-forrageiro na entressafra do milho no DF: 1,9 t/ha, com decomposição rápida (96 dias). [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,6: Cresce melhor em clima fresco e úmido, como o outono temperado. [usda_oilseed_radish_2012, p. 1 do PDF]
 - Sensível a geada = 0,2: Só morre com geada abaixo de -7 °C (20 °F). [usda_oilseed_radish_2012, p. 1 do PDF]
-- Tolera seca = 0,7: Em Rio Verde (GO), de julho a outubro, com 33% da capacidade de campo: espécie tolerante à seca, com a tolerância na fase vegetativa; só o grão e o óleo caíram. Antes 0,5; ajustado à fonte. [moura_plants_2024, p. 1 do PDF]
+- Tolera seca = 0,7: Em Rio Verde (GO), de julho a outubro, com 33% da capacidade de campo: os autores a classificam como tolerante à seca, com a tolerância na fase vegetativa; o enchimento de grãos foi a fase mais sensível, com menos grão e óleo. Antes 0,5; ajustado à fonte. [moura_plants_2024, p. 1 do PDF]
 - Pratylenchus = 0,3: Em sucessão à soja, o nabo reduziu em 46,9% a população de P. brachyurus. [tavares_silva_2017, p. 2 do PDF]
 - Pratylenchus = 0,3 **(diverge)**: O nabo IPR 116 teve FR de 1,0 e 1,5 para P. brachyurus, o limite de suscetível. Mantido 0,3: o FR é baixo perto do da soja, e a sucessão de campo reduziu o nematoide. [lopes_pat_2023, p. 6 do PDF]
 - Galhas (Meloidogyne) = 0,2: O nabo-forrageiro contribui para reduzir M. javanica e M. incognita. [embrapa_ct202_2024, p. 6 do PDF]
@@ -188,7 +188,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 - N deixado = 0: Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição. [ferreira_bol111_2022, p. 18 do PDF]
 - Palha (t/ha) = 7: Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha. [pacheco_2011, p. 5 do PDF]
-- Palha (t/ha) = 7 **(diverge)**: Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha. Semeada tarde; a braquiária do catálogo vai após a soja, época que Pacheco et al. mediram. [carvalho_ct181_2018, p. 3 do PDF]
+- Palha (t/ha) = 7 **(diverge)**: Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha, um número só, sem a época da medida. Mantido: Pacheco et al. mediram a braquiária semeada logo após a soja, a janela do catálogo, ao longo de toda a entressafra. [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,1: Crescimento ótimo perto de 33 °C de dia e 28 °C à noite. [menezes_ruziziensis_ufmg, p. 5 do PDF]
 - Sensível a geada = 0,5: Não resiste a geadas fortes e cresce devagar após geadas leves; noites abaixo de 19 °C reduzem o crescimento. [menezes_ruziziensis_ufmg, p. 5 do PDF]
 - Tolera seca = 0,9: No consórcio com o milho safrinha, o sistema radicular vigoroso da braquiária manteve a fotossíntese e o uso da água nos períodos de maior déficit. [brito_doc284_2020, p. 18 do PDF]

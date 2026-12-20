@@ -389,7 +389,7 @@ muda para o que ela mediu. Foram dezoito mudanças:
 | Gergelim | Água no ciclo | 300 mm | 500 mm | Consumiu 502 mm na Chapada do Apodi; a Embrapa Algodão dá o máximo com 500 a 650 mm |
 | Gergelim | Meloidogyne | 0,7 | 0,1 | Oito genótipos foram maus hospedeiros de M. javanica, com menos de 10% da reprodução na soja |
 | Gergelim | Pratylenchus | 0,3 | 0,2 | Predominantemente mau hospedeiro; a BRS Anahí chegou a 10-17% da reprodução na soja |
-| Nabo forrageiro | Água no ciclo | 250 mm | 340 mm | Um lisímetro em Dourados (MS) mediu 108 dias e cerca de 340 mm, sem déficit |
+| Nabo forrageiro | Água no ciclo | 250 mm | 340 mm | Um lisímetro em Dourados (MS) mediu 108 dias sem déficit; somando as fases da tabela, cerca de 340 mm |
 | Nabo forrageiro | Tolerância à seca | 0,5 | 0,7 | Tolerante à seca na fase vegetativa com 33% da capacidade de campo, na safrinha seca de Rio Verde (GO) |
 | Girassol | N exigido | 0,4 | 0,5 | A Embrapa Cerrados recomenda 70 a 100 kg/ha de N na safrinha, perto do milho safrinha |
 | Feijão-caupi | Sensível a calor | 0,3 | 0,4 | Florescimento acima de 35 °C aborta flores e reduz a produção, o mesmo limite da soja |
@@ -404,8 +404,8 @@ Seis casos de divergência ficaram registrados sem mudar o valor, porque a fonte
   vale o caso de M. incognita.
 - Na braquiária, um ensaio de campo em soja a põe acima do milho como hospedeira de Pratylenchus, e um resumo de
   casa de vegetação a põe bem abaixo. As fontes discordam entre si, e o valor segue o ensaio de campo.
-- A braquiária semeada tarde no DF deu 2,3 t/ha de palha, mas a do catálogo vai logo após a soja, época em que
-  Pacheco et al. mediram 6,2 a 7,0 t/ha.
+- Na braquiária, a Embrapa Cerrados dá 2,3 t/ha de palha no DF, um número só e sem a época da medida. Pacheco et
+  al. mediram 6,2 a 7,0 t/ha na braquiária semeada logo após a soja, a janela do catálogo, e o valor segue essa medida.
 - Na estiagem, a C. ochroleuca perde plântulas, mas a C. spectabilis mantém a produção: a tolerância à seca da
   crotalária segue a spectabilis, a mais usada contra nematoides.
 - O nabo forrageiro IPR 116 multiplicou M. incognita e ficou no limite de suscetível ao nematoide das lesões em
