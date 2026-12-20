@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-92 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+108 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -11,10 +11,10 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Valor | soja | milho_verao | algodao_1a | milho_safrinha | algodao_2a | sorgo | milheto | crotalaria | feijao_caupi | gergelim | girassol | nabo_forrageiro | braquiaria |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 300 est. | 280 F | 500 F | 400 F | 340 F | 300 est. |
-| N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0 est. | 0,5 F | 0,4 est. | 0 est. | 0 est. | 0,1 F | 0 est. |
-| N exigido | 0 est. | 0,7 F | 0,7 est. | 0,6 F | 0,7 est. | 0,4 F | 0,5 F | 0 est. | 0 F | 0,3 F | 0,4 est. | 0,2 est. | 0,2 est. |
-| Palha (t/ha) | 5 F | 8 F | 3 est. | 6 F | 3 est. | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
-| Sensível a calor | 0,4 est. | 0,5 est. | 0,3 est. | 0,5 est. | 0,3 est. | 0,2 F | 0,1 F | 0,2 F | 0,3 est. | 0,2 F | 0,3 est. | 0,6 F | 0,1 F |
+| N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 F | 0 F | 0,5 F | 0,4 est. | 0 est. | 0 est. | 0,1 F | 0 F |
+| N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 est. | 0 F | 0,3 F | 0,5 F | 0,2 est. | 0,2 est. |
+| Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
+| Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 est. | 0,8 F | 0,6 est. | 0,2 F | 0,5 F |
 | Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,7 F | 0,9 F |
 | Renda | 1 est. | 0,7 est. | 1 est. | 0,7 est. | 1 est. | 0,45 est. | 0,1 est. | 0,1 est. | 0,5 est. | 0,6 est. | 0,45 est. | 0,05 est. | 0,15 est. |
@@ -29,7 +29,11 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 - Água no ciclo (mm) = 550: ET da soja entre 300 e 800 mm conforme clima, solo e cultivar. [fao66_2012, p. 40 do PDF]
 - N deixado = 0,3: Milho em sucessão ou rotação com soja: reduzir 20 kg de N/ha na adubação. Um crédito modesto, por isso 0,3. [coelho_circ78_2006, p. 5 do PDF]
+- N exigido = 0: Adubo nitrogenado na semeadura ou em cobertura não aumenta a produtividade e reduz a fixação biológica; no máximo 20 kg/ha de N quando a fórmula com N for mais barata. [embrapa_soja_sp16_2014, p. 144 do PDF]
 - Palha (t/ha) = 5: Palhada de soja com 5,4 t/ha de matéria seca após a colheita (Marques et al., 2002). Antes 3; ajustado à fonte. [coelho_circ111_2008, p. 2 do PDF]
+- Palha (t/ha) = 5 **(diverge)**: A palha da soja é pouca e se decompõe rápido (baixa relação C/N). Mantido 5: a Embrapa Milho e Sorgo mediu 5,4 t/ha logo após a colheita; a palha some depressa, mas existe. [ferreira_bol111_2022, p. 9 do PDF]
+- Sensível a calor = 0,4: Ótimo entre 20 e 30 °C; a 35 °C há aborto de flores e de vagens recém-formadas. [fao66_2012, p. 41 do PDF]
+- Sensível a calor = 0,4: Acima de 40 °C o crescimento cai, a floração sofre distúrbios e a planta retém menos vagens, pior com déficit hídrico. [embrapa_soja_sp16_2014, p. 13 do PDF]
 - Sensível a geada = 0,8: Muito sensível à geada na emergência e no enchimento de grãos. [fao66_2012, p. 40 do PDF]
 - Pratylenchus = 1: Cultivo sucessivo de soja suscetível explica a alta frequência do nematoide no Cerrado. [asmus_2016, p. 9 do PDF]
 - Cisto (Heterodera) = 1: O NCS parasita as raízes da soja; controle por rotação com não hospedeiras e cultivar resistente. [embrapa_ct202_2024, p. 2 do PDF]
@@ -40,6 +44,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - N exigido = 0,7: Extrai 167 a 217 kg de N/ha para 8 a 10 t/ha de grãos, a maior demanda de N entre as culturas do catálogo. [coelho_circ111_2008, p. 2 do PDF]
 - N exigido = 0,7: Absorveu 185 kg/ha de N para 9,2 t/ha de grãos: 138 kg exportados nos grãos e 47 kg na palhada. [coelho_circ78_2006, p. 2 do PDF]
 - Palha (t/ha) = 8: Palhada de milho com 7,65 t/ha de matéria seca após a colheita dos grãos. [coelho_circ111_2008, p. 2 do PDF]
+- Sensível a calor = 0,5: No pendoamento e na polinização, estresse hídrico e temperaturas acima de 35 °C podem reduzir drasticamente a produção. [embrapa_milho_ecofisiologia_2015, p. 14 do PDF]
+- Sensível a calor = 0,5: Acima de 33 °C na polinização, a germinação do grão de pólen cai sensivelmente. [sans_clima_solo_2007, p. 2 do PDF]
 - Sensível a geada = 0,8: Cultura C4 de estação quente, sensível ao frio (temperatura base de 8 °C). [fao66_2012, p. 31 do PDF]
 - Tolera seca = 0,4: Sensível à falta d'água em relação a outras culturas: ajusta-se pior que algodão e sorgo e não recupera a polinização perdida. [fao66_2012, p. 30 do PDF]
 - Pratylenchus = 0,8: Milho está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
@@ -50,6 +56,9 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Algodão 1ª safra (`algodao_1a`)
 
 - Água no ciclo (mm) = 700: Necessidade de água do algodão de 700 a 1.200 mm conforme ciclo, clima e cultivar. [fao66_2012, p. 69 do PDF]
+- N exigido = 0,7: Nos ensaios da Embrapa Algodão em Goiás, o algodão recebeu 110 kg/ha de N por safra, mais que a extração do milho safrinha. [ferreira_bol111_2022, p. 13 do PDF]
+- Palha (t/ha) = 3: Os restos do algodoeiro deixam pouca matéria seca, quase só caule, e não protegem bem o solo. [ferreira_ct377_2016, p. 1 do PDF]
+- Sensível a calor = 0,3: Gosta de calor: a floração só é cortada com dias acima de 40 °C e noites acima de 27 °C (ou com frio, abaixo de 20 °C de dia). [fao66_2012, p. 71 do PDF]
 - Sensível a geada = 0,9: Exige um longo período sem geada e temperaturas quentes. [fao66_2012, p. 66 do PDF]
 - Tolera seca = 0,5: Ajusta-se osmoticamente à falta d'água melhor que o milho. [fao66_2012, p. 30 do PDF]
 - Pratylenchus = 0,7: Algodão está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
@@ -62,6 +71,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Água no ciclo (mm) = 450: ET sazonal do milho de menos de 500 a mais de 800 mm; a safrinha fica na ponta de baixo por ciclo mais curto. [fao66_2012, p. 29 do PDF]
 - N exigido = 0,6: Extrai 77 a 100 kg de N/ha para 4 a 6 t/ha de grãos, a faixa da safrinha, contra 167 a 217 kg para 8 a 10 t/ha. [coelho_circ111_2008, p. 2 do PDF]
 - Palha (t/ha) = 6: Exemplo de cálculo com 7,0 t/ha de palhada para 7,1 t/ha de grãos: a palha acompanha a produtividade, menor na safrinha. [coelho_circ78_2006, p. 5 do PDF]
+- Sensível a calor = 0,5: No pendoamento e na polinização, estresse hídrico e temperaturas acima de 35 °C podem reduzir drasticamente a produção. [embrapa_milho_ecofisiologia_2015, p. 14 do PDF]
+- Sensível a calor = 0,5: Acima de 33 °C na polinização, a germinação do grão de pólen cai sensivelmente. [sans_clima_solo_2007, p. 2 do PDF]
 - Sensível a geada = 0,8: Cultura C4 de estação quente, sensível ao frio (temperatura base de 8 °C). [fao66_2012, p. 31 do PDF]
 - Tolera seca = 0,4: Sensível à falta d'água em relação a outras culturas: ajusta-se pior que algodão e sorgo e não recupera a polinização perdida. [fao66_2012, p. 30 do PDF]
 - Pratylenchus = 0,8: Milho safrinha não foi eficiente para o manejo do nematoide (sucessão soja e milho como padrão). [asmus_2016, p. 7 do PDF]
@@ -72,6 +83,9 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Algodão 2ª safra (`algodao_2a`)
 
 - Água no ciclo (mm) = 600: Uso de água medido de 410 a 780 mm por safra, conforme irrigação e déficit. [fao66_2012, p. 69 do PDF]
+- N exigido = 0,7: Nos ensaios da Embrapa Algodão em Goiás, o algodão recebeu 110 kg/ha de N por safra, mais que a extração do milho safrinha. [ferreira_bol111_2022, p. 13 do PDF]
+- Palha (t/ha) = 3: Os restos do algodoeiro deixam pouca matéria seca, quase só caule, e não protegem bem o solo. [ferreira_ct377_2016, p. 1 do PDF]
+- Sensível a calor = 0,3: Gosta de calor: a floração só é cortada com dias acima de 40 °C e noites acima de 27 °C (ou com frio, abaixo de 20 °C de dia). [fao66_2012, p. 71 do PDF]
 - Sensível a geada = 0,9: Exige um longo período sem geada e temperaturas quentes. [fao66_2012, p. 66 do PDF]
 - Tolera seca = 0,5: Ajusta-se osmoticamente à falta d'água melhor que o milho. [fao66_2012, p. 30 do PDF]
 - Pratylenchus = 0,7: Algodão está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
@@ -82,6 +96,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Sorgo granífero (`sorgo`)
 
 - Água no ciclo (mm) = 450: Consumo (ET) do sorgo de 110 a 130 dias entre 450 e 750 mm, conforme a demanda evaporativa. [fao66_2012, p. 60 do PDF]
+- N deixado = 0: Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição. [ferreira_bol111_2022, p. 18 do PDF]
 - N exigido = 0,4: 8 t/ha de grãos retiram 120 kg de N, perto do milho por tonelada; o valor menor reflete a produtividade mais baixa do sorgo na safrinha. [fao66_2012, p. 61 do PDF]
 - Palha (t/ha) = 3: Sorgo BR 304 na entressafra do milho no DF: 2,8 t/ha. Antes 5; ajustado à fonte, a única medida para o sorgo nessa janela. [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,2: A expansão foliar acompanha a temperatura até cerca de 34 °C; o pólen só fica inviável acima de 40 °C. [fao66_2012, p. 61 do PDF]
@@ -94,6 +109,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Milheto (cobertura) (`milheto`)
 
 - Água no ciclo (mm) = 250: Adaptado ao Cerrado por tolerar déficit hídrico prolongado e chuva abaixo de 400 mm. [embrapa_circ29_milheto, p. 1 do PDF]
+- N deixado = 0: Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição. [ferreira_bol111_2022, p. 18 do PDF]
+- N deixado = 0: O milheto exige mais N e compete pelo nitrogênio com o milho seguinte, em vez de deixá-lo. [carvalho_ct181_2018, p. 6 do PDF]
 - N exigido = 0,5: O milheto exige mais N e compete pelo nitrogênio com o milho seguinte. Antes 0,2; ajustado à fonte. [carvalho_ct181_2018, p. 6 do PDF]
 - Palha (t/ha) = 6: Após a soja: 8,5 t/ha no florescimento semeado em 25/3 (Santo Antônio de Goiás) e 3,6 t/ha semeado em 10/4 (Rio Verde). [pacheco_2011, p. 5 do PDF]
 - Palha (t/ha) = 6: Palhada de milheto com 7,1 t/ha de matéria seca. [coelho_circ111_2008, p. 2 do PDF]
@@ -127,6 +144,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Água no ciclo (mm) = 280: Consumo de 250 a 400 mm por ciclo, conforme cultivar, solo e clima. [embrapa_caupi_irrigacao, p. 2 do PDF]
 - N exigido = 0: Com as bactérias adequadas fixa de 50 a 80 kg/ha de N e dispensa a adubação nitrogenada. [santos_manejo_n_ro, p. 5 do PDF]
 - N exigido = 0: No plantio direto no Amazonas, a inoculação sem N rendeu o mesmo que a ureia na semeadura e em cobertura. [muniz_ct87_2022, p. 6 do PDF]
+- Sensível a calor = 0,4: Florescimento acima de 35 °C aborta flores e reduz significativamente a produtividade, o mesmo limite da soja. Antes 0,3; ajustado à fonte. [cardoso_caupi_clima_2017, p. 3 do PDF]
 - Tolera seca = 0,7: Considerado tolerante à seca, mas o déficit no florescimento e no enchimento de vagens causa perdas severas. [embrapa_caupi_irrigacao, p. 2 do PDF]
 - Pratylenchus = 0,6: O nematoide-das-lesões está entre os que causam perdas no caupi, atrás das galhas. [embrapa_caupi_500p_cap16, p. 7 do PDF]
 - Pratylenchus = 0,6: Plantas infestadas pelo nematoide-das-lesões crescem menos e produzem pouco. [embrapa_caupi_500p_cap16, p. 8 do PDF]
@@ -147,6 +165,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Girassol (`girassol`)
 
 - Água no ciclo (mm) = 400: ET abaixo de 450 mm em cultivares de ciclo curto; típico de 500 a 650 mm. [fao66_2012, p. 79 do PDF]
+- N exigido = 0,5: Na safrinha do Cerrado, 30 a 40 kg/ha de N no sulco e 40 a 60 kg/ha em cobertura (70 a 100 kg/ha), perto do milho safrinha. Antes 0,4; ajustado à fonte. [sanzonowicz_rt30_2001, p. 2 do PDF]
+- Sensível a calor = 0,3: Temperatura ótima de 28 °C e máxima de 40 °C para o desenvolvimento. [fao66_2012, p. 78 do PDF]
 - Tolera seca = 0,6: Tido como tolerante à seca pela capacidade de extrair água do subsolo. [fao66_2012, p. 79 do PDF]
 - Pratylenchus = 0,5: Girassol está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
@@ -166,6 +186,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ### Braquiária ruziziensis (consórcio) (`braquiaria`)
 
+- N deixado = 0: Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição. [ferreira_bol111_2022, p. 18 do PDF]
 - Palha (t/ha) = 7: Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha. [pacheco_2011, p. 5 do PDF]
 - Palha (t/ha) = 7 **(diverge)**: Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha. Semeada tarde; a braquiária do catálogo vai após a soja, época que Pacheco et al. mediram. [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,1: Crescimento ótimo perto de 33 °C de dia e 28 °C à noite. [menezes_ruziziensis_ufmg, p. 5 do PDF]
@@ -211,4 +232,11 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `silva_rbms_2006`: SILVA, D. A.; VITORINO, A. C. T.; SOUZA, L. C. F. et al. Culturas antecessoras e adubação nitrogenada na cultura do milho, em sistema plantio direto. Revista Brasileira de Milho e Sorgo, v. 5, n. 1, p. 75-88, 2006. DOI: 10.18512/1980-6477/rbms.v5n1p75-88. <https://rbms.sede.embrapa.br/ojs/article/download/172/pdf_208/5869>
 - `fietz_cigr_2008`: FIETZ, C. R.; SILVA, C. J.; COMUNELLO, E.; SOUZA, F. R. Water requirement of oilseed radish (Raphanus sativus L.) in Mato Grosso do Sul State, Brazil. In: CIGR International Conference of Agricultural Engineering; Congresso Brasileiro de Engenharia Agrícola, 37., 2008, Foz do Iguaçu. Embrapa Agropecuária Oeste. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/255674/1/31128.pdf>
 - `moura_plants_2024`: MOURA, L. M. F.; DA COSTA, A. C.; MÜLLER, C. et al. Morpho-physiological traits and oil quality in drought-tolerant Raphanus sativus L. used for biofuel production. Plants, v. 13, n. 12, 1583, 2024. DOI: 10.3390/plants13121583. <https://www.mdpi.com/2223-7747/13/12/1583>
+- `embrapa_soja_sp16_2014`: EMBRAPA SOJA. Tecnologias de produção de soja: região central do Brasil 2014. Londrina: Embrapa Soja, 2013. (Sistemas de Produção, 16). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/975595/1/SP16online.pdf>
+- `sanzonowicz_rt30_2001`: SANZONOWICZ, C.; AMABILE, R. F. Adubação nitrogenada do girassol, no período chuvoso e na safrinha na região do Cerrado. Planaltina, DF: Embrapa Cerrados, 2001. (Recomendação Técnica, 30). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/566091/1/rectec30.pdf>
+- `embrapa_milho_ecofisiologia_2015`: EMBRAPA MILHO E SORGO. Cultivo do milho: ecofisiologia. 9. ed. Sete Lagoas: Embrapa Milho e Sorgo, 2015. (Sistema de Produção, 1). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/748755/1/Milho-Ecofisiologia.pdf>
+- `sans_clima_solo_2007`: SANS, L. M. A.; SANTANA, D. P. Cultivo do milho: clima e solo. 3. ed. Sete Lagoas: Embrapa Milho e Sorgo, 2007. (Sistemas de Produção, 2). <https://ainfo.cnptia.embrapa.br/digital/bitstream/item/69840/1/Clima-solo.pdf>
+- `ferreira_bol111_2022`: FERREIRA, A. C. de B.; BORIN, A. L. D. C.; LAMAS, F. M.; SOFIATTI, V. Acúmulo de nutrientes por plantas de cobertura no sistema plantio direto com rotação soja-algodão. Campina Grande: Embrapa Algodão, 2022. (Boletim de Pesquisa e Desenvolvimento, 111). Ensaio em Goiás. <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1147684/1/BOL111-24-10-2022.pdf>
+- `ferreira_ct377_2016`: FERREIRA, A. C. de B.; BOGIANI, J. C.; SOFIATTI, V.; LAMAS, F. M. Sistemas de cultivo de plantas de cobertura para a semeadura direta do algodoeiro. Campina Grande: Embrapa Algodão, 2016. (Comunicado Técnico, 377). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1066067/1/Sistemasdecultivodeplantasdecobertura.pdf>
+- `cardoso_caupi_clima_2017`: CARDOSO, M. J.; BASTOS, E. A.; ANDRADE JÚNIOR, A. S. de. Clima. In: EMBRAPA MEIO-NORTE. Cultivo de feijão-caupi. 2. ed. Teresina: Embrapa Meio-Norte, 2017. (Sistema de Produção, 2). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1071686/1/SistemaProducaoCaupiCapituloClima.pdf>
 - `patterson_1982`: PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448. <https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C>

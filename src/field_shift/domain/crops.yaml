@@ -133,6 +133,27 @@ sources:
   moura_plants_2024:
     citation: "MOURA, L. M. F.; DA COSTA, A. C.; MÜLLER, C. et al. Morpho-physiological traits and oil quality in drought-tolerant Raphanus sativus L. used for biofuel production. Plants, v. 13, n. 12, 1583, 2024. DOI: 10.3390/plants13121583."
     url: https://www.mdpi.com/2223-7747/13/12/1583
+  embrapa_soja_sp16_2014:
+    citation: "EMBRAPA SOJA. Tecnologias de produção de soja: região central do Brasil 2014. Londrina: Embrapa Soja, 2013. (Sistemas de Produção, 16)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/975595/1/SP16online.pdf
+  sanzonowicz_rt30_2001:
+    citation: "SANZONOWICZ, C.; AMABILE, R. F. Adubação nitrogenada do girassol, no período chuvoso e na safrinha na região do Cerrado. Planaltina, DF: Embrapa Cerrados, 2001. (Recomendação Técnica, 30)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/566091/1/rectec30.pdf
+  embrapa_milho_ecofisiologia_2015:
+    citation: "EMBRAPA MILHO E SORGO. Cultivo do milho: ecofisiologia. 9. ed. Sete Lagoas: Embrapa Milho e Sorgo, 2015. (Sistema de Produção, 1)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/748755/1/Milho-Ecofisiologia.pdf
+  sans_clima_solo_2007:
+    citation: "SANS, L. M. A.; SANTANA, D. P. Cultivo do milho: clima e solo. 3. ed. Sete Lagoas: Embrapa Milho e Sorgo, 2007. (Sistemas de Produção, 2)."
+    url: https://ainfo.cnptia.embrapa.br/digital/bitstream/item/69840/1/Clima-solo.pdf
+  ferreira_bol111_2022:
+    citation: "FERREIRA, A. C. de B.; BORIN, A. L. D. C.; LAMAS, F. M.; SOFIATTI, V. Acúmulo de nutrientes por plantas de cobertura no sistema plantio direto com rotação soja-algodão. Campina Grande: Embrapa Algodão, 2022. (Boletim de Pesquisa e Desenvolvimento, 111). Ensaio em Goiás."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1147684/1/BOL111-24-10-2022.pdf
+  ferreira_ct377_2016:
+    citation: "FERREIRA, A. C. de B.; BOGIANI, J. C.; SOFIATTI, V.; LAMAS, F. M. Sistemas de cultivo de plantas de cobertura para a semeadura direta do algodoeiro. Campina Grande: Embrapa Algodão, 2016. (Comunicado Técnico, 377)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1066067/1/Sistemasdecultivodeplantasdecobertura.pdf
+  cardoso_caupi_clima_2017:
+    citation: "CARDOSO, M. J.; BASTOS, E. A.; ANDRADE JÚNIOR, A. S. de. Clima. In: EMBRAPA MEIO-NORTE. Cultivo de feijão-caupi. 2. ed. Teresina: Embrapa Meio-Norte, 2017. (Sistema de Produção, 2)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1071686/1/SistemaProducaoCaupiCapituloClima.pdf
   patterson_1982:
     citation: "PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448."
     url: https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C
@@ -157,6 +178,11 @@ crops:
     heterodera_host: 1.0
     meloidogyne_host: 0.8
     refs:
+      n_demand:
+        - {source: embrapa_soja_sp16_2014, page: 144, stance: apoia, note: "Adubo nitrogenado na semeadura ou em cobertura não aumenta a produtividade e reduz a fixação biológica; no máximo 20 kg/ha de N quando a fórmula com N for mais barata."}
+      heat_sensitivity:
+        - {source: fao66_2012, page: 41, stance: apoia, note: "Ótimo entre 20 e 30 °C; a 35 °C há aborto de flores e de vagens recém-formadas."}
+        - {source: embrapa_soja_sp16_2014, page: 13, stance: apoia, note: "Acima de 40 °C o crescimento cai, a floração sofre distúrbios e a planta retém menos vagens, pior com déficit hídrico."}
       water_need_mm:
         - {source: fao66_2012, page: 40, stance: apoia, note: "ET da soja entre 300 e 800 mm conforme clima, solo e cultivar."}
       nematode_host:
@@ -165,6 +191,7 @@ crops:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "O NCS parasita as raízes da soja; controle por rotação com não hospedeiras e cultivar resistente."}
       residue_t_ha:
         - {source: coelho_circ111_2008, page: 2, stance: apoia, note: "Palhada de soja com 5,4 t/ha de matéria seca após a colheita (Marques et al., 2002). Antes 3; ajustado à fonte."}
+        - {source: ferreira_bol111_2022, page: 9, stance: diverge, note: "A palha da soja é pouca e se decompõe rápido (baixa relação C/N). Mantido 5: a Embrapa Milho e Sorgo mediu 5,4 t/ha logo após a colheita; a palha some depressa, mas existe."}
       n_supply:
         - {source: coelho_circ78_2006, page: 5, stance: apoia, note: "Milho em sucessão ou rotação com soja: reduzir 20 kg de N/ha na adubação. Um crédito modesto, por isso 0,3."}
       frost_sensitivity:
@@ -191,6 +218,9 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.6
     refs:
+      heat_sensitivity:
+        - {source: embrapa_milho_ecofisiologia_2015, page: 14, stance: apoia, note: "No pendoamento e na polinização, estresse hídrico e temperaturas acima de 35 °C podem reduzir drasticamente a produção."}
+        - {source: sans_clima_solo_2007, page: 2, stance: apoia, note: "Acima de 33 °C na polinização, a germinação do grão de pólen cai sensivelmente."}
       water_need_mm:
         - {source: fao66_2012, page: 29, stance: apoia, note: "ET sazonal do milho bem irrigado de menos de 500 a mais de 800 mm; típico 650 mm (clima temperado)."}
       nematode_host:
@@ -231,6 +261,12 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.8
     refs:
+      residue_t_ha:
+        - {source: ferreira_ct377_2016, page: 1, stance: apoia, note: "Os restos do algodoeiro deixam pouca matéria seca, quase só caule, e não protegem bem o solo."}
+      n_demand:
+        - {source: ferreira_bol111_2022, page: 13, stance: apoia, note: "Nos ensaios da Embrapa Algodão em Goiás, o algodão recebeu 110 kg/ha de N por safra, mais que a extração do milho safrinha."}
+      heat_sensitivity:
+        - {source: fao66_2012, page: 71, stance: apoia, note: "Gosta de calor: a floração só é cortada com dias acima de 40 °C e noites acima de 27 °C (ou com frio, abaixo de 20 °C de dia)."}
       water_need_mm:
         - {source: fao66_2012, page: 69, stance: apoia, note: "Necessidade de água do algodão de 700 a 1.200 mm conforme ciclo, clima e cultivar."}
       nematode_host:
@@ -266,6 +302,9 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.6
     refs:
+      heat_sensitivity:
+        - {source: embrapa_milho_ecofisiologia_2015, page: 14, stance: apoia, note: "No pendoamento e na polinização, estresse hídrico e temperaturas acima de 35 °C podem reduzir drasticamente a produção."}
+        - {source: sans_clima_solo_2007, page: 2, stance: apoia, note: "Acima de 33 °C na polinização, a germinação do grão de pólen cai sensivelmente."}
       water_need_mm:
         - {source: fao66_2012, page: 29, stance: apoia, note: "ET sazonal do milho de menos de 500 a mais de 800 mm; a safrinha fica na ponta de baixo por ciclo mais curto."}
       nematode_host:
@@ -305,6 +344,12 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.8
     refs:
+      residue_t_ha:
+        - {source: ferreira_ct377_2016, page: 1, stance: apoia, note: "Os restos do algodoeiro deixam pouca matéria seca, quase só caule, e não protegem bem o solo."}
+      n_demand:
+        - {source: ferreira_bol111_2022, page: 13, stance: apoia, note: "Nos ensaios da Embrapa Algodão em Goiás, o algodão recebeu 110 kg/ha de N por safra, mais que a extração do milho safrinha."}
+      heat_sensitivity:
+        - {source: fao66_2012, page: 71, stance: apoia, note: "Gosta de calor: a floração só é cortada com dias acima de 40 °C e noites acima de 27 °C (ou com frio, abaixo de 20 °C de dia)."}
       water_need_mm:
         - {source: fao66_2012, page: 69, stance: apoia, note: "Uso de água medido de 410 a 780 mm por safra, conforme irrigação e déficit."}
       nematode_host:
@@ -341,6 +386,8 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.5
     refs:
+      n_supply:
+        - {source: ferreira_bol111_2022, page: 18, stance: apoia, note: "Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição."}
       water_need_mm:
         - {source: fao66_2012, page: 60, stance: apoia, note: "Consumo (ET) do sorgo de 110 a 130 dias entre 450 e 750 mm, conforme a demanda evaporativa."}
       nematode_host:
@@ -381,6 +428,9 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.3
     refs:
+      n_supply:
+        - {source: ferreira_bol111_2022, page: 18, stance: apoia, note: "Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição."}
+        - {source: carvalho_ct181_2018, page: 6, stance: apoia, note: "O milheto exige mais N e compete pelo nitrogênio com o milho seguinte, em vez de deixá-lo."}
       nematode_host:
         - {source: debiasi_2013, page: 2, stance: apoia, note: "No bioensaio, milheto ADR 300 ficou em nível intermediário, abaixo das braquiárias e acima das crotalárias."}
         - {source: fernandes_2015, page: 1, stance: apoia, note: "Milheto ADR 300 usado como testemunha resistente frente às forrageiras."}
@@ -457,7 +507,7 @@ crops:
     n_demand: 0.0
     residue_t_ha: 2
     root: medio
-    heat_sensitivity: 0.3
+    heat_sensitivity: 0.4
     frost_sensitivity: 0.8
     drought_tolerance: 0.7
     income: 0.5
@@ -467,6 +517,8 @@ crops:
     heterodera_host: 0.3
     meloidogyne_host: 0.9
     refs:
+      heat_sensitivity:
+        - {source: cardoso_caupi_clima_2017, page: 3, stance: apoia, note: "Florescimento acima de 35 °C aborta flores e reduz significativamente a produtividade, o mesmo limite da soja. Antes 0,3; ajustado à fonte."}
       water_need_mm:
         - {source: embrapa_caupi_irrigacao, page: 2, stance: apoia, note: "Consumo de 250 a 400 mm por ciclo, conforme cultivar, solo e clima."}
       drought_tolerance:
@@ -526,7 +578,7 @@ crops:
     slots: {safrinha: [2, 3, 4, 5, 6]}
     water_need_mm: 400
     n_supply: 0.0
-    n_demand: 0.4
+    n_demand: 0.5
     residue_t_ha: 3
     root: profundo
     heat_sensitivity: 0.3
@@ -539,6 +591,10 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.7
     refs:
+      n_demand:
+        - {source: sanzonowicz_rt30_2001, page: 2, stance: apoia, note: "Na safrinha do Cerrado, 30 a 40 kg/ha de N no sulco e 40 a 60 kg/ha em cobertura (70 a 100 kg/ha), perto do milho safrinha. Antes 0,4; ajustado à fonte."}
+      heat_sensitivity:
+        - {source: fao66_2012, page: 78, stance: apoia, note: "Temperatura ótima de 28 °C e máxima de 40 °C para o desenvolvimento."}
       water_need_mm:
         - {source: fao66_2012, page: 79, stance: apoia, note: "ET abaixo de 450 mm em cultivares de ciclo curto; típico de 500 a 650 mm."}
       nematode_host:
@@ -610,6 +666,8 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.1
     refs:
+      n_supply:
+        - {source: ferreira_bol111_2022, page: 18, stance: apoia, note: "Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição."}
       nematode_host:
         - {source: debiasi_2013, page: 2, stance: apoia, note: "B. ruziziensis e B. brizantha tiveram as maiores populações no bioensaio, acima do milho."}
         - {source: asmus_doc144_2020, page: 13, stance: apoia, note: "As braquiárias são suscetíveis aos nematoides das lesões (P. brachyurus e P. zeae)."}

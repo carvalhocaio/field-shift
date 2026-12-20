@@ -350,7 +350,7 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 92 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje 108 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
 e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca e
@@ -362,13 +362,16 @@ braquiária (Embrapa Agropecuária Oeste e Embrapa Algodão), calor e geada da b
 nematoide das lesões no nabo forrageiro (Tavares-Silva et al., Summa Phytopathologica 2017), calor, geada e
 nitrogênio deixado pelo nabo (USDA NRCS e Silva et al., Revista Brasileira de Milho e Sorgo 2006), seca do nabo
 (Moura et al., Plants 2024, em Rio Verde), água no ciclo do nabo (Fietz et al., Embrapa Agropecuária Oeste, num
-lisímetro em Dourados) e calor e geada da crotalária (Patterson, Weed Science 1982). Os 64 valores restantes são
-estimativas: renda (13) e forragem (11), que pesam pouco ou só com gado, nitrogênio deixado e exigido (17), calor
-(7), palha (5), nematoide de cisto e de galhas (6), geada (2), água no ciclo da crotalária e da braquiária (2) e a
-seca da soja (1). A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
+lisímetro em Dourados), calor e geada da crotalária (Patterson, Weed Science 1982), calor da soja, do milho, do
+algodão, do girassol e do caupi (FAO 66, Embrapa Soja, Embrapa Milho e Sorgo e Embrapa Meio-Norte), nitrogênio
+exigido pela soja, pelo algodão e pelo girassol (Embrapa Soja, Embrapa Algodão e Embrapa Cerrados), nitrogênio
+preso pela palha das gramíneas (Embrapa Algodão) e palha do algodão (Embrapa Algodão). Os 48 valores restantes
+são estimativas: renda (13) e forragem (11), que pesam pouco ou só com gado, nitrogênio deixado e exigido (10),
+nematoide de cisto e de galhas (6), palha de caupi, gergelim e girassol (3), geada (2), água no ciclo da
+crotalária e da braquiária (2) e a seca da soja (1). A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
-muda para o que ela mediu. Foram dezesseis mudanças:
+muda para o que ela mediu. Foram dezoito mudanças:
 
 | Cultura | Valor | Antes | Agora | Por quê |
 |---|---|---|---|---|
@@ -388,12 +391,14 @@ muda para o que ela mediu. Foram dezesseis mudanças:
 | Gergelim | Pratylenchus | 0,3 | 0,2 | Predominantemente mau hospedeiro; a BRS Anahí chegou a 10-17% da reprodução na soja |
 | Nabo forrageiro | Água no ciclo | 250 mm | 340 mm | Um lisímetro em Dourados (MS) mediu 108 dias e cerca de 340 mm, sem déficit |
 | Nabo forrageiro | Tolerância à seca | 0,5 | 0,7 | Tolerante à seca na fase vegetativa com 33% da capacidade de campo, na safrinha seca de Rio Verde (GO) |
+| Girassol | N exigido | 0,4 | 0,5 | A Embrapa Cerrados recomenda 70 a 100 kg/ha de N na safrinha, perto do milho safrinha |
+| Feijão-caupi | Sensível a calor | 0,3 | 0,4 | Florescimento acima de 35 °C aborta flores e reduz a produção, o mesmo limite da soja |
 
 A mesma regra mudou o modelo em um ponto. Com o nematoide de cisto confirmado no laudo, a soja do verão passou a
 contar como hospedeira na nota de pragas, e não só a cultura depois dela: a Embrapa recomenda um verão sem soja
 para reduzir esse nematoide.
 
-Cinco casos de divergência ficaram registrados sem mudar o valor, porque a fonte não o contradiz ou as fontes discordam entre si:
+Seis casos de divergência ficaram registrados sem mudar o valor, porque a fonte não o contradiz ou as fontes discordam entre si:
 
 - O algodão é indicado contra M. javanica, mas hospeda M. incognita, e o laudo não separa as espécies de galha:
   vale o caso de M. incognita.
@@ -407,6 +412,8 @@ Cinco casos de divergência ficaram registrados sem mudar o valor, porque a font
   casa de vegetação (Lopes et al., PAT 2023), mas a Embrapa o indica contra as galhas e a sucessão com soja
   reduziu o nematoide das lesões em 47%. A reação depende da cultivar, e os valores seguem a Embrapa e o ensaio de
   sucessão.
+- A Embrapa Algodão diz que a soja deixa pouca palha, que se decompõe rápido; a Embrapa Milho e Sorgo mediu
+  5,4 t/ha logo após a colheita. O valor segue a medida: a palha some depressa, mas existe.
 
 ## Exemplo de relatório
 
@@ -418,7 +425,7 @@ quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para
 | Soja → Milho safrinha → pousio *(atual)* | 0,607 | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | 4.550 |
 | Soja → Crotalária → pousio | 0,638 | 0,76 | 0,75 | 0,90 | 0,75 | 0,47 | 2.151 |
 | Soja → Gergelim → pousio | 0,593 | 0,70 | 0,75 | 0,50 | 0,53 | 0,71 | 3.224 |
-| Soja → Girassol → pousio | 0,579 | 0,73 | 0,77 | 0,45 | 0,42 | 0,74 | 3.382 |
+| Soja → Girassol → pousio | 0,575 | 0,73 | 0,77 | 0,40 | 0,42 | 0,74 | 3.382 |
 | Plano de dois anos: soja e milho, depois soja e crotalária | **0,644** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | 3.350 |
 
 Sem algodão, a rotação atual tem a maior margem do talhão. Com a palha medida pela Embrapa (2 t/ha), a crotalária
@@ -704,6 +711,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 31 | Conversa 7/7, relatório 10/10, `manchas_30m` em 0 | Com o preço levado ao município, o relatório citou o ajuste (+1% na soja, -1% no milho em Lucas do Rio Verde), mas no caso do contorno descreveu a mancha de 12,1 ha sem sugerir ir a campo. | O revisor passa a conferir a sugestão de ir a campo, que só o estrategista pedia. Repetido duas vezes, o caso deu 1,0. |
 | 32 | **Relatório 10/10** | Nada com a tolerância à seca do nabo forrageiro de 0,5 para 0,7 (Moura et al., Plants 2024). | |
 | 33 | **Relatório 10/10** | Nada com a água no ciclo do nabo forrageiro de 250 para 340 mm (Fietz et al., lisímetro em Dourados). | |
+| 34 | **Relatório 10/10** | Nada com 16 valores novos com fonte para calor, nitrogênio e palha, o N exigido pelo girassol de 0,4 para 0,5 (Embrapa Cerrados) e o calor do caupi de 0,3 para 0,4 (Embrapa Meio-Norte). | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -721,8 +729,8 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 92 de 156 valores têm fonte publicada. Renda, forragem e boa parte do
-  nitrogênio, do calor e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
+- **Catálogo parcialmente sustentado.** 108 de 156 valores têm fonte publicada. Renda, forragem e parte do
+  nitrogênio e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
   clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
   entressafra do DF). A Fundação MT ainda não está entre as fontes: o ensaio dela com plantas de cobertura e
@@ -779,6 +787,8 @@ que ficaram abertos dependem de algo de fora do projeto e estão marcados como a
 - [x] Fontes para calor, geada e nitrogênio do nabo forrageiro e para calor e geada da crotalária: 90 de 156 valores
 - [x] Fonte para a seca do nabo forrageiro (Moura et al., Plants 2024): 91 de 156 valores
 - [x] Fonte para a água no ciclo do nabo forrageiro (Fietz et al., Embrapa Agropecuária Oeste 2008): 92 de 156 valores
+- [x] Fontes para o calor de todas as culturas, o nitrogênio de soja, algodão, girassol e gramíneas e a palha do
+  algodão: 108 de 156 valores
 - [ ] Adiado: fontes da Fundação MT. O ensaio de Rondonópolis saiu na Nematropica, que recusa o acesso automático,
   e a notícia no site da fundação saiu do ar; entra quando houver o PDF
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)

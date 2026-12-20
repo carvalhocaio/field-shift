@@ -69,7 +69,7 @@
   * Solo: Cobertura viva em 9 dos 12 meses; protege 96% da chuva anual; palha estimada em 8 t/ha. Meses sem cultura viva: 7, 8 e 9.
   * Pragas: Hospedabilidade a *Pratylenchus brachyurus* de 0,5.
   * Renda: Margem de referência de R$ 3.382,00/ha/ano (Soja R$ 2.801,00/ha; Girassol R$ 581,00/ha).
-  * Comparativo (*versus* atual): Ganho discreto em pragas (+0,10), nitrogênio (+0,10) e água (+0,02); por outro lado, acarreta perda em renda (-0,26, equivalente a uma perda de R$ 1.168,00/ha na margem) e perda em solo (-0,06), levando a uma perda na nota total para 0,579 (-0,028). Viabilidade 0,90.
+  * Comparativo (*versus* atual): Ganho discreto em pragas (+0,10), nitrogênio (+0,05) e água (+0,02); por outro lado, acarreta perda em renda (-0,26, equivalente a uma perda de R$ 1.168,00/ha na margem) e perda em solo (-0,06), levando a uma perda na nota total para 0,575 (-0,032). Viabilidade 0,90.
 * **Benefícios:** Boa segurança hídrica na safrinha e geração de receita com comercialização de grãos.
 * **Riscos e o que validar no campo:** O girassol é hospedeiro de mofo-branco (*Sclerotinia*), patógeno severo que também ataca a soja. Hospeda moderadamente *Pratylenchus brachyurus* (índice 0,5). O custo baseia-se no painel CONAB de Campo Novo do Parecis (a 212 km). No ano mais seco, a reserva hídrica no solo no mês 5 recuou para 67,0 mm.
 
@@ -96,7 +96,7 @@
 | **Atual: Soja → Milho safrinha** | **0,607** | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | R$ 4.550,00 |
 | **Alt. 1: Soja → Crotalária** | **0,638** | 0,76 | 0,75 | 0,90 | 0,75 | 0,47 | R$ 2.151,00 |
 | **Alt. 2: Soja → Gergelim** | **0,593** | 0,70 | 0,75 | 0,50 | 0,53 | 0,71 | R$ 3.224,00 |
-| **Alt. 3: Soja → Girassol** | **0,579** | 0,73 | 0,77 | 0,45 | 0,42 | 0,74 | R$ 3.382,00 |
+| **Alt. 3: Soja → Girassol** | **0,575** | 0,73 | 0,77 | 0,40 | 0,42 | 0,74 | R$ 3.382,00 |
 | **Plano 2 Anos: Milho / Crotalária** | **0,644** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | R$ 3.350,00 |
 
 #### Regras regionais e riscos comuns:
