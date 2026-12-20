@@ -486,6 +486,9 @@ make web
 
 ### Deploy no Cloud Run
 
+Hoje não há nada publicado: o serviço, as imagens, os segredos e as contas de serviço foram removidos em dezembro
+de 2026, enquanto o projeto muda de nome. Rodar `make deploy` de novo recria tudo como descrito abaixo.
+
 `make deploy` publica a mesma página do `make mapa` (mapa e conversa) no Cloud Run, a partir do
 [`Dockerfile`](Dockerfile), com o script [`deploy/cloud-run.sh`](deploy/cloud-run.sh). Ele precisa do `gcloud`
 autenticado, de um projeto com faturamento ativo e da `GOOGLE_API_KEY` no `.env`. O script:
@@ -729,7 +732,8 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 
 ## Roadmap
 
-O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por fase:
+O MVP responde à pergunta do desafio para um ponto no Cerrado. As cinco fases abaixo estão fechadas; os dois itens
+que ficaram abertos dependem de algo de fora do projeto e estão marcados como adiados.
 
 **1. Confiabilidade**
 - [x] Casos de avaliação com `adk eval`: perfil extraído (determinístico) e relatório (rubricas)
@@ -763,7 +767,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 - [x] Fontes para calor, geada e nitrogênio do nabo forrageiro e para calor e geada da crotalária: 90 de 156 valores
 - [x] Fonte para a seca do nabo forrageiro (Moura et al., Plants 2024): 91 de 156 valores
 - [x] Fonte para a água no ciclo do nabo forrageiro (Fietz et al., Embrapa Agropecuária Oeste 2008): 92 de 156 valores
-- [ ] Fontes da Fundação MT
+- [ ] Adiado: fontes da Fundação MT. O ensaio de Rondonópolis saiu na Nematropica, que recusa o acesso automático,
+  e a notícia no site da fundação saiu do ar; entra quando houver o PDF
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
 - [x] Calendário derivado da climatologia: janelas deslocadas pelo início médio das chuvas e hemisfério norte tropical
 - [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)
@@ -772,10 +777,12 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que falta, por
 
 **5. Produto**
 - [x] Interface própria com o mapa e a conversa na mesma página, sem copiar e colar (`make mapa`)
-- [x] Deploy no Cloud Run, privado, com as chaves no Secret Manager (`make deploy`, `make nuvem`)
+- [x] Deploy no Cloud Run, privado, com as chaves no Secret Manager (`make deploy`, `make nuvem`). Os recursos foram
+  removidos em dezembro de 2026, enquanto o projeto muda de nome; `make deploy` recria tudo
 - [x] Perguntas sobre o relatório respondidas direto; o relatório completo só quando o produtor pede
-- [ ] Conversas guardadas fora da instância para sobreviverem quando ela desliga. Adiado pelo custo: Cloud SQL
-  fica ligado o mês todo (cerca de US$ 12 a 20 em São Paulo), e o Agent Engine Sessions cobra por uso
+- [ ] Adiado: conversas guardadas fora da instância para sobreviverem quando ela desliga. Pelo custo, Cloud SQL
+  fica ligado o mês todo (cerca de US$ 12 a 20 em São Paulo), e o Agent Engine Sessions cobra por uso;
+  volta junto com o deploy, depois da troca de nome do projeto
 
 ---
 
