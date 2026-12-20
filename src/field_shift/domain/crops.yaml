@@ -494,6 +494,8 @@ crops:
     nematode_host: 0.0
     heterodera_host: 0.0
     meloidogyne_host: 0.0
+    host_caveats:
+      heterodera_glycines: "O laudo confirma o nematoide de cisto: semear Crotalaria spectabilis, e não C. ochroleuca. Na spectabilis o nematoide não completa o ciclo; na ochroleuca forma fêmeas com ovos (Schidlowski, UEL 2016)."
     refs:
       heterodera_host:
         - {source: schidlowski_uel_2016, page: 7, stance: apoia, note: "Em casa de vegetação, a C. spectabilis deixou o nematoide de cisto (raça 3) penetrar, mas não completar o ciclo."}

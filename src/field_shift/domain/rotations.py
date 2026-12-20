@@ -457,6 +457,11 @@ def assess(
                 "Pratylenchus na entressafra: o sistema tende a manter ou aumentar a "
                 "população. Confirmar a espécie com análise nematológica."
             )
+    for crop in crops:
+        for found in confirmed:
+            caveat = crop.host_caveats.get(found)
+            if caveat and caveat not in risks:
+                risks.append(caveat)
     summer = catalog[system.verao] if system.verao else None
     if (
         summer

@@ -74,6 +74,10 @@ class Crop(BaseModel):
     heterodera_host: float = Field(ge=0, le=1)
     meloidogyne_host: float = Field(ge=0, le=1)
     notes: list[str] = Field(default_factory=list)
+    host_caveats: dict[Nematode, str] = Field(default_factory=dict)
+    """A risk line shown when the lab report confirms that nematode and the crop
+    is in the rotation: for crops whose reaction depends on the species or
+    cultivar the catalog averages over."""
     refs: dict[str, list[Ref]] = Field(default_factory=dict)
 
     def host(self, species: Nematode) -> float:

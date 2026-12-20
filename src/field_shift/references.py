@@ -240,6 +240,12 @@ def _pests() -> str:
         f"{num(rot.NEMATODE_HOST_RISK)} ou mais, nomeando a espécie que ela "
         "multiplica.",
     ]
+    for crop in load_catalog().values():
+        for caveat in crop.host_caveats.values():
+            items.append(
+                f"<b>{escape(crop.name)}, com o nematoide confirmado no laudo</b>: "
+                f"{escape(caveat)}"
+            )
     return _section("pragas", "Pragas e nematoides", _li(items))
 
 

@@ -419,7 +419,8 @@ Sete casos de divergência ficaram registrados sem mudar o valor, porque a fonte
   5,4 t/ha logo após a colheita. O valor segue a medida: a palha some depressa, mas existe.
 - A crotalária do catálogo é spectabilis ou ochroleuca, e as duas reagem diferente ao nematoide de cisto: na
   spectabilis ele não completa o ciclo, na ochroleuca forma fêmeas com ovos (Schidlowski, UEL 2016). O valor segue a
-  spectabilis; com cisto no talhão, a ochroleuca deve ser evitada.
+  spectabilis. Quando o laudo confirma o nematoide de cisto e a crotalária entra na rotação, o relatório avisa
+  para semear a spectabilis, e não a ochroleuca.
 
 ## Exemplo de relatório
 
@@ -719,6 +720,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 33 | **Relatório 10/10** | Nada com a água no ciclo do nabo forrageiro de 250 para 340 mm (Fietz et al., lisímetro em Dourados). | |
 | 34 | **Relatório 10/10** | Nada com 16 valores novos com fonte para calor, nitrogênio e palha, o N exigido pelo girassol de 0,4 para 0,5 (Embrapa Cerrados) e o calor do caupi de 0,3 para 0,4 (Embrapa Meio-Norte). | |
 | 35 | **Relatório 10/10** | Nada com 9 valores novos com fonte e o nematoide de cisto no feijão-caupi de 0,3 para 0,8 (Embrapa Clima Temperado). | |
+| 36 | **Relatório 10/10** | Nada com o aviso de semear a C. spectabilis, e não a C. ochroleuca, quando o laudo confirma o nematoide de cisto. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 

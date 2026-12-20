@@ -71,6 +71,9 @@ def test_every_catalog_value_and_source_is_on_the_page() -> None:
     for source in load_sources().values():
         assert f'id="ref-{source.id}"' in html
     assert 'id="ref-conab_custos"' in html and 'id="ref-ibge_pam_municipios"' in html
+    for crop in load_catalog().values():
+        for caveat in crop.host_caveats.values():
+            assert caveat in text
 
 
 def test_the_rules_show_the_numbers_the_score_uses() -> None:

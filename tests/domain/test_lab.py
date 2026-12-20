@@ -67,6 +67,27 @@ async def test_a_confirmed_nematode_is_a_risk_even_if_not_a_priority(
     assert any("O laudo confirma nematoide de galhas" in r for r in cowpea.risks)
 
 
+async def test_with_cyst_in_the_report_the_crotalaria_species_matters(
+    demo_climate, demo_vegetation
+) -> None:
+    """C. ochroleuca hosts the cyst nematode and C. spectabilis does not, so the
+    report names the species only when the lab confirms that nematode."""
+    crotalaria = RotationSystem(verao="milho_verao", safrinha="crotalaria")
+
+    def risks(nematodes: list[NematodeCount]) -> list[str]:
+        return compare(
+            crotalaria,
+            demo_climate,
+            demo_vegetation,
+            Priorities(),
+            Constraints(),
+            nematodes=nematodes,
+        ).current.risks
+
+    assert any("não C. ochroleuca" in r for r in risks(CYST))
+    assert not any("não C. ochroleuca" in r for r in risks([]))
+
+
 async def test_missing_reports_and_unscored_species_are_data_gaps(
     demo_climate, demo_vegetation
 ) -> None:
