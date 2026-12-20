@@ -4,7 +4,8 @@ The page sends the drawn polygon to /api/talhao; the answer (area, MODIS
 pixels inside, the text that goes into the conversation) comes from the same
 geometry the agent uses, so the page and the report never disagree. Messages
 go to /api/conversa, which runs one turn of the agent and streams, one JSON
-object per line, each step as it starts and then the reply.
+object per line, each step as it starts and then the reply. /references shows
+every rule, catalog value and source the agent uses (field_shift.references).
 
 `python -m field_shift.map.server` (or `make mapa`) starts it on localhost. On
 Cloud Run (K_SERVICE set) it listens on every interface, on the port Cloud Run
@@ -21,6 +22,7 @@ from typing import Any
 
 from dotenv import load_dotenv
 
+from field_shift import references
 from field_shift.domain.field import (
     area_ha,
     centroid,
@@ -31,6 +33,7 @@ from field_shift.domain.vegetation import MODIS_PIXEL_HA
 from field_shift.map.conversation import AgentBridge, Failure, Reply, Step
 from field_shift.settings import REPO_ROOT
 
+HTML = "text/html; charset=utf-8"
 HOST = "127.0.0.1"
 PORT = 8765
 MAX_BODY_BYTES = 1_000_000
@@ -93,11 +96,15 @@ class Handler(BaseHTTPRequestHandler):
     """Set by serve(); built on first use otherwise."""
 
     def do_GET(self) -> None:
-        if self.path not in ("/", "/index.html"):
+        path = self.path.split("?", 1)[0].split("#", 1)[0]
+        if path == "/references":
+            self._send(HTTPStatus.OK, references.page().encode(), HTML)
+            return
+        if path not in ("/", "/index.html"):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         page = files("field_shift.map").joinpath("index.html").read_bytes()
-        self._send(HTTPStatus.OK, page, "text/html; charset=utf-8")
+        self._send(HTTPStatus.OK, page, HTML)
 
     def do_POST(self) -> None:
         if self.path not in ("/api/talhao", "/api/conversa"):

@@ -16,8 +16,9 @@ ainda precisa ser validado em campo.
 
 > [!IMPORTANT]
 > É uma ferramenta de **apoio à decisão**, feita para explorar a ideia. Ela não substitui o produtor nem o
-> agrônomo local. Os valores agronômicos do catálogo são indicativos: [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md)
-> mostra quais têm fonte publicada e quais são estimativas do projeto.
+> agrônomo local. Os valores agronômicos do catálogo são indicativos: a página `/references` do `make mapa` e
+> [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md) mostram quais têm fonte publicada e quais são estimativas
+> do projeto.
 
 ---
 
@@ -208,6 +209,14 @@ o talhão é menor que um pixel ou passa de 10 km do centro. A conta é feita pe
 global do MODIS é calculada localmente, sem chamar a NASA, e um teste confere que ela é a mesma que o serviço da
 ORNL devolve. A página usa Leaflet e Leaflet-Geoman (jsDelivr, com hash de integridade) e imagens da Esri.
 
+**Referências.** O link "Referências" da página abre `/references`, com todo o conhecimento agronômico que o
+agente usa, escrito para o produtor e o agrônomo, não para o programador: o que cada produto de satélite mede e
+para que serve, como cada nota é calculada (água, solo, nitrogênio, pragas, renda, forragem, viabilidade e o plano
+de dois anos), cada valor do catálogo com a sua fonte ou marcado como estimativa, as divergências registradas e a
+bibliografia completa. A página é gerada das mesmas constantes, do mesmo catálogo e dos mesmos arquivos de preço
+que o agente usa ([`references.py`](src/field_shift/references.py)): quando uma regra ou um valor muda, ela muda
+junto, e um teste confere que cada valor e cada fonte do catálogo aparece nela.
+
 Enquanto o agente trabalha, a página mostra cada etapa assim que ela começa (clima, vegetação, solo, água
 subterrânea, comparação, relatório, revisão). O servidor roda um turno do agente por mensagem e devolve uma linha
 JSON por etapa e, no fim, a resposta. A resposta aparece formatada: títulos, listas e tabelas, com o HTML do texto
@@ -353,9 +362,10 @@ braquiária (Embrapa Agropecuária Oeste e Embrapa Algodão), calor e geada da b
 nematoide das lesões no nabo forrageiro (Tavares-Silva et al., Summa Phytopathologica 2017), calor, geada e
 nitrogênio deixado pelo nabo (USDA NRCS e Silva et al., Revista Brasileira de Milho e Sorgo 2006), seca do nabo
 (Moura et al., Plants 2024, em Rio Verde), água no ciclo do nabo (Fietz et al., Embrapa Agropecuária Oeste, num
-lisímetro em Dourados) e calor e geada da crotalária (Patterson, Weed Science 1982). Renda continua estimativa,
-assim como o nitrogênio que o feijão-caupi deixa para a cultura seguinte e a hospedabilidade dele ao nematoide de
-cisto. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
+lisímetro em Dourados) e calor e geada da crotalária (Patterson, Weed Science 1982). Os 64 valores restantes são
+estimativas: renda (13) e forragem (11), que pesam pouco ou só com gado, nitrogênio deixado e exigido (17), calor
+(7), palha (5), nematoide de cisto e de galhas (6), geada (2), água no ciclo da crotalária e da braquiária (2) e a
+seca da soja (1). A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
 muda para o que ela mediu. Foram dezesseis mudanças:
@@ -544,9 +554,10 @@ src/field_shift/
 ├── profile.py            # FieldProfile e IntakeTurn (perguntar, pronto ou responder)
 ├── settings.py
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
+├── references.py         # página /references: regras, valores e fontes que o agente usa
 ├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
 ├── map/
-│   ├── server.py         # página local com mapa e conversa (make mapa)
+│   ├── server.py         # página local com mapa e conversa (make mapa) e /references
 │   ├── conversation.py   # roda os turnos do agente para a página
 │   └── index.html        # mapa de satélite (Leaflet-Geoman) e conversa
 ├── agents/
@@ -710,8 +721,8 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 92 de 156 valores têm fonte publicada. Renda
-  e o nitrogênio que o feijão-caupi deixa são estimativas. Algumas fontes de
+- **Catálogo parcialmente sustentado.** 92 de 156 valores têm fonte publicada. Renda, forragem e boa parte do
+  nitrogênio, do calor e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
   clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
   entressafra do DF). A Fundação MT ainda não está entre as fontes: o ensaio dela com plantas de cobertura e
@@ -747,6 +758,7 @@ que ficaram abertos dependem de algo de fora do projeto e estão marcados como a
 - [x] Ajuste de prioridades na mesma sessão, reaproveitando os dados já coletados
 - [x] Sessão persistente para retomar a conversa em outro dia (`make retomar`, `make sessoes`)
 - [x] Mapa para o produtor desenhar o talhão em vez de digitar coordenadas (`make mapa`)
+- [x] Página `/references` com as regras, os valores e as fontes que o agente usa, gerada do próprio código
 
 **3. Mais dados da NASA**
 - [x] GPM IMERG (chuva mensal, ~10 km) via OPeNDAP, com conta Earthdata

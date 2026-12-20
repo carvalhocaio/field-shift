@@ -85,6 +85,10 @@ def test_the_server_serves_the_page_and_measures_the_field(server: str) -> None:
     with urllib.request.urlopen(server) as response:
         page = response.read().decode()
     assert "leaflet-geoman" in page and 'integrity="sha256-' in page
+    assert 'href="/references"' in page
+    with urllib.request.urlopen(f"{server}/references#catalogo") as response:
+        assert response.headers["Content-Type"].startswith("text/html")
+        assert "Catálogo de culturas" in response.read().decode()
 
     status, field = _post(
         f"{server}/api/talhao",

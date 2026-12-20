@@ -26,6 +26,7 @@
   button { padding: 7px 12px; border: 0; border-radius: 6px; background: var(--accent); color: #fff;
            font: inherit; cursor: pointer; }
   button.quiet { background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  a.quiet { color: var(--accent); font-size: 14px; padding: 7px 4px; }
   button:disabled { background: #9aaa98; cursor: default; }
   #log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
   .msg { max-width: 100%; overflow-wrap: anywhere; }
@@ -62,6 +63,7 @@
 <aside>
   <header>
     <h1>Field Shift</h1>
+    <a class="quiet" href="/references" target="_blank" rel="noopener">Referências</a>
     <button id="reset" class="quiet" type="button">Nova conversa</button>
   </header>
   <form id="goto">

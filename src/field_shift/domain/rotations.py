@@ -66,6 +66,39 @@ most of a break every year."""
 MIN_TWO_YEAR_GAIN = 0.01
 """Shown only if it beats repeating the current rotation by this much."""
 TWO_YEAR_PLANS = 2
+
+# Score weights. /references shows these same numbers, so change them here only.
+WATER_FIT_WEIGHT = 0.6
+"""Water score: weight of the worst crop's rain fit; the rest is total demand."""
+DROUGHT_SOFTENING = 0.5
+"""Share of a crop's rain shortfall its drought tolerance makes up, at tolerance 1."""
+YEAR_WATER_MM = 1400.0
+"""A year whose crops need this much water scores 0 on total demand."""
+EROSIVE_COVER_WEIGHT = 0.4
+COVERED_MONTHS_WEIGHT = 0.3
+STRAW_WEIGHT = 0.3
+FULL_STRAW_T_HA = 15.0
+"""Straw over the year that scores 1 on the soil's straw part."""
+FAMILY_WEIGHT = 0.25
+"""Pest score added per plant family beyond the first."""
+SUPPRESSOR_BONUS = 0.4
+BREAK_WEIGHT = 0.35
+"""Pest score of a break after summer that hosts no nematode at all."""
+CATALOG_INCOME_FULL = 2.0
+"""Without a CONAB margin, summed catalog income indices that score 1."""
+HEAT_RISK_DAYS = 10.0
+HEAT_RISK_SENSITIVITY = 0.4
+FROST_RISK_DAYS = 1.0
+FROST_RISK_SENSITIVITY = 0.6
+"""A crop at least this sensitive gets a risk line from this many days a cycle."""
+VIABILITY_DROUGHT_CREDIT = 0.2
+"""Viability: rain fit credited per unit of drought tolerance."""
+HEAT_FULL_DAYS = 30.0
+HEAT_PENALTY = 0.4
+"""Viability lost by a fully heat-sensitive crop at HEAT_FULL_DAYS hot days."""
+FROST_FULL_DAYS = 5.0
+FROST_PENALTY = 0.6
+"""Viability lost by a fully frost-sensitive crop at FROST_FULL_DAYS frost days."""
 REFERENCE_MARGIN_R_HA = 10_000.0
 """Margin that scores 1 on income when no comparison sets one (assess called
 alone). compare() uses the best margin among this field's candidates instead,
@@ -315,7 +348,7 @@ def assess(
     fits = []
     for w, crop in zip(water, crops, strict=True):
         fit = min(1.0, w.ratio)
-        fits.append(fit + crop.drought_tolerance * (1 - fit) * 0.5)
+        fits.append(fit + crop.drought_tolerance * (1 - fit) * DROUGHT_SOFTENING)
         evidence.append(
             f"{crop.name}: meses {w.months}, chuva efetiva+reserva"
             f" ≈ {w.available_mm:.0f} mm"
@@ -326,22 +359,34 @@ def assess(
                 f"Déficit hídrico provável para {crop.name}: só {w.ratio:.0%} da "
                 f"necessidade coberta pela chuva média nos meses {w.months}."
             )
-        if w.heat_stress_days >= 10 and crop.heat_sensitivity >= 0.4:
+        if (
+            w.heat_stress_days >= HEAT_RISK_DAYS
+            and crop.heat_sensitivity >= HEAT_RISK_SENSITIVITY
+        ):
             risks.append(
                 f"{crop.name}: ~{w.heat_stress_days:.0f} dias/ciclo com máxima ≥ 35 °C."
             )
-        if w.frost_risk_days >= 1 and crop.frost_sensitivity >= 0.6:
+        if (
+            w.frost_risk_days >= FROST_RISK_DAYS
+            and crop.frost_sensitivity >= FROST_RISK_SENSITIVITY
+        ):
             risks.append(
                 f"{crop.name}: ~{w.frost_risk_days:.1f} dias/ciclo com mínima ≤ 2 °C."
             )
     total_need = sum(c.water_need_mm for c in crops)
-    agua = 0.6 * min(fits, default=1.0) + 0.4 * max(0.0, 1 - total_need / 1400)
+    agua = WATER_FIT_WEIGHT * min(fits, default=1.0) + (1 - WATER_FIT_WEIGHT) * max(
+        0.0, 1 - total_need / YEAR_WATER_MM
+    )
 
     # Soil: rain-weighted cover (erosive rains on bare soil) + straw.
     rain_total = sum(m.rain_mm for m in climate.months) or 1
     erosive_cover = sum(climate.month(m).rain_mm for m in covered) / rain_total
     residue = sum(c.residue_t_ha for c in crops)
-    solo = 0.4 * erosive_cover + 0.3 * len(covered) / 12 + 0.3 * min(1.0, residue / 15)
+    solo = (
+        EROSIVE_COVER_WEIGHT * erosive_cover
+        + COVERED_MONTHS_WEIGHT * len(covered) / 12
+        + STRAW_WEIGHT * min(1.0, residue / FULL_STRAW_T_HA)
+    )
     evidence.append(
         f"Cobertura viva em {len(covered)}/12 meses; "
         f"protege {erosive_cover:.0%} da chuva "
@@ -374,9 +419,9 @@ def assess(
         break_host = max(break_host, summer_crop.heterodera_host)
     pragas = min(
         1.0,
-        0.25 * (len(families) - 1)
-        + (0.4 if suppressor else 0.0)
-        + 0.35 * (1 - break_host),
+        FAMILY_WEIGHT * (len(families) - 1)
+        + (SUPPRESSOR_BONUS if suppressor else 0.0)
+        + BREAK_WEIGHT * (1 - break_host),
     )
 
     def species_host(s: Nematode) -> float:
@@ -433,7 +478,7 @@ def assess(
             f"({parts or 'pousio'})."
         )
     else:
-        renda = min(1.0, sum(c.income for c in crops) / 2.0)
+        renda = min(1.0, sum(c.income for c in crops) / CATALOG_INCOME_FULL)
     forragem = (
         max((c.forage for c in crops), default=0.0)
         if constraints.has_livestock
@@ -451,9 +496,12 @@ def assess(
 
     viability = 1.0
     for w, crop in zip(water, crops, strict=True):
-        viability *= 0.5 + 0.5 * min(1.0, w.ratio + crop.drought_tolerance * 0.2)
-        viability *= 1 - crop.heat_sensitivity * min(1.0, w.heat_stress_days / 30) * 0.4
-        viability *= 1 - crop.frost_sensitivity * min(1.0, w.frost_risk_days / 5) * 0.6
+        fit = min(1.0, w.ratio + crop.drought_tolerance * VIABILITY_DROUGHT_CREDIT)
+        viability *= 0.5 + 0.5 * fit
+        heat = min(1.0, w.heat_stress_days / HEAT_FULL_DAYS)
+        viability *= 1 - crop.heat_sensitivity * heat * HEAT_PENALTY
+        frost = min(1.0, w.frost_risk_days / FROST_FULL_DAYS)
+        viability *= 1 - crop.frost_sensitivity * frost * FROST_PENALTY
 
     weighted = _weighted(scores, priorities)
 
