@@ -127,6 +127,9 @@ sources:
   silva_rbms_2006:
     citation: "SILVA, D. A.; VITORINO, A. C. T.; SOUZA, L. C. F. et al. Culturas antecessoras e adubação nitrogenada na cultura do milho, em sistema plantio direto. Revista Brasileira de Milho e Sorgo, v. 5, n. 1, p. 75-88, 2006. DOI: 10.18512/1980-6477/rbms.v5n1p75-88."
     url: https://rbms.sede.embrapa.br/ojs/article/download/172/pdf_208/5869
+  fietz_cigr_2008:
+    citation: "FIETZ, C. R.; SILVA, C. J.; COMUNELLO, E.; SOUZA, F. R. Water requirement of oilseed radish (Raphanus sativus L.) in Mato Grosso do Sul State, Brazil. In: CIGR International Conference of Agricultural Engineering; Congresso Brasileiro de Engenharia Agrícola, 37., 2008, Foz do Iguaçu. Embrapa Agropecuária Oeste."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/255674/1/31128.pdf
   moura_plants_2024:
     citation: "MOURA, L. M. F.; DA COSTA, A. C.; MÜLLER, C. et al. Morpho-physiological traits and oil quality in drought-tolerant Raphanus sativus L. used for biofuel production. Plants, v. 13, n. 12, 1583, 2024. DOI: 10.3390/plants13121583."
     url: https://www.mdpi.com/2223-7747/13/12/1583
@@ -551,7 +554,7 @@ crops:
     name: Nabo forrageiro
     family: Brassicaceae
     slots: {safrinha: [3, 4, 5, 6]}
-    water_need_mm: 250
+    water_need_mm: 340
     n_supply: 0.1
     n_demand: 0.2
     residue_t_ha: 2
@@ -578,6 +581,8 @@ crops:
         - {source: usda_oilseed_radish_2012, page: 1, stance: apoia, note: "Cresce melhor em clima fresco e úmido, como o outono temperado."}
       frost_sensitivity:
         - {source: usda_oilseed_radish_2012, page: 1, stance: apoia, note: "Só morre com geada abaixo de -7 °C (20 °F)."}
+      water_need_mm:
+        - {source: fietz_cigr_2008, page: 3, stance: apoia, note: "Lisímetro de pesagem em Dourados (MS), semeado em 31 de maio: 108 dias da emergência à maturação, de 2,6 a 4,1 mm/dia, cerca de 340 mm no ciclo sem déficit. Antes 250; ajustado à fonte."}
       drought_tolerance:
         - {source: moura_plants_2024, page: 1, stance: apoia, note: "Em Rio Verde (GO), de julho a outubro, com 33% da capacidade de campo: espécie tolerante à seca, com a tolerância na fase vegetativa; só o grão e o óleo caíram. Antes 0,5; ajustado à fonte."}
       n_supply:
