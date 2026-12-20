@@ -154,6 +154,15 @@ sources:
   cardoso_caupi_clima_2017:
     citation: "CARDOSO, M. J.; BASTOS, E. A.; ANDRADE JÚNIOR, A. S. de. Clima. In: EMBRAPA MEIO-NORTE. Cultivo de feijão-caupi. 2. ed. Teresina: Embrapa Meio-Norte, 2017. (Sistema de Produção, 2)."
     url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1071686/1/SistemaProducaoCaupiCapituloClima.pdf
+  embrapa_ncs_folder_2023:
+    citation: "EMBRAPA CLIMA TEMPERADO. Nematoide-dos-cistos da soja: medidas de controle. Pelotas: Embrapa Clima Temperado, 2023. Fôlder."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1152487/1/NEMATOIDE-DOS-CISTOS-DA-SOJA-A4-versao-final.pdf
+  schidlowski_uel_2016:
+    citation: "SCHIDLOWSKI, E. N. Desenvolvimento de Heterodera glycines raça 3 em diferentes espécies de crotalária. 2016. Dissertação (Mestrado em Agronomia) - Universidade Estadual de Londrina, Londrina, 2016."
+    url: https://repositorio.uel.br/bitstreams/acc4c305-25bb-4916-bf1e-42257761b6a9/download
+  embrapa_caupi_500p_cap7:
+    citation: "ALCÂNTARA, R. M. C. M. de; CÂMARA, J. A. da S.; NEVES, A. C. das. Adubação orgânica. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 7. (Coleção 500 Perguntas, 500 Respostas)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1077919/1/500P500RFeijaocaupiCap7.pdf
   patterson_1982:
     citation: "PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448."
     url: https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C
@@ -178,6 +187,10 @@ crops:
     heterodera_host: 1.0
     meloidogyne_host: 0.8
     refs:
+      meloidogyne_host:
+        - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Plantas hospedeiras aumentam os nematoides de galhas e os danos à soja seguinte; a Embrapa cita poucas cultivares com resistência (moderada a M. javanica em BRS 284, 511 e 539; BRS 7980 a M. incognita e M. javanica). O valor alto supõe cultivar sem resistência, escolha do projeto."}
+      drought_tolerance:
+        - {source: fao66_2012, page: 40, stance: apoia, note: "O crescimento vegetativo é muito sensível à falta d'água, e o déficit do início da formação de vagens ao enchimento de grãos é o que mais reduz a produção."}
       n_demand:
         - {source: embrapa_soja_sp16_2014, page: 144, stance: apoia, note: "Adubo nitrogenado na semeadura ou em cobertura não aumenta a produtividade e reduz a fixação biológica; no máximo 20 kg/ha de N quando a fórmula com N for mais barata."}
       heat_sensitivity:
@@ -218,6 +231,8 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.6
     refs:
+      n_supply:
+        - {source: ferreira_bol111_2022, page: 18, stance: apoia, note: "As poáceas, família do milho, costumam ter palha com alta relação C/N e podem causar falta de N ao imobilizá-lo na decomposição. A fonte trata das poáceas em geral, não do milho em particular."}
       heat_sensitivity:
         - {source: embrapa_milho_ecofisiologia_2015, page: 14, stance: apoia, note: "No pendoamento e na polinização, estresse hídrico e temperaturas acima de 35 °C podem reduzir drasticamente a produção."}
         - {source: sans_clima_solo_2007, page: 2, stance: apoia, note: "Acima de 33 °C na polinização, a germinação do grão de pólen cai sensivelmente."}
@@ -302,6 +317,8 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.6
     refs:
+      n_supply:
+        - {source: ferreira_bol111_2022, page: 18, stance: apoia, note: "As poáceas, família do milho, costumam ter palha com alta relação C/N e podem causar falta de N ao imobilizá-lo na decomposição. A fonte trata das poáceas em geral, não do milho em particular."}
       heat_sensitivity:
         - {source: embrapa_milho_ecofisiologia_2015, page: 14, stance: apoia, note: "No pendoamento e na polinização, estresse hídrico e temperaturas acima de 35 °C podem reduzir drasticamente a produção."}
         - {source: sans_clima_solo_2007, page: 2, stance: apoia, note: "Acima de 33 °C na polinização, a germinação do grão de pólen cai sensivelmente."}
@@ -478,6 +495,9 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.0
     refs:
+      heterodera_host:
+        - {source: schidlowski_uel_2016, page: 7, stance: apoia, note: "Em casa de vegetação, a C. spectabilis deixou o nematoide de cisto (raça 3) penetrar, mas não completar o ciclo."}
+        - {source: schidlowski_uel_2016, page: 49, stance: diverge, note: "A C. ochroleuca formou fêmeas com ovos, índice de fêmeas de 31,2% do da soja Lee: é hospedeira. Mantido 0 porque o catálogo segue a spectabilis; com cisto no talhão, evitar a ochroleuca."}
       nematode_host:
         - {source: debiasi_2013, page: 2, stance: apoia, note: "C. spectabilis, C. ochroleuca e C. juncea tiveram as menores populações na soja seguinte."}
         - {source: fernandes_2015, page: 1, stance: apoia, note: "C. spectabilis como testemunha resistente: 17,5 espécimes/10 g de raízes."}
@@ -514,9 +534,13 @@ crops:
     forage: 0.2
     nematode_suppressor: false
     nematode_host: 0.6
-    heterodera_host: 0.3
+    heterodera_host: 0.8
     meloidogyne_host: 0.9
     refs:
+      n_supply:
+        - {source: embrapa_caupi_500p_cap7, page: 12, stance: apoia, note: "Usado como adubo verde, produz muita biomassa e aporta até 90 kg/ha de N. No catálogo o caupi é colhido para grão, que leva parte desse N; por isso fica abaixo da crotalária, escolha do projeto."}
+      heterodera_host:
+        - {source: embrapa_ncs_folder_2023, page: 1, stance: apoia, note: "Na ausência da soja, o nematoide de cisto se mantém em hospedeiras como feijão comum e feijão-caupi. A fonte não mede a reprodução; 0,8 é o limite de risco do projeto. Antes 0,3; ajustado à fonte."}
       heat_sensitivity:
         - {source: cardoso_caupi_clima_2017, page: 3, stance: apoia, note: "Florescimento acima de 35 °C aborta flores e reduz significativamente a produtividade, o mesmo limite da soja. Antes 0,3; ajustado à fonte."}
       water_need_mm:
@@ -591,6 +615,8 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.7
     refs:
+      frost_sensitivity:
+        - {source: fao66_2012, page: 78, stance: apoia, note: "As plântulas são bem sensíveis a frio e geada até a sexta folha; antecipar a semeadura aumenta o risco de perder o estande."}
       n_demand:
         - {source: sanzonowicz_rt30_2001, page: 2, stance: apoia, note: "Na safrinha do Cerrado, 30 a 40 kg/ha de N no sulco e 40 a 60 kg/ha em cobertura (70 a 100 kg/ha), perto do milho safrinha. Antes 0,4; ajustado à fonte."}
       heat_sensitivity:
@@ -625,6 +651,8 @@ crops:
     heterodera_host: 0.1
     meloidogyne_host: 0.2
     refs:
+      heterodera_host:
+        - {source: embrapa_ncs_folder_2023, page: 2, stance: apoia, note: "Na lista de más hospedeiras do nematoide de cisto (com aveia, azevém e trigo), indicadas em rotação por dois a três anos."}
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "O nabo-forrageiro contribui para reduzir M. javanica e M. incognita."}
         - {source: lopes_pat_2023, page: 5, stance: diverge, note: "Em casa de vegetação em Botucatu, o nabo IPR 116 multiplicou M. incognita (FR 1,9 a 2,2). Mantido 0,2 porque a Embrapa o indica contra as duas espécies de galha; a reação depende da cultivar."}

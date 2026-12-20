@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-108 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+117 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -11,17 +11,17 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Valor | soja | milho_verao | algodao_1a | milho_safrinha | algodao_2a | sorgo | milheto | crotalaria | feijao_caupi | gergelim | girassol | nabo_forrageiro | braquiaria |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 300 est. | 280 F | 500 F | 400 F | 340 F | 300 est. |
-| N deixado | 0,3 F | 0 est. | 0 est. | 0 est. | 0 est. | 0 F | 0 F | 0,5 F | 0,4 est. | 0 est. | 0 est. | 0,1 F | 0 F |
+| N deixado | 0,3 F | 0 F | 0 est. | 0 F | 0 est. | 0 F | 0 F | 0,5 F | 0,4 F | 0 est. | 0 est. | 0,1 F | 0 F |
 | N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 est. | 0 F | 0,3 F | 0,5 F | 0,2 est. | 0,2 est. |
 | Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
 | Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
-| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 est. | 0,8 F | 0,6 est. | 0,2 F | 0,5 F |
-| Tolera seca | 0,3 est. | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,7 F | 0,9 F |
+| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 est. | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
+| Tolera seca | 0,3 F | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,7 F | 0,9 F |
 | Renda | 1 est. | 0,7 est. | 1 est. | 0,7 est. | 1 est. | 0,45 est. | 0,1 est. | 0,1 est. | 0,5 est. | 0,6 est. | 0,45 est. | 0,05 est. | 0,15 est. |
 | Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 F | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 F |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 F* | 0,9 F* |
-| Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 est. | 0,3 est. | 0 est. | 0 F | 0,1 est. | 0 F |
-| Galhas (Meloidogyne) | 0,8 est. | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 est. | 0,2 F* | 0,1 F |
+| Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F* | 0,8 F | 0 est. | 0 F | 0,1 F | 0 F |
+| Galhas (Meloidogyne) | 0,8 F | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 est. | 0,2 F* | 0,1 F |
 
 ## O que cada fonte sustenta
 
@@ -35,12 +35,15 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Sensível a calor = 0,4: Ótimo entre 20 e 30 °C; a 35 °C há aborto de flores e de vagens recém-formadas. [fao66_2012, p. 41 do PDF]
 - Sensível a calor = 0,4: Acima de 40 °C o crescimento cai, a floração sofre distúrbios e a planta retém menos vagens, pior com déficit hídrico. [embrapa_soja_sp16_2014, p. 13 do PDF]
 - Sensível a geada = 0,8: Muito sensível à geada na emergência e no enchimento de grãos. [fao66_2012, p. 40 do PDF]
+- Tolera seca = 0,3: O crescimento vegetativo é muito sensível à falta d'água, e o déficit do início da formação de vagens ao enchimento de grãos é o que mais reduz a produção. [fao66_2012, p. 40 do PDF]
 - Pratylenchus = 1: Cultivo sucessivo de soja suscetível explica a alta frequência do nematoide no Cerrado. [asmus_2016, p. 9 do PDF]
 - Cisto (Heterodera) = 1: O NCS parasita as raízes da soja; controle por rotação com não hospedeiras e cultivar resistente. [embrapa_ct202_2024, p. 2 do PDF]
+- Galhas (Meloidogyne) = 0,8: Plantas hospedeiras aumentam os nematoides de galhas e os danos à soja seguinte; a Embrapa cita poucas cultivares com resistência (moderada a M. javanica em BRS 284, 511 e 539; BRS 7980 a M. incognita e M. javanica). O valor alto supõe cultivar sem resistência, escolha do projeto. [embrapa_ct202_2024, p. 6 do PDF]
 
 ### Milho verão (`milho_verao`)
 
 - Água no ciclo (mm) = 600: ET sazonal do milho bem irrigado de menos de 500 a mais de 800 mm; típico 650 mm (clima temperado). [fao66_2012, p. 29 do PDF]
+- N deixado = 0: As poáceas, família do milho, costumam ter palha com alta relação C/N e podem causar falta de N ao imobilizá-lo na decomposição. A fonte trata das poáceas em geral, não do milho em particular. [ferreira_bol111_2022, p. 18 do PDF]
 - N exigido = 0,7: Extrai 167 a 217 kg de N/ha para 8 a 10 t/ha de grãos, a maior demanda de N entre as culturas do catálogo. [coelho_circ111_2008, p. 2 do PDF]
 - N exigido = 0,7: Absorveu 185 kg/ha de N para 9,2 t/ha de grãos: 138 kg exportados nos grãos e 47 kg na palhada. [coelho_circ78_2006, p. 2 do PDF]
 - Palha (t/ha) = 8: Palhada de milho com 7,65 t/ha de matéria seca após a colheita dos grãos. [coelho_circ111_2008, p. 2 do PDF]
@@ -69,6 +72,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Milho safrinha (`milho_safrinha`)
 
 - Água no ciclo (mm) = 450: ET sazonal do milho de menos de 500 a mais de 800 mm; a safrinha fica na ponta de baixo por ciclo mais curto. [fao66_2012, p. 29 do PDF]
+- N deixado = 0: As poáceas, família do milho, costumam ter palha com alta relação C/N e podem causar falta de N ao imobilizá-lo na decomposição. A fonte trata das poáceas em geral, não do milho em particular. [ferreira_bol111_2022, p. 18 do PDF]
 - N exigido = 0,6: Extrai 77 a 100 kg de N/ha para 4 a 6 t/ha de grãos, a faixa da safrinha, contra 167 a 217 kg para 8 a 10 t/ha. [coelho_circ111_2008, p. 2 do PDF]
 - Palha (t/ha) = 6: Exemplo de cálculo com 7,0 t/ha de palhada para 7,1 t/ha de grãos: a palha acompanha a produtividade, menor na safrinha. [coelho_circ78_2006, p. 5 do PDF]
 - Sensível a calor = 0,5: No pendoamento e na polinização, estresse hídrico e temperaturas acima de 35 °C podem reduzir drasticamente a produção. [embrapa_milho_ecofisiologia_2015, p. 14 do PDF]
@@ -137,17 +141,21 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Pratylenchus = 0: C. spectabilis, C. ochroleuca e C. juncea tiveram as menores populações na soja seguinte. [debiasi_2013, p. 2 do PDF]
 - Pratylenchus = 0: C. spectabilis como testemunha resistente: 17,5 espécimes/10 g de raízes. [fernandes_2015, p. 1 do PDF]
 - Pratylenchus = 0: A rotação da soja com crotalária deu a maior redução do nematoide. [asmus_2016, p. 7 do PDF]
+- Cisto (Heterodera) = 0: Em casa de vegetação, a C. spectabilis deixou o nematoide de cisto (raça 3) penetrar, mas não completar o ciclo. [schidlowski_uel_2016, p. 7 do PDF]
+- Cisto (Heterodera) = 0 **(diverge)**: A C. ochroleuca formou fêmeas com ovos, índice de fêmeas de 31,2% do da soja Lee: é hospedeira. Mantido 0 porque o catálogo segue a spectabilis; com cisto no talhão, evitar a ochroleuca. [schidlowski_uel_2016, p. 49 do PDF]
 - Galhas (Meloidogyne) = 0: Crotalaria spectabilis contribui para reduzir M. javanica e M. incognita. [embrapa_ct202_2024, p. 6 do PDF]
 
 ### Feijão-caupi (`feijao_caupi`)
 
 - Água no ciclo (mm) = 280: Consumo de 250 a 400 mm por ciclo, conforme cultivar, solo e clima. [embrapa_caupi_irrigacao, p. 2 do PDF]
+- N deixado = 0,4: Usado como adubo verde, produz muita biomassa e aporta até 90 kg/ha de N. No catálogo o caupi é colhido para grão, que leva parte desse N; por isso fica abaixo da crotalária, escolha do projeto. [embrapa_caupi_500p_cap7, p. 12 do PDF]
 - N exigido = 0: Com as bactérias adequadas fixa de 50 a 80 kg/ha de N e dispensa a adubação nitrogenada. [santos_manejo_n_ro, p. 5 do PDF]
 - N exigido = 0: No plantio direto no Amazonas, a inoculação sem N rendeu o mesmo que a ureia na semeadura e em cobertura. [muniz_ct87_2022, p. 6 do PDF]
 - Sensível a calor = 0,4: Florescimento acima de 35 °C aborta flores e reduz significativamente a produtividade, o mesmo limite da soja. Antes 0,3; ajustado à fonte. [cardoso_caupi_clima_2017, p. 3 do PDF]
 - Tolera seca = 0,7: Considerado tolerante à seca, mas o déficit no florescimento e no enchimento de vagens causa perdas severas. [embrapa_caupi_irrigacao, p. 2 do PDF]
 - Pratylenchus = 0,6: O nematoide-das-lesões está entre os que causam perdas no caupi, atrás das galhas. [embrapa_caupi_500p_cap16, p. 7 do PDF]
 - Pratylenchus = 0,6: Plantas infestadas pelo nematoide-das-lesões crescem menos e produzem pouco. [embrapa_caupi_500p_cap16, p. 8 do PDF]
+- Cisto (Heterodera) = 0,8: Na ausência da soja, o nematoide de cisto se mantém em hospedeiras como feijão comum e feijão-caupi. A fonte não mede a reprodução; 0,8 é o limite de risco do projeto. Antes 0,3; ajustado à fonte. [embrapa_ncs_folder_2023, p. 1 do PDF]
 - Galhas (Meloidogyne) = 0,9: Os nematoides-das-galhas são os mais importantes para o feijão-caupi no Brasil. [embrapa_caupi_500p_cap16, p. 7 do PDF]
 
 ### Gergelim (`gergelim`)
@@ -167,6 +175,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Água no ciclo (mm) = 400: ET abaixo de 450 mm em cultivares de ciclo curto; típico de 500 a 650 mm. [fao66_2012, p. 79 do PDF]
 - N exigido = 0,5: Na safrinha do Cerrado, 30 a 40 kg/ha de N no sulco e 40 a 60 kg/ha em cobertura (70 a 100 kg/ha), perto do milho safrinha. Antes 0,4; ajustado à fonte. [sanzonowicz_rt30_2001, p. 2 do PDF]
 - Sensível a calor = 0,3: Temperatura ótima de 28 °C e máxima de 40 °C para o desenvolvimento. [fao66_2012, p. 78 do PDF]
+- Sensível a geada = 0,6: As plântulas são bem sensíveis a frio e geada até a sexta folha; antecipar a semeadura aumenta o risco de perder o estande. [fao66_2012, p. 78 do PDF]
 - Tolera seca = 0,6: Tido como tolerante à seca pela capacidade de extrair água do subsolo. [fao66_2012, p. 79 do PDF]
 - Pratylenchus = 0,5: Girassol está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
@@ -181,6 +190,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Tolera seca = 0,7: Em Rio Verde (GO), de julho a outubro, com 33% da capacidade de campo: os autores a classificam como tolerante à seca, com a tolerância na fase vegetativa; o enchimento de grãos foi a fase mais sensível, com menos grão e óleo. Antes 0,5; ajustado à fonte. [moura_plants_2024, p. 1 do PDF]
 - Pratylenchus = 0,3: Em sucessão à soja, o nabo reduziu em 46,9% a população de P. brachyurus. [tavares_silva_2017, p. 2 do PDF]
 - Pratylenchus = 0,3 **(diverge)**: O nabo IPR 116 teve FR de 1,0 e 1,5 para P. brachyurus, o limite de suscetível. Mantido 0,3: o FR é baixo perto do da soja, e a sucessão de campo reduziu o nematoide. [lopes_pat_2023, p. 6 do PDF]
+- Cisto (Heterodera) = 0,1: Na lista de más hospedeiras do nematoide de cisto (com aveia, azevém e trigo), indicadas em rotação por dois a três anos. [embrapa_ncs_folder_2023, p. 2 do PDF]
 - Galhas (Meloidogyne) = 0,2: O nabo-forrageiro contribui para reduzir M. javanica e M. incognita. [embrapa_ct202_2024, p. 6 do PDF]
 - Galhas (Meloidogyne) = 0,2 **(diverge)**: Em casa de vegetação em Botucatu, o nabo IPR 116 multiplicou M. incognita (FR 1,9 a 2,2). Mantido 0,2 porque a Embrapa o indica contra as duas espécies de galha; a reação depende da cultivar. [lopes_pat_2023, p. 5 do PDF]
 
@@ -239,4 +249,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `ferreira_bol111_2022`: FERREIRA, A. C. de B.; BORIN, A. L. D. C.; LAMAS, F. M.; SOFIATTI, V. Acúmulo de nutrientes por plantas de cobertura no sistema plantio direto com rotação soja-algodão. Campina Grande: Embrapa Algodão, 2022. (Boletim de Pesquisa e Desenvolvimento, 111). Ensaio em Goiás. <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1147684/1/BOL111-24-10-2022.pdf>
 - `ferreira_ct377_2016`: FERREIRA, A. C. de B.; BOGIANI, J. C.; SOFIATTI, V.; LAMAS, F. M. Sistemas de cultivo de plantas de cobertura para a semeadura direta do algodoeiro. Campina Grande: Embrapa Algodão, 2016. (Comunicado Técnico, 377). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1066067/1/Sistemasdecultivodeplantasdecobertura.pdf>
 - `cardoso_caupi_clima_2017`: CARDOSO, M. J.; BASTOS, E. A.; ANDRADE JÚNIOR, A. S. de. Clima. In: EMBRAPA MEIO-NORTE. Cultivo de feijão-caupi. 2. ed. Teresina: Embrapa Meio-Norte, 2017. (Sistema de Produção, 2). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1071686/1/SistemaProducaoCaupiCapituloClima.pdf>
+- `embrapa_ncs_folder_2023`: EMBRAPA CLIMA TEMPERADO. Nematoide-dos-cistos da soja: medidas de controle. Pelotas: Embrapa Clima Temperado, 2023. Fôlder. <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1152487/1/NEMATOIDE-DOS-CISTOS-DA-SOJA-A4-versao-final.pdf>
+- `schidlowski_uel_2016`: SCHIDLOWSKI, E. N. Desenvolvimento de Heterodera glycines raça 3 em diferentes espécies de crotalária. 2016. Dissertação (Mestrado em Agronomia) - Universidade Estadual de Londrina, Londrina, 2016. <https://repositorio.uel.br/bitstreams/acc4c305-25bb-4916-bf1e-42257761b6a9/download>
+- `embrapa_caupi_500p_cap7`: ALCÂNTARA, R. M. C. M. de; CÂMARA, J. A. da S.; NEVES, A. C. das. Adubação orgânica. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 7. (Coleção 500 Perguntas, 500 Respostas). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1077919/1/500P500RFeijaocaupiCap7.pdf>
 - `patterson_1982`: PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448. <https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C>
