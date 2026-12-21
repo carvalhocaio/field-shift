@@ -2,7 +2,8 @@
 
 ## Versões cobertas
 
-O Field Shift ainda não tem versões publicadas: só a branch `main` recebe correções de segurança.
+As correções de segurança entram na branch `main` e saem na versão seguinte. Versões já publicadas, como a
+`v0.1.0`, não recebem correção à parte: atualize para a mais recente.
 
 ## Como reportar uma vulnerabilidade
 

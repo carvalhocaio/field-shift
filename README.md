@@ -813,7 +813,6 @@ no histórico de avaliações; aqui fica só o que falta.
 - [ ] Ligar no GitHub a denúncia de conteúdo aos mantenedores, para onde o
   [código de conduta](CODE_OF_CONDUCT.md) aponta
 - [ ] Proteger a `main`: pull request com o CI verde para quem colabora
-- [ ] Tópicos do repositório e a primeira versão (`v0.1.0`), com notas
 - [ ] Resumo do README em inglês, para quem não lê português
 
 **3. Produto**
