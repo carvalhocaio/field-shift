@@ -861,7 +861,8 @@ que ficaram abertos dependem de algo de fora do projeto e estão marcados como a
 Contribuições são bem-vindas, de código e de conhecimento agronômico. Uma fonte publicada para um valor do
 catálogo, ou a revisão de um agrônomo, vale tanto quanto uma correção de código. O
 [CONTRIBUTING.md](CONTRIBUTING.md) explica como preparar o ambiente, as regras para uma fonte entrar no catálogo e
-o que um pull request precisa passar. Para uma fonte ou um erro, há modelos de issue.
+o que um pull request precisa passar. Para uma fonte ou um erro, há modelos de issue. Uma falha de segurança, como
+um segredo que vaza, não vai numa issue pública: o [SECURITY.md](SECURITY.md) diz como reportar.
 
 ## Licença
 

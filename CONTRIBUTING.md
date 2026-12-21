@@ -15,6 +15,9 @@ O produto precisa ser confiável. Por isso as regras abaixo são mais rígidas p
 - Para uma fonte ou correção do catálogo, use o modelo de issue **Fonte ou correção do catálogo**. Ele pede o que
   é preciso para conferir.
 - Para um erro, use o modelo **Erro**. Diga o talhão (ou as coordenadas) e o que esperava ver.
+- Para uma falha de segurança, não abra issue: siga o [SECURITY.md](SECURITY.md).
+- As PRs do Dependabot passam pelo CI. A que muda o `google-adk` só entra depois de `make eval`, porque o ADK
+  muda o comportamento do agente sem quebrar os testes.
 
 ## Preparando o ambiente
 

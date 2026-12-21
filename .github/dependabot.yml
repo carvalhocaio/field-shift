@@ -1,0 +1,54 @@
+# Atualizações de dependências pelo Dependabot.
+#
+# Cada PR passa pelo CI (lint e testes offline). O CI não roda as avaliações
+# com o Gemini: uma PR que muda o google-adk só entra depois de `make eval`,
+# porque o ADK muda o comportamento do agente sem quebrar os testes.
+#
+# cooldown: uma versão nova só é proposta 7 dias depois de publicada, o que
+# dá tempo de uma versão comprometida ser retirada antes de chegar aqui. Não
+# vale para atualizações de segurança, que chegam na hora.
+
+version: 2
+updates:
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build(deps)"
+    groups:
+      # Correções e versões menores numa PR só; versões maiores, uma por pacote.
+      python:
+        applies-to: version-updates
+        patterns: ["*"]
+        exclude-patterns: ["google-adk"]
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "ci(deps)"
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns: ["*"]
+
+  # A imagem do uv no Dockerfile. O Python fica na versão de .python-version:
+  # trocar de 3.12 para outra é decisão do projeto, não do Dependabot.
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: "build(deps)"
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
