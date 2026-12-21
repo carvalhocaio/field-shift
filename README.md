@@ -793,68 +793,36 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 
 ## Roadmap
 
-O MVP responde à pergunta do desafio para um ponto no Cerrado. As cinco fases abaixo estão fechadas; os dois itens
-que ficaram abertos dependem de algo de fora do projeto e estão marcados como adiados.
+O MVP responde à pergunta do desafio para um ponto no Cerrado. O que já foi feito está descrito nas seções acima e
+no histórico de avaliações; aqui fica só o que falta.
 
-**1. Confiabilidade**
-- [x] Casos de avaliação com `adk eval`: perfil extraído (determinístico) e relatório (rubricas)
-- [x] Medir a variação entre rodadas (`make eval-variacao`) e registrar a taxa de aprovação por rubrica
-- [x] CI no GitHub Actions com lint e testes offline
-- [x] Pedido incompleto: o intake pergunta o que falta
-- [x] Casos de borda: hemisfério norte, inverno chuvoso fora do Cerrado, cultura fora do catálogo, talhão menor que um pixel
-
-**2. Conversa**
-- [x] Intake em vários turnos, que pergunta o que faltar (local, rotação atual, objetivos) antes de buscar dados
-- [x] Ajuste de prioridades na mesma sessão, reaproveitando os dados já coletados
-- [x] Sessão persistente para retomar a conversa em outro dia (`make retomar`, `make sessoes`)
-- [x] Mapa para o produtor desenhar o talhão em vez de digitar coordenadas (`make mapa`)
-- [x] Página `/references` com as regras, os valores e as fontes que o agente usa, gerada do próprio código
-
-**3. Mais dados da NASA**
-- [x] GPM IMERG (chuva mensal, ~10 km) via OPeNDAP, com conta Earthdata
-- [x] SMAP (umidade do solo observada) para medir a reserva de água que sobra para a safrinha
-- [x] IMERG diário para o início das chuvas e os veranicos, pela API de séries do Giovanni
-- [x] GRACE-FO para a tendência de água subterrânea, como contexto para irrigação (pelo GLDAS, que o assimila)
-- [x] Contorno do talhão no lugar de um ponto: média dos pixels de NDVI de 250 m dentro do polígono
-- [x] HLS (Landsat + Sentinel-2, 30 m) para talhões pequenos e para ver manchas dentro do talhão
-
-**4. Agronomia**
-- [x] Análise de solo e laudo nematológico informados pelo produtor
-- [x] Fonte de cada valor no catálogo, com estimativas marcadas (`make catalogo-fontes`)
-- [x] Fontes para palha, nitrogênio e sensibilidades (Embrapa Cerrados, Embrapa Milho e Sorgo, FAO 66): 60 de 156 valores
-- [x] Divergências resolvidas pela fonte publicada, sem revisão por agrônomo (onze valores e o cisto na soja de verão)
-- [x] Fontes para feijão-caupi, gergelim e milheto (Embrapa Meio-Norte, Embrapa Algodão, Embrapa Milho e Sorgo, PAB 2026): 75 de 156 valores
-- [x] Fontes para a seca da crotalária, para nematoides, seca e forragem da braquiária e para o nitrogênio do caupi e do gergelim: 82 de 156 valores
-- [x] Fontes para o calor e a geada da braquiária e para o nematoide das lesões no nabo forrageiro: 85 de 156 valores
-- [x] Fontes para calor, geada e nitrogênio do nabo forrageiro e para calor e geada da crotalária: 90 de 156 valores
-- [x] Fonte para a seca do nabo forrageiro (Moura et al., Plants 2024): 91 de 156 valores
-- [x] Fonte para a água no ciclo do nabo forrageiro (Fietz et al., Embrapa Agropecuária Oeste 2008): 92 de 156 valores
-- [x] Fontes para o calor de todas as culturas, o nitrogênio de soja, algodão, girassol e gramíneas e a palha do
-  algodão: 108 de 156 valores
-- [x] Fontes para a seca da soja, a geada do girassol, os nematoides de cisto e de galhas e o nitrogênio deixado
-  pelo milho e pelo caupi: 117 de 156 valores
-- [x] Custo do gergelim pela Embrapa Amazônia Oriental (Paragominas, 2023), de R$ 1.500 para R$ 1.880 por hectare,
-  e produtividade conferida com a CONAB; caupi e plantas de cobertura seguem estimados
-- [x] Fim do índice de renda do catálogo (sem margem, a renda não entra na nota) e fontes para a forragem de milho,
-  sorgo, girassol, caupi e crotalária: 123 de 143 valores
-- [x] Fontes para as galhas no girassol, o nitrogênio exigido pela crotalária e o deixado pelo girassol: 126 de 143
-  valores
+**1. Veracidade dos dados**
+- [ ] Fontes para os 17 valores do catálogo ainda estimados: forragem de soja, algodão de 1ª e de 2ª safra,
+  gergelim e nabo forrageiro; nitrogênio deixado pelo algodão de 1ª e de 2ª safra e pelo gergelim; nitrogênio
+  exigido pelo nabo forrageiro e pela braquiária; palha de caupi, gergelim e girassol; água no ciclo da
+  crotalária e da braquiária; geada no caupi; nematoide de cisto no gergelim
+- [ ] Fontes para as 6 estimativas econômicas: produtividade e custo do feijão-caupi; custo de milheto, crotalária,
+  nabo forrageiro e braquiária
+- [ ] Revisão por um agrônomo: onde há fonte, vale a fonte, mas nenhum valor passou por um
 - [ ] Adiado: fontes da Fundação MT. O ensaio de Rondonópolis saiu na Nematropica, que recusa o acesso automático,
   e a notícia no site da fundação saiu do ar; entra quando houver o PDF
-- [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)
-- [x] Calendário derivado da climatologia: janelas deslocadas pelo início médio das chuvas e hemisfério norte tropical
-- [x] Preços e custos reais no lugar do índice relativo de renda: custos da CONAB, preços do IBGE ou do produtor (`make economia`)
-- [x] Série semanal de preços da CONAB por estado (52 semanas, com a pior e a melhor semana)
-- [x] Preço por município: a média da CONAB no estado levada ao município pela diferença do IBGE (Produção Agrícola Municipal)
 
-**5. Produto**
-- [x] Interface própria com o mapa e a conversa na mesma página, sem copiar e colar (`make mapa`)
-- [x] Deploy no Cloud Run, privado, com as chaves no Secret Manager (`make deploy`, `make nuvem`). Os recursos foram
-  removidos em dezembro de 2026, enquanto o projeto muda de nome; `make deploy` recria tudo
-- [x] Perguntas sobre o relatório respondidas direto; o relatório completo só quando o produtor pede
+**2. Projeto aberto**
+- [ ] Ligar no GitHub o relato privado de vulnerabilidades, para onde o [SECURITY.md](SECURITY.md) aponta, a
+  varredura de segredos com bloqueio no push e as atualizações de segurança do Dependabot
+- [ ] Proteger a `main`: pull request com o CI verde para quem colabora
+- [ ] Código de conduta
+- [ ] Tópicos do repositório e a primeira versão (`v0.1.0`), com notas
+- [ ] Resumo do README em inglês, para quem não lê português
+
+**3. Produto**
+- [ ] Novo nome do projeto
+- [ ] Deploy de novo depois da troca de nome: os recursos do Cloud Run foram removidos em dezembro de 2026, e
+  `make deploy` recria tudo
 - [ ] Adiado: conversas guardadas fora da instância para sobreviverem quando ela desliga. Pelo custo, Cloud SQL
-  fica ligado o mês todo (cerca de US$ 12 a 20 em São Paulo), e o Agent Engine Sessions cobra por uso;
-  volta junto com o deploy, depois da troca de nome do projeto
+  fica ligado o mês todo (cerca de US$ 12 a 20 em São Paulo), e o Agent Engine Sessions cobra por uso; volta
+  junto com o deploy
+- [ ] Login, por último
 
 ## Contribuindo
 
