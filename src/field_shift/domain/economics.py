@@ -2,7 +2,10 @@
 
 Margin = expected yield * price - variable cost, per crop and season:
 
-- yield and variable cost: the CONAB cost panel nearest the field;
+- only inside Brazil (IBGE's outline, brazil_outline.json): CONAB costs and
+  CONAB and IBGE prices are Brazil's, so a field abroad gets no margin;
+- yield and variable cost: the crop's CONAB cost panel nearest the field,
+  if within MAX_PANEL_KM;
 - price: the farmer's own, when given; otherwise the price received in the
   state of the nearest panel: CONAB's weekly series averaged over 52 weeks,
   with its low and high weeks, or, for crops CONAB does not quote, IBGE PAM
@@ -19,6 +22,7 @@ the lint yield of CONAB's sheets); only the IBGE fallback prices seed cotton,
 paired with IBGE's own seed-cotton yield.
 """
 
+import json
 import math
 from datetime import date
 from functools import lru_cache
@@ -46,8 +50,8 @@ The groups are named as IBGE PAM's products in municipal_prices.yaml."""
 COTTON = "algodao"
 ARROBA_KG = 15.0
 MAX_PANEL_KM = 1500.0
-"""Farther than this from every CONAB panel (outside Brazil's grain belts), the
-margin is not computed and income is left out of the score."""
+"""A crop whose nearest CONAB panel is farther than this gets no margin; when
+every panel is, no crop does and income is left out of the score."""
 FAR_PANEL_KM = 400.0
 """A cost panel farther than this is named as a data gap."""
 MUNICIPAL_KM = 40.0
@@ -101,6 +105,24 @@ def load_table() -> dict:
     return yaml.safe_load(
         files("field_shift.domain").joinpath("economics.yaml").read_text()
     )
+
+
+@lru_cache
+def _brazil_rings() -> list[list[list[float]]]:
+    raw = files("field_shift.domain").joinpath("brazil_outline.json")
+    return json.loads(raw.read_text())["rings"]
+
+
+def in_brazil(latitude: float, longitude: float) -> bool:
+    """Whether the point is inside IBGE's outline of Brazil (even-odd rule)."""
+    inside = False
+    for ring in _brazil_rings():
+        for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1], strict=True):
+            if (y1 > latitude) != (y2 > latitude) and longitude < x1 + (
+                latitude - y1
+            ) * (x2 - x1) / (y2 - y1):
+                inside = not inside
+    return inside
 
 
 @lru_cache
@@ -174,7 +196,9 @@ def _per_kg(price: FarmerPrice) -> float | None:
 def crop_economics(
     latitude: float, longitude: float, farmer_prices: list[FarmerPrice] = ()
 ) -> dict[str, CropEconomics]:
-    """Margin per catalog crop; empty when the field is far from every panel."""
+    """Margin per catalog crop; empty outside Brazil or far from every panel."""
+    if not in_brazil(latitude, longitude):
+        return {}
     table, estimates, catalog = load_table(), load_estimates(), load_catalog()
     here = (latitude, longitude)
     panels = {
@@ -198,6 +222,8 @@ def crop_economics(
         if sheets:
             pid = min(sheets, key=lambda p: panels[p][1])
             panel, km = panels[pid]
+            if km > MAX_PANEL_KM:
+                continue  # no sheet of this crop anywhere near
             sheet = sheets[pid]
             yield_kg, cost = sheet["yield_kg_ha"], sheet["variable_cost_r_ha"]
             cost_source = (

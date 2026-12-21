@@ -388,9 +388,8 @@ def calendar_warning(climate: ClimateSummary) -> str | None:
         return (
             "O ponto fica no hemisfério norte, onde as estações são invertidas: as "
             "janelas de plantio do catálogo, que é do Cerrado, foram deslocadas em "
-            "6 meses pelo início das chuvas, mas as cultivares, os nematoides e a "
-            "renda do catálogo continuam sendo os do Brasil. Use a comparação com "
-            "cautela."
+            "6 meses pelo início das chuvas, mas as cultivares e os nematoides do "
+            "catálogo continuam sendo os do Brasil. Use a comparação com cautela."
         )
     driest = dry_season(climate)
     months = f"{MONTH_NAMES[driest[0] - 1]} a {MONTH_NAMES[driest[-1] - 1]}"

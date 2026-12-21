@@ -2,9 +2,11 @@ import pytest
 
 from field_shift.domain.crops import load_catalog
 from field_shift.domain.economics import (
+    MAX_PANEL_KM,
     PRICE_GROUP,
     FarmerPrice,
     crop_economics,
+    in_brazil,
     load_estimate_sources,
     load_estimates,
     load_municipal,
@@ -113,6 +115,29 @@ def test_cotton_priced_per_arroba_uses_the_conab_lint_yield():
 
 def test_a_field_far_from_every_panel_has_no_margin():
     assert crop_economics(40.0, -100.0) == {}
+
+
+def test_a_field_abroad_has_no_margin_even_near_a_panel():
+    # Bolivia, 360 km from Campo Novo do Parecis; Pedro Juan Caballero, across
+    # the street from Ponta Porã, which keeps its margin.
+    assert crop_economics(-17.5, -61.0) == {}
+    assert crop_economics(-22.547, -55.74) == {}
+    assert crop_economics(-22.5296, -55.7203)
+
+
+def test_outline_puts_twin_border_towns_on_their_side():
+    assert in_brazil(-30.8908, -55.5328)  # Santana do Livramento
+    assert not in_brazil(-30.9053, -55.5508)  # Rivera
+    assert in_brazil(-25.5163, -54.5854)  # Foz do Iguaçu
+    assert not in_brazil(-25.5097, -54.6111)  # Ciudad del Este
+
+
+def test_a_crop_whose_nearest_panel_is_too_far_has_no_margin():
+    roraima = crop_economics(2.82, -60.67)  # soy's nearest panel: 1.814 km
+    assert "soja" not in roraima
+    assert all(
+        e.panel_km is None or e.panel_km <= MAX_PANEL_KM for e in roraima.values()
+    )
 
 
 def test_cotton_from_conab_is_lint_against_the_lint_yield():

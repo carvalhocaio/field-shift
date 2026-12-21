@@ -258,10 +258,13 @@ def _income() -> str:
         "custo variável "
         "(semente, adubo, defensivos, operações). Custos fixos, como máquinas e "
         "terra, ficam de fora: não mudam com a rotação escolhida.",
+        "<b>Só no Brasil</b>: custos e preços são da CONAB e do IBGE, então um "
+        "talhão fora do contorno do país (IBGE, malha territorial de qualidade "
+        "máxima) fica sem margem, e a renda não entra na nota.",
         "<b>Produtividade e custo</b>: os da planilha da CONAB do painel mais "
-        "próximo do talhão. Um painel a mais de "
+        "próximo do talhão que tem a cultura. Um painel a mais de "
         f"{num(economics.FAR_PANEL_KM)} km é apontado como lacuna; a mais de "
-        f"{num(economics.MAX_PANEL_KM)} km a margem não é calculada. As culturas "
+        f"{num(economics.MAX_PANEL_KM)} km a cultura fica sem margem. As culturas "
         "sem planilha da CONAB (plantas de cobertura, gergelim, caupi) usam os "
         "números da tabela abaixo; os sem fonte são estimativas do projeto, "
         "marcadas no relatório.",

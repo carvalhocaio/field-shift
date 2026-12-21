@@ -1,4 +1,4 @@
-.PHONY: mapa deploy nuvem retomar sessoes help sync test lint format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes economia clean
+.PHONY: mapa deploy nuvem retomar sessoes help sync test lint format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes economia fronteira clean
 
 help: ## Lists all available Makefile commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -63,6 +63,9 @@ catalogo-fontes: ## Rewrites docs/catalogo-fontes.md (which catalog values have 
 
 economia: ## Rebuilds domain/economics.yaml and municipal_prices.yaml from CONAB and IBGE
 	uv run --group dados python -m field_shift.data.economics_build
+
+fronteira: ## Rebuilds domain/brazil_outline.json, Brazil's border, from IBGE
+	uv run python -m field_shift.data.brazil_build
 
 clean: ## Cleans caches
 	rm -rf .ruff_cache .pytest_cache

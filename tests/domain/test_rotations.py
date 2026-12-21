@@ -15,6 +15,7 @@ from field_shift.domain.rotations import (
     best_two_year_plans,
     compare,
     conflict,
+    income_gaps,
     looks_like_cropland,
 )
 from field_shift.domain.vegetation import VegetationSummary
@@ -394,3 +395,8 @@ async def test_a_late_rainy_season_moves_every_crop_window(
     assert any("atrasadas em 1 mês" in g for g in result.data_gaps)
     plain = compare(CURRENT, demo_climate, demo_vegetation, Priorities(), Constraints())
     assert not any("Janelas de plantio" in g for g in plain.data_gaps)
+
+
+def test_a_field_abroad_says_why_income_is_not_scored():
+    gaps = income_gaps([], priced=False, abroad=True)
+    assert gaps[0].startswith("Renda não avaliada: o talhão fica fora do Brasil")

@@ -27,7 +27,7 @@ from field_shift.domain.crops import (
     load_catalog,
     regional_rules,
 )
-from field_shift.domain.economics import FAR_PANEL_KM, CropEconomics
+from field_shift.domain.economics import FAR_PANEL_KM, CropEconomics, in_brazil
 from field_shift.domain.lab import (
     LOW_BASE_SATURATION_PCT,
     NEMATODE_NAMES,
@@ -897,7 +897,13 @@ def compare(
         for cid in system.crop_ids()
     }
     used = [e for cid, e in (economics or {}).items() if cid in compared_crops]
-    gaps.extend(income_gaps(used, priced=current_assessment.margin_r_ha is not None))
+    gaps.extend(
+        income_gaps(
+            used,
+            priced=current_assessment.margin_r_ha is not None,
+            abroad=not in_brazil(climate.latitude, climate.longitude),
+        )
+    )
 
     return Comparison(
         current=current_assessment,
@@ -911,8 +917,16 @@ def compare(
     )
 
 
-def income_gaps(used: Sequence[CropEconomics], priced: bool) -> list[str]:
+def income_gaps(
+    used: Sequence[CropEconomics], priced: bool, abroad: bool = False
+) -> list[str]:
     """What the reader should know about the income numbers."""
+    if abroad:
+        return [
+            "Renda não avaliada: o talhão fica fora do Brasil, e os custos da "
+            "CONAB e os preços da CONAB e do IBGE são do Brasil; sem margem, a "
+            "nota total conta só os outros objetivos."
+        ]
     if not priced:
         return [
             "Renda não avaliada: sem custo da CONAB perto do talhão ou sem preço "
