@@ -4,6 +4,8 @@
 
 **Um agente que compara rotações de culturas usando dados de satélite e clima da NASA.**
 
+*In English: [short summary](README.en.md).*
+
 Exploração do desafio [*Field Shift: Adapting Farms with NASA Data*](https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/)
 (NASA Space Apps Challenge 2026), refeito fora da competição como um workflow de agentes com o
 [Google Agent Development Kit (ADK)](https://github.com/google/adk-python).
@@ -813,7 +815,6 @@ no histórico de avaliações; aqui fica só o que falta.
 - [ ] Ligar no GitHub a denúncia de conteúdo aos mantenedores, para onde o
   [código de conduta](CODE_OF_CONDUCT.md) aponta
 - [ ] Proteger a `main`: pull request com o CI verde para quem colabora
-- [ ] Resumo do README em inglês, para quem não lê português
 
 **3. Produto**
 - [ ] Novo nome do projeto
