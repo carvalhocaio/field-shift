@@ -42,7 +42,7 @@
   * Água: Crotalária consome 300,0 mm para 717,0 mm disponíveis (chuva mais 91,0 mm de reserva do solo; razão 2,39).
   * Solo: Cobertura viva em 9 dos 12 meses; protege 96% da chuva anual; palha estimada em 7 t/ha. Meses sem cultura viva: 7, 8 e 9.
   * Pragas: Hospedabilidade a *Pratylenchus brachyurus* de 0,0 (planta não hospedeira/supressora).
-  * Renda: Margem de referência de R$ 2.151,00/ha/ano (Soja R$ 2.801,00/ha; Crotalária R$ -650,00/ha de custo variável estimado).
+  * Renda: Margem de referência de R$ 2.241,00/ha/ano (Soja R$ 2.801,00/ha; Crotalária R$ -560,00/ha de custo variável estimado).
   * Comparativo (*versus* atual): Ganho em pragas (+0,43), nitrogênio (+0,55) e água (+0,05), elevando a nota total para 0,638 (+0,031); em contrapartida, apresenta perda substancial em renda (-0,53, o que equivale a uma perda de R$ 2.399,00/ha na margem) e perda em solo (-0,08, decorrente de menor palhada). Viabilidade 0,91.
 * **Benefícios:** Supressão ativa de *Pratylenchus brachyurus*, aporte substancial de nitrogênio no sistema e menor demanda de água na safrinha.
 * **Riscos e o que validar no campo:** A crotalária reduz populações de nematoides de galha e das lesões, mas não gera renda direta (a menos que haja venda de semente), demandando desembolso operacional na safrinha. No ano mais seco, a reserva hídrica do solo no mês 5 caiu para 67,0 mm.
@@ -94,10 +94,10 @@
 | Rotação | Nota Total | Água | Solo | Nitrogênio | Pragas | Renda | Margem de ref. (R$/ha/ano) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Atual: Soja → Milho safrinha** | **0,607** | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | R$ 4.550,00 |
-| **Alt. 1: Soja → Crotalária** | **0,638** | 0,76 | 0,75 | 0,90 | 0,75 | 0,47 | R$ 2.151,00 |
+| **Alt. 1: Soja → Crotalária** | **0,642** | 0,76 | 0,75 | 0,90 | 0,75 | 0,49 | R$ 2.241,00 |
 | **Alt. 2: Soja → Gergelim** | **0,576** | 0,70 | 0,75 | 0,50 | 0,53 | 0,63 | R$ 2.844,00 |
 | **Alt. 3: Soja → Girassol** | **0,575** | 0,73 | 0,77 | 0,40 | 0,42 | 0,74 | R$ 3.382,00 |
-| **Plano 2 Anos: Milho / Crotalária** | **0,644** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | R$ 3.350,00 |
+| **Plano 2 Anos: Milho / Crotalária** | **0,646** | 0,73 | 0,79 | 0,62 | 0,62 | 0,74 | R$ 3.396,00 |
 
 #### Regras regionais e riscos comuns:
 * **Regra regional:** Cumprimento do vazio sanitário da soja em MT (junho a setembro): cultivo de soja autorizado apenas no verão, nunca na safrinha.

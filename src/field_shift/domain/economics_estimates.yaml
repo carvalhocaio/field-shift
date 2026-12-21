@@ -1,11 +1,14 @@
-# Custos das culturas sem planilha da CONAB: estimativas do projeto, sem fonte
-# publicada, e o relatório diz isso. A produtividade das culturas de venda
-# também é estimada; o preço vem do IBGE (economics.yaml) ou do produtor.
+# Custo e produtividade das culturas sem planilha da CONAB de 2024 em diante.
+# O preço vem da CONAB, do IBGE (economics.yaml) ou do produtor.
 #
 # variable_cost_r_ha: custo variável por hectare (semente, adubo, defensivos,
 # operações), como o "custo variável" das planilhas da CONAB.
 # yield_kg_ha: só para culturas vendidas; plantas de cobertura não têm receita.
-# refs: fontes por campo, como no catálogo; o que não tem fonte segue estimativa.
+# refs: fontes por campo, como no catálogo, com page (página do PDF) ou sheet
+# (aba da planilha). Um campo sem refs é estimativa do projeto. Um ref com
+# computed: true é a base de uma conta do projeto, escrita na nota (um custo
+# de antes de 2024 levado a 2026 pela alta da CONAB no mesmo painel): o valor
+# segue marcado como estimativa, a partir daquela fonte.
 
 crops:
   gergelim:
@@ -25,23 +28,79 @@ crops:
           page: 11
           note: "Média nacional de 547 kg/ha em 2023/24 e 657 kg/ha em 2024/25, com quase toda a área no MT."
   feijao_caupi:
-    yield_kg_ha: 1100
-    variable_cost_r_ha: 2400
+    yield_kg_ha: 1080
+    variable_cost_r_ha: 1940
     note: "Caupi de safrinha mecanizado no MT; o preço do IBGE é do feijão em geral, não só do caupi."
+    refs:
+      variable_cost_r_ha:
+        - source: conab_feijao_2a_safra
+          sheet: Sorriso-MT-2021
+          computed: true
+          note: "Feijão de 2ª safra em Sorriso (MT), plantio direto e alta tecnologia, março de 2021: custo variável de R$ 1.522,51/ha. A planilha não diz a espécie do feijão, e o painel foi inativado a partir de 2022. Conta do projeto: o valor vezes 1,276, quanto subiu o custo variável do milho de 2ª safra da CONAB em Sorriso de março de 2021 a março de 2026, dá R$ 1.943. Antes R$ 2.400."
+        - source: conab_milho_2a_safra
+          sheet: Sorriso-MT-2026
+          computed: true
+          note: "Milho de 2ª safra em Sorriso (MT): custo variável de R$ 3.696,88/ha em março de 2026, contra R$ 2.896,24 em março de 2021 (aba Sorriso-MT-2021)."
+      yield_kg_ha:
+        - source: conab_feijao_2a_safra
+          sheet: Sorriso-MT-2021
+          note: "Produtividade média de 1.080 kg/ha no mesmo painel de feijão de 2ª safra. Antes 1.100; ajustado à fonte."
+        - source: ceccon_ct43_2018
+          page: 20
+          note: "Ensaios de genótipos de caupi em Aquidauana, Chapadão do Sul e Dourados (MS), de 2010 a 2012: produtividade média de 855 kg/ha."
+        - source: conab_safra_2025
+          page: 11
+          note: "Caupi de 2ª safra, média nacional: 515 kg/ha em 2023/24 e 539 kg/ha em 2024/25."
   milheto:
     variable_cost_r_ha: 300
     note: "Semente e semeadura de cobertura; sem venda de grão."
   crotalaria:
-    variable_cost_r_ha: 650
-    note: "Semente de crotalária é cara (spectabilis e ochroleuca); sem venda."
+    variable_cost_r_ha: 560
+    note: "Cobertura depois da soja; sem venda. A fonte do custo é de C. ochroleuca."
+    refs:
+      variable_cost_r_ha:
+        - source: richetti_cot266_2021
+          page: 6
+          computed: true
+          note: "Crotalaria ochroleuca semeada depois da soja na safrinha de 2020, em Dourados (MS): custo operacional total de R$ 371,38/ha (Tabela 2), que inclui sementes, semeadura, uma aplicação de inseticida, custos administrativos e custos fixos (p. 4). Conta do projeto: o valor vezes 1,513, quanto subiu o custo variável do milho de 2ª safra da CONAB em Dourados de março de 2020 a março de 2026, dá R$ 562. Antes R$ 650."
+        - source: conab_milho_2a_safra
+          sheet: Dourados-MS-2026
+          computed: true
+          note: "Milho de 2ª safra em Dourados (MS): custo variável de R$ 3.241,65/ha em março de 2026, contra R$ 2.142,12 em março de 2020 (aba Dourados-MS-2020)."
   nabo_forrageiro:
     variable_cost_r_ha: 300
     note: "Semente e semeadura de cobertura; sem venda."
   braquiaria:
-    variable_cost_r_ha: 250
+    variable_cost_r_ha: 100
     note: "Semente semeada junto com o milho; o valor de pastejo entra na nota de forragem, não na renda."
+    refs:
+      variable_cost_r_ha:
+        - source: richetti_cot266_2021
+          page: 6
+          computed: true
+          note: "Safrinha de 2020 em Dourados (MS), Tabela 2: milho safrinha com Brachiaria ruziziensis, R$ 1.638,24/ha de custo operacional total; milho safrinha solteiro, R$ 1.572,28/ha. Os dois vêm de sistemas diferentes (o consórcio depois de crotalária, o solteiro depois de soja). Conta do projeto: a diferença, R$ 65,96, é tomada como o custo da braquiária no consórcio; vezes 1,513, quanto subiu o custo variável do milho de 2ª safra da CONAB em Dourados de março de 2020 a março de 2026, dá R$ 100. Antes R$ 250."
+        - source: conab_milho_2a_safra
+          sheet: Dourados-MS-2026
+          computed: true
+          note: "Milho de 2ª safra em Dourados (MS): custo variável de R$ 3.241,65/ha em março de 2026, contra R$ 2.142,12 em março de 2020 (aba Dourados-MS-2020)."
 
 sources:
+  conab_feijao_2a_safra:
+    label: "CONAB, feijão de 2ª safra, painel Sorriso-MT, 2021"
+    citation: "CONAB. Custos de produção: série histórica, feijão 2ª e 3ª safras, 2013 a 2026 (aba Sorriso-MT-2021). Brasília, DF: Conab."
+    url: https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/feijao/feijao_2_e_3_safras_serie_historica_2013-2026.xls
+  conab_milho_2a_safra:
+    label: "CONAB, milho de 2ª safra, painéis Sorriso-MT e Dourados-MS"
+    citation: "CONAB. Custos de produção: série histórica, milho 2ª safra, 2005 a 2026 (abas Sorriso-MT e Dourados-MS). Brasília, DF: Conab."
+    url: https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/arquivos-custo-de-producao/agricolas/milho/milho_2a_safra_serie_historica_2005-2026.xls
+  richetti_cot266_2021:
+    label: "Embrapa Agropecuária Oeste, Dourados (MS), 2020"
+    citation: "RICHETTI, A.; RETORE, M.; CECCON, G. Retorno econômico da inserção de Crotalaria ochroleuca na sucessão soja-milho safrinha. Dourados, MS: Embrapa Agropecuária Oeste, 2021. (Comunicado Técnico, 266)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1138388/1/COT-266-2021-CPAO.pdf
+  ceccon_ct43_2018:
+    label: "Embrapa Agropecuária Oeste, Mato Grosso do Sul, 2010 a 2012"
+    citation: "CECCON, G.; CORREA, A. M.; ALVAREZ, R. de C. F.; RICHETTI, A.; SANTOS, A. dos. Produtividade e viabilidade econômica de feijão-caupi em Mato Grosso do Sul. Dourados, MS: Embrapa Agropecuária Oeste, 2018. (Circular Técnica, 43)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1094967/1/CT432018.pdf
   santos_bpd178_2026:
     label: "Embrapa Amazônia Oriental, Paragominas (PA), 2023"
     citation: "SANTOS, J. C. dos; AZEVEDO, R. de. Custos e desempenho econômico-financeiro do sistema de produção de gergelim no polo de produção de Paragominas, Pará. Belém, PA: Embrapa Amazônia Oriental, 2026. (Boletim de Pesquisa e Desenvolvimento, 178)."

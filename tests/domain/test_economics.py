@@ -45,7 +45,8 @@ def test_estimate_refs_point_to_known_sources_and_pages():
             assert field in spec, field
             for ref in refs:
                 assert ref["source"] in sources
-                assert ref["page"] >= 1 and ref["note"]
+                assert ref.get("page", 0) >= 1 or ref.get("sheet")
+                assert ref["note"]
 
 
 def test_a_sourced_estimate_names_its_source_and_stops_being_an_estimate():
@@ -54,7 +55,11 @@ def test_a_sourced_estimate_names_its_source_and_stops_being_an_estimate():
     sesame, cowpea = economics["gergelim"], economics["feijao_caupi"]
     assert sesame.cost_source.startswith("Embrapa Amazônia Oriental")
     assert not sesame.estimate
-    assert cowpea.cost_source == "estimativa do projeto" and cowpea.estimate
+    # A cost brought to 2026 by a project computation stays an estimate, and
+    # says what it was computed from.
+    assert cowpea.cost_source.startswith("estimativa do projeto a partir de CONAB")
+    assert cowpea.estimate
+    assert economics["milheto"].cost_source == "estimativa do projeto"
 
 
 def test_a_field_in_mato_grosso_uses_the_nearest_panel_and_local_prices():

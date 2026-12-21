@@ -291,6 +291,13 @@ def _income() -> str:
     return _section("renda", "Renda e forragem", _li(items) + _estimates())
 
 
+def _where(ref: dict) -> str:
+    """Where in the source a ref's number is: a PDF page or a spreadsheet tab."""
+    if "sheet" in ref:
+        return f"aba {escape(ref['sheet'])} da planilha"
+    return f"p. {ref['page']} do PDF"
+
+
 def _estimates() -> str:
     """Cost and yield of the crops without a CONAB sheet, with their sources."""
     catalog = load_catalog()
@@ -305,11 +312,16 @@ def _estimates() -> str:
             refs = spec.get("refs", {}).get(field, [])
             notes = "".join(
                 f'<li>{escape(r["note"])} <a href="#ref-{escape(r["source"])}">'
-                f"[{escape(r['source'])}, p. {r['page']} do PDF]</a></li>"
+                f"[{escape(r['source'])}, {_where(r)}]</a></li>"
                 for r in refs
             )
             value = f"{num(spec[field])} {unit}"
-            if notes:
+            if any(r.get("computed") for r in refs):
+                cells.append(
+                    f'<td class="est">{value}: estimativa do projeto, a partir de:'
+                    f"<ul>{notes}</ul></td>"
+                )
+            elif notes:
                 cells.append(f'<td class="src">{value}<ul>{notes}</ul></td>')
             else:
                 cells.append(f'<td class="est">{value}: estimativa do projeto</td>')

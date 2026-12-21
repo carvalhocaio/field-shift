@@ -193,10 +193,14 @@ def load_estimate_sources() -> dict:
     return _estimates_file().get("sources", {})
 
 
-def _estimate_source(spec: dict, field: str) -> str | None:
-    """The label of the first source for one field of an estimate, if any."""
+def _estimate_source(spec: dict, field: str) -> tuple[str | None, bool]:
+    """The label of the first source for one field of an estimate, if any, and
+    whether the value is a project computation from it (still an estimate)."""
     refs = spec.get("refs", {}).get(field)
-    return load_estimate_sources()[refs[0]["source"]]["label"] if refs else None
+    if not refs:
+        return None, False
+    label = load_estimate_sources()[refs[0]["source"]]["label"]
+    return label, any(r.get("computed") for r in refs)
 
 
 def _quote(crop_group: str | None, r_per_kg: float) -> str:
@@ -268,13 +272,20 @@ def crop_economics(
             spec = estimates[cid]
             yield_kg = spec.get("yield_kg_ha", 0.0)
             cost = spec["variable_cost_r_ha"]
-            cost_source = (
-                _estimate_source(spec, "variable_cost_r_ha") or "estimativa do projeto"
-            )
+            label, computed = _estimate_source(spec, "variable_cost_r_ha")
+            if label is None:
+                cost_source = "estimativa do projeto"
+            elif computed:
+                cost_source = f"estimativa do projeto a partir de {label}"
+            else:
+                cost_source = label
             # Still an estimate while the cost, or the yield of a cash crop,
-            # has no published source.
-            estimate = cost_source == "estimativa do projeto" or bool(
-                yield_kg and not _estimate_source(spec, "yield_kg_ha")
+            # has no published source or is a computation from one.
+            yield_label, yield_computed = _estimate_source(spec, "yield_kg_ha")
+            estimate = (
+                label is None
+                or computed
+                or bool(yield_kg and (yield_label is None or yield_computed))
             )
             km = None
         else:
