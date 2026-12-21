@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-126 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+129 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -13,9 +13,9 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 300 est. | 280 F | 500 F | 400 F | 340 F | 300 est. |
 | N deixado | 0,3 F | 0 F | 0 est. | 0 F | 0 est. | 0 F | 0 F | 0,5 F | 0,4 F | 0 est. | 0 F | 0,1 F | 0 F |
 | N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 F | 0 F | 0,3 F | 0,5 F | 0,2 est. | 0,2 est. |
-| Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
+| Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 1,4 F | 2 est. | 3 F | 2 F | 7 F* |
 | Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
-| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 est. | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
+| Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 F | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
 | Tolera seca | 0,3 F | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,7 F | 0,9 F |
 | Forragem | 0 est. | 0,5 F | 0 est. | 0,5 F | 0 est. | 0,5 F | 0,6 F | 0 F | 0,2 F | 0 est. | 0,2 F | 0,3 est. | 1 F |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 F* | 0,9 F* |
@@ -156,7 +156,9 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - N deixado = 0,4: Usado como adubo verde, produz muita biomassa e aporta até 90 kg/ha de N. No catálogo o caupi é colhido para grão, que leva parte desse N; por isso fica abaixo da crotalária, escolha do projeto. [embrapa_caupi_500p_cap7, p. 12 do PDF]
 - N exigido = 0: Com as bactérias adequadas fixa de 50 a 80 kg/ha de N e dispensa a adubação nitrogenada. [santos_manejo_n_ro, p. 5 do PDF]
 - N exigido = 0: No plantio direto no Amazonas, a inoculação sem N rendeu o mesmo que a ureia na semeadura e em cobertura. [muniz_ct87_2022, p. 6 do PDF]
+- Palha (t/ha) = 1,4: Cortado depois da colheita dos grãos, o caupi dá cerca de 9.000 kg/ha de massa verde, com cerca de 1.400 kg/ha de matéria seca. A fonte trata do uso como forragem, não de palha medida no campo. Antes 2; ajustado à fonte. [embrapa_caupi_500p_cap19, p. 5 do PDF]
 - Sensível a calor = 0,4: Florescimento acima de 35 °C aborta flores e reduz significativamente a produtividade, o mesmo limite da soja. Antes 0,3; ajustado à fonte. [cardoso_caupi_clima_2017, p. 3 do PDF]
+- Sensível a geada = 0,8: Desenvolve-se bem entre 18 e 34 °C; o crescimento para abaixo de 8 a 11 °C na germinação e de 8 a 10 °C no início da floração, e abaixo de 19 °C a produtividade cai. A fonte não fala de geada: o valor, igual ao da soja e do gergelim, vem desse limite de frio, escolha do projeto. [cardoso_caupi_clima_2017, p. 3 do PDF]
 - Tolera seca = 0,7: Considerado tolerante à seca, mas o déficit no florescimento e no enchimento de vagens causa perdas severas. [embrapa_caupi_irrigacao, p. 2 do PDF]
 - Forragem = 0,2: Entre as qualidades do caupi como adubo verde está a possibilidade de uso na alimentação animal. [embrapa_caupi_500p_cap7, p. 12 do PDF]
 - Pratylenchus = 0,6: O nematoide-das-lesões está entre os que causam perdas no caupi, atrás das galhas. [embrapa_caupi_500p_cap16, p. 7 do PDF]
@@ -181,6 +183,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Água no ciclo (mm) = 400: ET abaixo de 450 mm em cultivares de ciclo curto; típico de 500 a 650 mm. [fao66_2012, p. 79 do PDF]
 - N deixado = 0: Grande parte dos nutrientes volta à lavoura com a palha, mas o nitrogênio e o fósforo saem em quantidade nos grãos (23 kg de N por tonelada); a ciclagem que a Embrapa destaca é de potássio, cálcio e boro. [oliveira_guia_girassol_2013, p. 13 do PDF]
 - N exigido = 0,5: Na safrinha do Cerrado, 30 a 40 kg/ha de N no sulco e 40 a 60 kg/ha em cobertura (70 a 100 kg/ha), perto do milho safrinha. Antes 0,4; ajustado à fonte. [sanzonowicz_rt30_2001, p. 2 do PDF]
+- Palha (t/ha) = 3: Na safrinha, a matéria seca da planta varia de 4 a 8 t/ha entre genótipos, e o índice de colheita fica perto de 0,30 (p. 10), ou abaixo de 0,20 com falta d'água. Conta do projeto: sem os grãos, sobram cerca de 2,8 a 5,6 t/ha; o valor fica na ponta baixa porque os caules, metade da palha, ficam semieretos depois da colheita e cobrem pouco o solo (p. 11). [oliveira_girassol_manejo_solo_2005, p. 9 do PDF]
 - Sensível a calor = 0,3: Temperatura ótima de 28 °C e máxima de 40 °C para o desenvolvimento. [fao66_2012, p. 78 do PDF]
 - Sensível a geada = 0,6: As plântulas são bem sensíveis a frio e geada até a sexta folha; antecipar a semeadura aumenta o risco de perder o estande. [fao66_2012, p. 78 do PDF]
 - Tolera seca = 0,6: Tido como tolerante à seca pela capacidade de extrair água do subsolo. [fao66_2012, p. 79 do PDF]
@@ -260,6 +263,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `cardoso_caupi_clima_2017`: CARDOSO, M. J.; BASTOS, E. A.; ANDRADE JÚNIOR, A. S. de. Clima. In: EMBRAPA MEIO-NORTE. Cultivo de feijão-caupi. 2. ed. Teresina: Embrapa Meio-Norte, 2017. (Sistema de Produção, 2). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1071686/1/SistemaProducaoCaupiCapituloClima.pdf>
 - `embrapa_ncs_folder_2023`: EMBRAPA CLIMA TEMPERADO. Nematoide-dos-cistos da soja: medidas de controle. Pelotas: Embrapa Clima Temperado, 2023. Fôlder. <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1152487/1/NEMATOIDE-DOS-CISTOS-DA-SOJA-A4-versao-final.pdf>
 - `schidlowski_uel_2016`: SCHIDLOWSKI, E. N. Desenvolvimento de Heterodera glycines raça 3 em diferentes espécies de crotalária. 2016. Dissertação (Mestrado em Agronomia) - Universidade Estadual de Londrina, Londrina, 2016. <https://repositorio.uel.br/bitstreams/acc4c305-25bb-4916-bf1e-42257761b6a9/download>
+- `embrapa_caupi_500p_cap19`: SANTOS, F. J. de S.; MAGALHÃES, J. A.; FOGAÇA, F. H. dos S.; COSTA, N. de L.; ARAÚJO NETO, R. B. de; AZEVÊDO, D. M. M. R.; ALVES, A. A.; CASTRO, K. N. de C. Alimentação animal. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 19. (Coleção 500 Perguntas, 500 Respostas). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1078098/1/500P500RFeijaocaupiCap19.pdf>
+- `oliveira_girassol_manejo_solo_2005`: OLIVEIRA, F. A. de; CASTRO, C. de; FRANCHINI, J. C.; TORRES, E. Manejo do solo. In: LEITE, R. M. V. B. de C.; BRIGHENTI, A. M.; CASTRO, C. de (ed.). Girassol no Brasil. Londrina: Embrapa Soja, 2005. p. 299-316. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/468449/1/Capitulo-12.pdf>
 - `embrapa_caupi_500p_cap7`: ALCÂNTARA, R. M. C. M. de; CÂMARA, J. A. da S.; NEVES, A. C. das. Adubação orgânica. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 7. (Coleção 500 Perguntas, 500 Respostas). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1077919/1/500P500RFeijaocaupiCap7.pdf>
 - `alvarenga_circ80_2006`: ALVARENGA, R. C. et al. A cultura do milho na integração lavoura-pecuária. Sete Lagoas: Embrapa Milho e Sorgo, 2006. (Circular Técnica, 80). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/490412/1/Circ80.pdf>
 - `embrapa_sorgo_ilpf_2015`: EMBRAPA MILHO E SORGO. Cultivo do sorgo: o sorgo em sistemas integrados lavoura-pecuária-floresta. 9. ed. Sete Lagoas: Embrapa Milho e Sorgo, 2015. (Sistema de Produção, 2). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/748791/1/Sorgo-O-sorgo-em-sistemas-integrados-lavoura-pecuaria-floresta.pdf>

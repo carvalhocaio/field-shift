@@ -98,7 +98,7 @@ make test
 
 - The planting calendar is the Cerrado's, shifted by the onset of the rains; cycle lengths are not recomputed, and
   there are no winter crops (wheat, oats).
-- 17 catalog values are still project estimates. The costs of cowpea, sunn hemp and brachiaria come from 2020 and
+- 14 catalog values are still project estimates. The costs of cowpea, sunn hemp and brachiaria come from 2020 and
   2021 sources brought to 2026 by CONAB's cost rise in the same region, and the costs of millet and forage radish
   are project estimates. All of them are marked in the report and on the `/references` page.
 - The margin uses reference yields and costs, not the farm's own.

@@ -160,6 +160,12 @@ sources:
   schidlowski_uel_2016:
     citation: "SCHIDLOWSKI, E. N. Desenvolvimento de Heterodera glycines raça 3 em diferentes espécies de crotalária. 2016. Dissertação (Mestrado em Agronomia) - Universidade Estadual de Londrina, Londrina, 2016."
     url: https://repositorio.uel.br/bitstreams/acc4c305-25bb-4916-bf1e-42257761b6a9/download
+  embrapa_caupi_500p_cap19:
+    citation: "SANTOS, F. J. de S.; MAGALHÃES, J. A.; FOGAÇA, F. H. dos S.; COSTA, N. de L.; ARAÚJO NETO, R. B. de; AZEVÊDO, D. M. M. R.; ALVES, A. A.; CASTRO, K. N. de C. Alimentação animal. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 19. (Coleção 500 Perguntas, 500 Respostas)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1078098/1/500P500RFeijaocaupiCap19.pdf
+  oliveira_girassol_manejo_solo_2005:
+    citation: "OLIVEIRA, F. A. de; CASTRO, C. de; FRANCHINI, J. C.; TORRES, E. Manejo do solo. In: LEITE, R. M. V. B. de C.; BRIGHENTI, A. M.; CASTRO, C. de (ed.). Girassol no Brasil. Londrina: Embrapa Soja, 2005. p. 299-316."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/468449/1/Capitulo-12.pdf
   embrapa_caupi_500p_cap7:
     citation: "ALCÂNTARA, R. M. C. M. de; CÂMARA, J. A. da S.; NEVES, A. C. das. Adubação orgânica. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 7. (Coleção 500 Perguntas, 500 Respostas)."
     url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1077919/1/500P500RFeijaocaupiCap7.pdf
@@ -551,7 +557,7 @@ crops:
     water_need_mm: 280
     n_supply: 0.4
     n_demand: 0.0
-    residue_t_ha: 2
+    residue_t_ha: 1.4
     root: medio
     heat_sensitivity: 0.4
     frost_sensitivity: 0.8
@@ -570,6 +576,10 @@ crops:
         - {source: embrapa_ncs_folder_2023, page: 1, stance: apoia, note: "Na ausência da soja, o nematoide de cisto se mantém em hospedeiras como feijão comum e feijão-caupi. A fonte não mede a reprodução; 0,8 é o limite de risco do projeto. Antes 0,3; ajustado à fonte."}
       heat_sensitivity:
         - {source: cardoso_caupi_clima_2017, page: 3, stance: apoia, note: "Florescimento acima de 35 °C aborta flores e reduz significativamente a produtividade, o mesmo limite da soja. Antes 0,3; ajustado à fonte."}
+      frost_sensitivity:
+        - {source: cardoso_caupi_clima_2017, page: 3, stance: apoia, note: "Desenvolve-se bem entre 18 e 34 °C; o crescimento para abaixo de 8 a 11 °C na germinação e de 8 a 10 °C no início da floração, e abaixo de 19 °C a produtividade cai. A fonte não fala de geada: o valor, igual ao da soja e do gergelim, vem desse limite de frio, escolha do projeto."}
+      residue_t_ha:
+        - {source: embrapa_caupi_500p_cap19, page: 5, stance: apoia, note: "Cortado depois da colheita dos grãos, o caupi dá cerca de 9.000 kg/ha de massa verde, com cerca de 1.400 kg/ha de matéria seca. A fonte trata do uso como forragem, não de palha medida no campo. Antes 2; ajustado à fonte."}
       water_need_mm:
         - {source: embrapa_caupi_irrigacao, page: 2, stance: apoia, note: "Consumo de 250 a 400 mm por ciclo, conforme cultivar, solo e clima."}
       drought_tolerance:
@@ -660,6 +670,8 @@ crops:
         - {source: embrapa_ct202_2024, page: 2, stance: apoia, note: "Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS."}
       drought_tolerance:
         - {source: fao66_2012, page: 79, stance: apoia, note: "Tido como tolerante à seca pela capacidade de extrair água do subsolo."}
+      residue_t_ha:
+        - {source: oliveira_girassol_manejo_solo_2005, page: 9, stance: apoia, note: "Na safrinha, a matéria seca da planta varia de 4 a 8 t/ha entre genótipos, e o índice de colheita fica perto de 0,30 (p. 10), ou abaixo de 0,20 com falta d'água. Conta do projeto: sem os grãos, sobram cerca de 2,8 a 5,6 t/ha; o valor fica na ponta baixa porque os caules, metade da palha, ficam semieretos depois da colheita e cobrem pouco o solo (p. 11)."}
     notes:
       - "Hospedeiro de mofo-branco (Sclerotinia), que também ataca a soja."
 
