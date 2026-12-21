@@ -1,0 +1,97 @@
+# Como contribuir
+
+O Field Shift é aberto para quem quiser usar e para quem quiser melhorar. Há dois jeitos de contribuir, e os dois
+valem o mesmo:
+
+- **Conhecimento agronômico:** trazer uma fonte publicada para um valor do catálogo, corrigir um valor que a fonte
+  contradiz ou apontar uma regra que não bate com o campo. Não precisa saber programar.
+- **Código:** corrigir um erro, cobrir um caso que falta, melhorar o relatório ou a página do mapa.
+
+O produto precisa ser confiável. Por isso as regras abaixo são mais rígidas para dados do que para código.
+
+## Antes de começar
+
+- Para uma mudança grande, abra uma issue antes do pull request e descreva o que quer fazer.
+- Para uma fonte ou correção do catálogo, use o modelo de issue **Fonte ou correção do catálogo**. Ele pede o que
+  é preciso para conferir.
+- Para um erro, use o modelo **Erro**. Diga o talhão (ou as coordenadas) e o que esperava ver.
+
+## Preparando o ambiente
+
+Pré-requisitos: Python 3.12+ e [uv](https://docs.astral.sh/uv/).
+
+```bash
+git clone https://github.com/carvalhocaio/field-shift.git
+cd field-shift
+make sync
+make test
+```
+
+Os testes rodam **sem rede e sem chave**: leem as respostas da NASA gravadas em `fixtures/` e usam LLMs
+roteirizados. Só para rodar o agente de verdade (`make demo`, `make chat`, `make mapa`) ou as avaliações
+(`make eval`) você precisa de uma chave do Gemini no `.env`. Veja [Começando](README.md#começando).
+
+Instale também os hooks do pre-commit, que rodam o Ruff e checagens básicas a cada commit:
+
+```bash
+uv run pre-commit install
+```
+
+## Mudanças de código
+
+- `make check` (lint e testes) precisa passar. É o que o CI roda em cada pull request.
+- Teste novo para comportamento novo. Os testes ficam em `tests/`, organizados como `src/field_shift/`.
+- O LLM não calcula: notas, margens, riscos e alertas vêm do código em `src/field_shift/domain/`. Os nós de LLM
+  só extraem o perfil e escrevem o texto a partir do JSON calculado. Mantenha essa divisão.
+- Os pesos e limites da nota são constantes nomeadas em `domain/rotations.py`. A página `/references` mostra os
+  mesmos números, então mude o valor só ali.
+- Uma chamada nova à NASA, ou a outro serviço, precisa de gravação em `fixtures/http` para os testes. Grave com
+  `FIELD_SHIFT_DATA_MODE=live` e confira antes de commitar: **nenhuma gravação pode conter token, senha ou
+  chave**. Gravações que não fazem parte da mudança saem com `git clean -fq fixtures/http`.
+- Mudanças em prompts ou em valores que alteram o relatório devem passar pelo `make eval-report`. Ele usa a sua
+  chave e leva de 10 a 15 minutos. Se você não puder rodar, diga no pull request, que a manutenção roda.
+- Commits em inglês, no formato `tipo: descrição` (`feat:`, `fix:`, `docs:`, `test:`, `refactor:`).
+
+## Mudanças no catálogo
+
+Os valores agronômicos ficam em
+[`src/field_shift/domain/crops.yaml`](src/field_shift/domain/crops.yaml). As culturas sem planilha da CONAB têm
+custo e produtividade em
+[`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml). Cada valor com fonte tem uma
+referência:
+
+```yaml
+refs:
+  heat_sensitivity:
+    - {source: fao66_2012, page: 41, stance: apoia, note: "Ótimo entre 20 e 30 °C; a 35 °C há aborto de flores."}
+```
+
+- **Só fonte publicada e aberta:** boletim da Embrapa, artigo revisado por pares, publicação oficial (FAO, USDA,
+  CONAB, IBGE). A fonte entra em `sources:` com a citação e um link que qualquer pessoa consiga abrir.
+- **`page` é a página do PDF**, não a numeração impressa, para que quem confere ache o trecho direto.
+- **A nota diz só o que a página diz.** Uma conta sua (somar fases de uma tabela, converter unidade) ou uma
+  inferência (frio que vira geada, um estudo de outra espécie) fica escrita como tal na nota: "o artigo não dá o
+  total", "é inferência a partir disso".
+- **`stance: apoia`** quando a fonte sustenta o valor. **`stance: diverge`** quando ela discorda, mas o valor fica,
+  porque outra fonte melhor o sustenta ou as fontes discordam entre si. A nota diz por que o valor foi mantido.
+- **Quando a fonte contradiz o valor e nenhuma outra o sustenta, o valor muda para o da fonte**, e a nota termina
+  com "Antes X; ajustado à fonte." A escala de 0 a 1 é do projeto: a fonte confirma a direção e a ordem de
+  grandeza, não o número exato.
+- Rode `make catalogo-fontes` para regerar [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md). Um teste falha se
+  o arquivo ficar desatualizado.
+- Um valor que mudou entra na tabela de mudanças da seção
+  [Fontes do catálogo](README.md#fontes-do-catálogo) do README.
+
+Ninguém do projeto é agrônomo. Uma revisão de quem é da área, mesmo de poucos valores, é das contribuições mais
+úteis que o projeto pode receber.
+
+## Documentação
+
+- Texto em português do Brasil, direto, sem emojis.
+- O README descreve o que o projeto faz hoje. Quando a mudança altera um comportamento descrito lá, atualize o
+  trecho no mesmo pull request.
+
+## Licença
+
+Ao contribuir, você concorda que a sua contribuição seja distribuída sob a [licença Apache 2.0](LICENSE) do
+projeto.

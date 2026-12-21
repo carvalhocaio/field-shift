@@ -1,0 +1,55 @@
+name: Fonte ou correção do catálogo
+description: Uma fonte publicada para um valor do catálogo, ou um valor que a fonte contradiz.
+labels: [catalogo]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Os valores e as fontes atuais estão em `docs/catalogo-fontes.md` e na página `/references` do `make mapa`.
+        As regras para uma fonte entrar estão em CONTRIBUTING.md.
+  - type: input
+    id: cultura
+    attributes:
+      label: Cultura e campo
+      description: "Por exemplo: girassol, palha (t/ha)."
+    validations:
+      required: true
+  - type: input
+    id: valor
+    attributes:
+      label: Valor no catálogo e valor que a fonte sustenta
+      description: "Por exemplo: hoje 3 t/ha; a fonte mediu 4,2 t/ha. Se a fonte só confirma o valor, diga isso."
+    validations:
+      required: true
+  - type: textarea
+    id: fonte
+    attributes:
+      label: Fonte
+      description: Citação completa e um link aberto (boletim da Embrapa, artigo revisado, publicação oficial).
+    validations:
+      required: true
+  - type: input
+    id: pagina
+    attributes:
+      label: Página do PDF
+      description: A página do arquivo, não a numeração impressa.
+    validations:
+      required: true
+  - type: textarea
+    id: trecho
+    attributes:
+      label: O que a página diz
+      description: >-
+        Resuma com as suas palavras o que a página diz, com os números. Diga o local e a época do ensaio e se é
+        uma medida, uma recomendação ou uma revisão.
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Você é da área?
+      options:
+        - Sou agrônomo ou pesquisador da área
+        - Não sou da área
+    validations:
+      required: false

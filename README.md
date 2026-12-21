@@ -36,6 +36,8 @@ ainda precisa ser validado em campo.
 - [Avaliação com `adk eval`](#avaliação-com-adk-eval)
 - [Limitações conhecidas](#limitações-conhecidas)
 - [Roadmap](#roadmap)
+- [Contribuindo](#contribuindo)
+- [Licença](#licença)
 
 ---
 
@@ -462,7 +464,13 @@ O relatório completo gerado pelo agente está em [`docs/exemplo-relatorio.md`](
 ## Começando
 
 **Pré-requisitos:** Python 3.12+, [uv](https://docs.astral.sh/uv/) e uma chave do Gemini
-([Google AI Studio](https://aistudio.google.com/apikey)).
+([Google AI Studio](https://aistudio.google.com/apikey)). A chave é sua: as chamadas ao Gemini saem da sua conta
+e da sua cota, e nada passa por um servidor do projeto.
+
+A chave do Gemini é o único segredo obrigatório. O `EARTHDATA_TOKEN` é opcional: sem ele, a chuva vem só do NASA
+POWER, numa grade mais grossa, e ficam de fora a umidade do solo (SMAP), a água subterrânea (GLDAS) e as manchas de
+30 m dentro do talhão (HLS). O relatório aponta nas lacunas o que faltou. O token é gratuito no
+[Earthdata Login](https://urs.earthdata.nasa.gov/users/new).
 
 ```bash
 git clone https://github.com/carvalhocaio/field-shift.git
@@ -829,6 +837,18 @@ que ficaram abertos dependem de algo de fora do projeto e estão marcados como a
 - [ ] Adiado: conversas guardadas fora da instância para sobreviverem quando ela desliga. Pelo custo, Cloud SQL
   fica ligado o mês todo (cerca de US$ 12 a 20 em São Paulo), e o Agent Engine Sessions cobra por uso;
   volta junto com o deploy, depois da troca de nome do projeto
+
+## Contribuindo
+
+Contribuições são bem-vindas, de código e de conhecimento agronômico. Uma fonte publicada para um valor do
+catálogo, ou a revisão de um agrônomo, vale tanto quanto uma correção de código. O
+[CONTRIBUTING.md](CONTRIBUTING.md) explica como preparar o ambiente, as regras para uma fonte entrar no catálogo e
+o que um pull request precisa passar. Para uma fonte ou um erro, há modelos de issue.
+
+## Licença
+
+Código sob a [licença Apache 2.0](LICENSE). Os dados de terceiros que o projeto usa seguem os termos de quem os
+publica: NASA, CONAB, IBGE e as fontes listadas em [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md).
 
 ---
 

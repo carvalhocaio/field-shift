@@ -1,0 +1,31 @@
+name: Erro
+description: Algo no agente, no relatório ou no mapa não funcionou como devia.
+labels: [erro]
+body:
+  - type: textarea
+    id: oque
+    attributes:
+      label: O que aconteceu
+      description: O que você fez, o que esperava e o que veio.
+    validations:
+      required: true
+  - type: textarea
+    id: talhao
+    attributes:
+      label: Talhão e pedido
+      description: >-
+        A mensagem que você mandou ao agente, ou as coordenadas e a rotação. Não cole chaves, tokens nem dados
+        pessoais.
+    validations:
+      required: true
+  - type: textarea
+    id: saida
+    attributes:
+      label: Trecho do relatório ou erro
+      description: O trecho que está errado ou a mensagem de erro do terminal.
+      render: text
+  - type: input
+    id: versao
+    attributes:
+      label: Versão
+      description: O commit (`git rev-parse --short HEAD`) e o modelo do Gemini (`FIELD_SHIFT_MODEL`).
