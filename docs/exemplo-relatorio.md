@@ -39,7 +39,7 @@
 #### Alternativa 1: Soja → Crotalária (spectabilis/ochroleuca) → pousio
 * **Por que foi sugerida:** Desenhada para atender diretamente às prioridades máximas do produtor: controle de nematoides no solo e fixação biológica de nitrogênio.
 * **Evidência:**
-  * Água: Crotalária consome 300,0 mm para 717,0 mm disponíveis (chuva mais 91,0 mm de reserva do solo; razão 2,39).
+  * Água: Crotalária consome 230,0 mm para 717,0 mm disponíveis (chuva mais 91,0 mm de reserva do solo; razão 3,12).
   * Solo: Cobertura viva em 9 dos 12 meses; protege 96% da chuva anual; palha estimada em 7 t/ha. Meses sem cultura viva: 7, 8 e 9.
   * Pragas: Hospedabilidade a *Pratylenchus brachyurus* de 0,0 (planta não hospedeira/supressora).
   * Renda: Margem de referência de R$ 2.241,00/ha/ano (Soja R$ 2.801,00/ha; Crotalária R$ -560,00/ha de custo variável estimado).
@@ -94,10 +94,10 @@
 | Rotação | Nota Total | Água | Solo | Nitrogênio | Pragas | Renda | Margem de ref. (R$/ha/ano) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Atual: Soja → Milho safrinha** | **0,607** | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | R$ 4.550,00 |
-| **Alt. 1: Soja → Crotalária** | **0,642** | 0,76 | 0,75 | 0,90 | 0,75 | 0,49 | R$ 2.241,00 |
+| **Alt. 1: Soja → Crotalária** | **0,645** | 0,78 | 0,75 | 0,90 | 0,75 | 0,49 | R$ 2.241,00 |
 | **Alt. 2: Soja → Gergelim** | **0,576** | 0,70 | 0,75 | 0,50 | 0,53 | 0,63 | R$ 2.844,00 |
 | **Alt. 3: Soja → Girassol** | **0,575** | 0,73 | 0,77 | 0,40 | 0,42 | 0,74 | R$ 3.382,00 |
-| **Plano 2 Anos: Milho / Crotalária** | **0,646** | 0,73 | 0,79 | 0,62 | 0,62 | 0,74 | R$ 3.396,00 |
+| **Plano 2 Anos: Milho / Crotalária** | **0,647** | 0,74 | 0,79 | 0,62 | 0,62 | 0,74 | R$ 3.396,00 |
 
 #### Regras regionais e riscos comuns:
 * **Regra regional:** Cumprimento do vazio sanitário da soja em MT (junho a setembro): cultivo de soja autorizado apenas no verão, nunca na safrinha.

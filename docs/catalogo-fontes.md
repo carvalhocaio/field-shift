@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-129 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+130 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -10,7 +10,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 | Valor | soja | milho_verao | algodao_1a | milho_safrinha | algodao_2a | sorgo | milheto | crotalaria | feijao_caupi | gergelim | girassol | nabo_forrageiro | braquiaria |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 300 est. | 280 F | 500 F | 400 F | 340 F | 300 est. |
+| Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 230 F | 280 F | 500 F | 400 F | 340 F | 300 est. |
 | N deixado | 0,3 F | 0 F | 0 est. | 0 F | 0 est. | 0 F | 0 F | 0,5 F | 0,4 F | 0 est. | 0 F | 0,1 F | 0 F |
 | N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 F | 0 F | 0,3 F | 0,5 F | 0,2 est. | 0,2 est. |
 | Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 1,4 F | 2 est. | 3 F | 2 F | 7 F* |
@@ -135,6 +135,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ### Crotalária (spectabilis/ochroleuca) (`crotalaria`)
 
+- Água no ciclo (mm) = 230: Lisímetros de pesagem em Mossoró (RN), semeadura em 22 de junho de 2012 (p. 3), irrigada e sem chuva: 228,55 mm da semeadura ao florescimento pleno, em 56 dias, na menor salinidade. A fonte é de C. juncea, não de spectabilis nem de ochroleuca, e do semiárido. Antes 300; ajustado à fonte. [sampaio_irriga_2016, p. 1 do PDF]
 - N deixado = 0,5: O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Antes 0,8; ajustado à fonte: deixa N, mas não o bastante para dispensar a adubação. [carvalho_ct181_2018, p. 6 do PDF]
 - N exigido = 0: A C. spectabilis na entrelinha do café orgânico, na estação da PESAGRO-RIO em Avelar (RJ), colocou cerca de 40 kg/ha de N no sistema por fixação biológica: leguminosa que não precisa de adubo nitrogenado. [ricci_doc208_2006, p. 7 do PDF]
 - Palha (t/ha) = 2: Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Antes 6; ajustado à fonte, a única medida para a crotalária nessa janela. [carvalho_ct181_2018, p. 3 do PDF]
@@ -263,6 +264,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `cardoso_caupi_clima_2017`: CARDOSO, M. J.; BASTOS, E. A.; ANDRADE JÚNIOR, A. S. de. Clima. In: EMBRAPA MEIO-NORTE. Cultivo de feijão-caupi. 2. ed. Teresina: Embrapa Meio-Norte, 2017. (Sistema de Produção, 2). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1071686/1/SistemaProducaoCaupiCapituloClima.pdf>
 - `embrapa_ncs_folder_2023`: EMBRAPA CLIMA TEMPERADO. Nematoide-dos-cistos da soja: medidas de controle. Pelotas: Embrapa Clima Temperado, 2023. Fôlder. <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1152487/1/NEMATOIDE-DOS-CISTOS-DA-SOJA-A4-versao-final.pdf>
 - `schidlowski_uel_2016`: SCHIDLOWSKI, E. N. Desenvolvimento de Heterodera glycines raça 3 em diferentes espécies de crotalária. 2016. Dissertação (Mestrado em Agronomia) - Universidade Estadual de Londrina, Londrina, 2016. <https://repositorio.uel.br/bitstreams/acc4c305-25bb-4916-bf1e-42257761b6a9/download>
+- `sampaio_irriga_2016`: SAMPAIO, P. R. F.; MIRANDA, N. de O.; MEDEIROS, J. F. de; LIMA, R. M. de S.; SANTOS, W. de O. Necessidade hídrica da Crotalaria juncea L. em resposta à salinidade residual do solo. Irriga, Botucatu, v. 21, n. 2, p. 211-225, 2016. <https://revistas.fca.unesp.br/index.php/irriga/article/download/1715/1592/9640>
 - `embrapa_caupi_500p_cap19`: SANTOS, F. J. de S.; MAGALHÃES, J. A.; FOGAÇA, F. H. dos S.; COSTA, N. de L.; ARAÚJO NETO, R. B. de; AZEVÊDO, D. M. M. R.; ALVES, A. A.; CASTRO, K. N. de C. Alimentação animal. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 19. (Coleção 500 Perguntas, 500 Respostas). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1078098/1/500P500RFeijaocaupiCap19.pdf>
 - `oliveira_girassol_manejo_solo_2005`: OLIVEIRA, F. A. de; CASTRO, C. de; FRANCHINI, J. C.; TORRES, E. Manejo do solo. In: LEITE, R. M. V. B. de C.; BRIGHENTI, A. M.; CASTRO, C. de (ed.). Girassol no Brasil. Londrina: Embrapa Soja, 2005. p. 299-316. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/468449/1/Capitulo-12.pdf>
 - `embrapa_caupi_500p_cap7`: ALCÂNTARA, R. M. C. M. de; CÂMARA, J. A. da S.; NEVES, A. C. das. Adubação orgânica. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 7. (Coleção 500 Perguntas, 500 Respostas). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1077919/1/500P500RFeijaocaupiCap7.pdf>

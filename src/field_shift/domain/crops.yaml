@@ -160,6 +160,9 @@ sources:
   schidlowski_uel_2016:
     citation: "SCHIDLOWSKI, E. N. Desenvolvimento de Heterodera glycines raça 3 em diferentes espécies de crotalária. 2016. Dissertação (Mestrado em Agronomia) - Universidade Estadual de Londrina, Londrina, 2016."
     url: https://repositorio.uel.br/bitstreams/acc4c305-25bb-4916-bf1e-42257761b6a9/download
+  sampaio_irriga_2016:
+    citation: "SAMPAIO, P. R. F.; MIRANDA, N. de O.; MEDEIROS, J. F. de; LIMA, R. M. de S.; SANTOS, W. de O. Necessidade hídrica da Crotalaria juncea L. em resposta à salinidade residual do solo. Irriga, Botucatu, v. 21, n. 2, p. 211-225, 2016."
+    url: https://revistas.fca.unesp.br/index.php/irriga/article/download/1715/1592/9640
   embrapa_caupi_500p_cap19:
     citation: "SANTOS, F. J. de S.; MAGALHÃES, J. A.; FOGAÇA, F. H. dos S.; COSTA, N. de L.; ARAÚJO NETO, R. B. de; AZEVÊDO, D. M. M. R.; ALVES, A. A.; CASTRO, K. N. de C. Alimentação animal. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 19. (Coleção 500 Perguntas, 500 Respostas)."
     url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1078098/1/500P500RFeijaocaupiCap19.pdf
@@ -507,7 +510,7 @@ crops:
     name: Crotalária (spectabilis/ochroleuca)
     family: Fabaceae
     slots: {safrinha: [2, 3, 4, 5, 6]}
-    water_need_mm: 300
+    water_need_mm: 230
     n_supply: 0.5
     n_demand: 0.0
     residue_t_ha: 2
@@ -523,6 +526,8 @@ crops:
     host_caveats:
       heterodera_glycines: "O laudo confirma o nematoide de cisto: semear Crotalaria spectabilis, e não C. ochroleuca. Na spectabilis o nematoide não completa o ciclo; na ochroleuca forma fêmeas com ovos (Schidlowski, UEL 2016)."
     refs:
+      water_need_mm:
+        - {source: sampaio_irriga_2016, page: 1, stance: apoia, note: "Lisímetros de pesagem em Mossoró (RN), semeadura em 22 de junho de 2012 (p. 3), irrigada e sem chuva: 228,55 mm da semeadura ao florescimento pleno, em 56 dias, na menor salinidade. A fonte é de C. juncea, não de spectabilis nem de ochroleuca, e do semiárido. Antes 300; ajustado à fonte."}
       n_demand:
         - {source: ricci_doc208_2006, page: 7, stance: apoia, note: "A C. spectabilis na entrelinha do café orgânico, na estação da PESAGRO-RIO em Avelar (RJ), colocou cerca de 40 kg/ha de N no sistema por fixação biológica: leguminosa que não precisa de adubo nitrogenado."}
       forage:

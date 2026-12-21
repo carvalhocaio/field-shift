@@ -364,7 +364,7 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 129 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje 130 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
 e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca, clima, palha e
@@ -384,10 +384,11 @@ geada do girassol (FAO 66), galhas na soja (Embrapa Soja), nematoide de cisto no
 Temperado) e na crotalária (Schidlowski, UEL 2016), nitrogênio deixado pelo caupi (Embrapa Meio-Norte) e forragem
 do milho, do sorgo, do girassol, do caupi e da crotalária, que é tóxica ao gado (Embrapa Milho e Sorgo, Embrapa
 Soja, Embrapa Meio-Norte e Pesquisa Veterinária Brasileira 2024), galhas no girassol (Embrapa Soja), nitrogênio
-exigido pela crotalária (Embrapa Agrobiologia) e nitrogênio deixado pelo girassol (Embrapa Clima Temperado). Os 17
-valores restantes são estimativas: forragem de soja, algodão, gergelim e nabo (5), nitrogênio deixado pelo algodão
-e pelo gergelim (3), nitrogênio exigido pelo nabo e pela braquiária (2), palha de caupi, gergelim e girassol (3),
-água no ciclo da crotalária e da braquiária (2), geada do caupi (1) e nematoide de cisto no gergelim (1). O catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
+exigido pela crotalária (Embrapa Agrobiologia), nitrogênio deixado pelo girassol (Embrapa Clima Temperado) e água
+no ciclo da crotalária (C. juncea em lisímetro, Irriga 2016). Os 13 valores restantes são estimativas: forragem de
+soja, algodão, gergelim e nabo (5), nitrogênio deixado pelo algodão e pelo gergelim (3), nitrogênio exigido pelo
+nabo e pela braquiária (2), palha do gergelim (1), água no ciclo da braquiária (1) e nematoide de cisto no gergelim
+(1). O catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
 margem não entra na nota. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
@@ -448,10 +449,10 @@ quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para
 | Rotação | Nota | Água | Solo | Nitrogênio | Pragas | Renda | Margem (R$/ha/ano) |
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Soja → Milho safrinha → pousio *(atual)* | 0,607 | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | 4.550 |
-| Soja → Crotalária → pousio | 0,642 | 0,76 | 0,75 | 0,90 | 0,75 | 0,49 | 2.241 |
+| Soja → Crotalária → pousio | 0,645 | 0,78 | 0,75 | 0,90 | 0,75 | 0,49 | 2.241 |
 | Soja → Gergelim → pousio | 0,576 | 0,70 | 0,75 | 0,50 | 0,53 | 0,63 | 2.844 |
 | Soja → Girassol → pousio | 0,575 | 0,73 | 0,77 | 0,40 | 0,42 | 0,74 | 3.382 |
-| Plano de dois anos: soja e milho, depois soja e crotalária | **0,646** | 0,73 | 0,79 | 0,62 | 0,62 | 0,74 | 3.396 |
+| Plano de dois anos: soja e milho, depois soja e crotalária | **0,647** | 0,74 | 0,79 | 0,62 | 0,62 | 0,74 | 3.396 |
 
 Sem algodão, a rotação atual tem a maior margem do talhão. Com a palha medida pela Embrapa (2 t/ha), a crotalária
 já não ganha em solo do milho safrinha, mas ganha em pragas e nitrogênio, e alternar os dois sistemas fica à
@@ -757,6 +758,7 @@ Os onze casos de relatório cobrem pedidos e lugares diferentes:
 | 41 | **Relatório 11/11** | Nada com o preço vindo do estado do talhão (malha dos estados do IBGE), e não do estado do painel da CONAB mais próximo. | |
 | 42 | **Relatório 11/11** | Nada com os custos de caupi, crotalária e braquiária vindos da CONAB e da Embrapa Agropecuária Oeste (2020 e 2021), levados a 2026 pela alta do milho safrinha da CONAB, e a produtividade do caupi de 1.100 para 1.080 kg/ha. | |
 | 43 | **Relatório 11/11** | Nada com geada e palha do caupi (palha de 2 para 1,4 t/ha) e palha do girassol com fonte; 129 de 143 valores do catálogo com fonte. | |
+| 44 | **Relatório 11/11** | Nada com a água da crotalária de 300 para 230 mm (C. juncea em lisímetro); 130 de 143 valores do catálogo com fonte. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -774,7 +776,7 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 129 de 143 valores têm fonte publicada. Parte do nitrogênio, da
+- **Catálogo parcialmente sustentado.** 130 de 143 valores têm fonte publicada. Parte do nitrogênio, da
   forragem e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
   clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
@@ -803,9 +805,9 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que já foi fe
 no histórico de avaliações; aqui fica só o que falta.
 
 **1. Veracidade dos dados**
-- [ ] Fontes para os 14 valores do catálogo ainda estimados: forragem de soja, algodão de 1ª e de 2ª safra,
+- [ ] Fontes para os 13 valores do catálogo ainda estimados: forragem de soja, algodão de 1ª e de 2ª safra,
   gergelim e nabo forrageiro; nitrogênio deixado pelo algodão de 1ª e de 2ª safra e pelo gergelim; nitrogênio
-  exigido pelo nabo forrageiro e pela braquiária; palha do gergelim; água no ciclo da crotalária e da
+  exigido pelo nabo forrageiro e pela braquiária; palha do gergelim; água no ciclo da
   braquiária; nematoide de cisto no gergelim
 - [ ] Fontes para os custos de milheto e nabo forrageiro, que são estimativas do projeto
 - [ ] Custos de 2024 em diante para feijão-caupi, crotalária e braquiária: hoje são fontes de 2020 e 2021 levadas a
