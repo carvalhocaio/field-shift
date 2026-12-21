@@ -271,7 +271,9 @@ def _income() -> str:
         "<b>Preço</b>, nesta ordem: o que o produtor informa; senão a média das "
         "últimas 52 semanas do preço recebido no estado (CONAB), com a pior e a "
         "melhor semana; senão o preço médio do estado no último ano do IBGE "
-        "(Produção Agrícola Municipal).",
+        "(Produção Agrícola Municipal). O estado é o do talhão, pela malha dos "
+        "estados do IBGE; se ele não tem cotação da cultura, vale o estado do "
+        "painel da CONAB mais próximo, e o relatório avisa.",
         "<b>Preço no município</b>: o preço do estado é multiplicado pela razão entre "
         "o preço do município e o do estado no IBGE "
         f"({municipal['year']}), quando um município do mesmo estado que planta a "

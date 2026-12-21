@@ -64,7 +64,7 @@ catalogo-fontes: ## Rewrites docs/catalogo-fontes.md (which catalog values have 
 economia: ## Rebuilds domain/economics.yaml and municipal_prices.yaml from CONAB and IBGE
 	uv run --group dados python -m field_shift.data.economics_build
 
-fronteira: ## Rebuilds domain/brazil_outline.json, Brazil's border, from IBGE
+fronteira: ## Rebuilds Brazil's border and states' outlines (domain/brazil_*.json) from IBGE
 	uv run python -m field_shift.data.brazil_build
 
 clean: ## Cleans caches

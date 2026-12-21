@@ -287,14 +287,18 @@ ficam de fora porque não mudam com a rotação escolhida.
 | Dado | Fonte |
 |---|---|
 | Produtividade esperada e custo variável | Planilhas de custo de produção da [CONAB](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/planilhas-de-custos-de-producao), do painel mais próximo do talhão que tem a cultura (Sorriso, Rio Verde, Barreiras, Primavera do Leste...), safra 2024 em diante; a mais de 1.500 km, a cultura fica sem margem |
-| Preço | O que o produtor informar na conversa; se não informar, a média das últimas 52 semanas do preço recebido pelo produtor no estado, da série semanal de [Preços Agropecuários da CONAB](https://portaldeinformacoes.conab.gov.br/precos-agropecuarios.html), com a semana mais barata e a mais cara; para girassol e gergelim, que a CONAB não cota, o preço médio do último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade). Os dois são levados ao município do talhão pela diferença entre o preço do município e o do estado na mesma tabela do IBGE |
+| Preço | O que o produtor informar na conversa; se não informar, a média das últimas 52 semanas do preço recebido pelo produtor no estado do talhão (ou, se ele não tem cotação da cultura, no do painel da CONAB mais próximo, com aviso no relatório), da série semanal de [Preços Agropecuários da CONAB](https://portaldeinformacoes.conab.gov.br/precos-agropecuarios.html), com a semana mais barata e a mais cara; para girassol e gergelim, que a CONAB não cota, o preço médio do último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade). Os dois são levados ao município do talhão pela diferença entre o preço do município e o do estado na mesma tabela do IBGE |
 | Culturas sem planilha da CONAB | Gergelim: custo da Embrapa Amazônia Oriental (Paragominas, PA, 2023) e produtividade conferida com a CONAB. Feijão-caupi e plantas de cobertura: custo estimado pelo projeto, dito no relatório ([`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml)) |
 
 Custos e preços são do Brasil, então um talhão fora do país fica sem margem, e a renda não entra na nota. O contorno
 é a [malha territorial do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) de qualidade máxima
 ([`brazil_outline.json`](src/field_shift/domain/brazil_outline.json), gerado por `make fronteira`): as malhas mais
 simples põem cidades gêmeas da fronteira, como Santana do Livramento e Rivera, do lado errado. Sem isso, um talhão
-na Bolívia a 360 km de Campo Novo do Parecis recebia preços e custos de Mato Grosso.
+na Bolívia a 360 km de Campo Novo do Parecis recebia preços e custos de Mato Grosso. O estado do talhão vem da
+malha dos estados do IBGE, de qualidade intermediária
+([`brazil_states.json`](src/field_shift/domain/brazil_states.json)): antes o preço era o do estado do painel mais
+próximo, e um talhão em Vilhena (RO) recebia o preço de Mato Grosso. A malha intermediária tem um quarto do tamanho
+da máxima, então um talhão a cerca de um quilômetro da divisa pode receber o preço do vizinho.
 
 `make economia` baixa as planilhas e a série de preços da CONAB, consulta o IBGE e grava
 [`economics.yaml`](src/field_shift/domain/economics.yaml), com o painel, a safra e o mês de referência de cada
@@ -525,7 +529,7 @@ make web
 | `make eval-variacao` | Roda os dois conjuntos três vezes e resume a aprovação por caso e por rubrica |
 | `make catalogo-fontes` | Regera `docs/catalogo-fontes.md`, com a fonte ou a marca de estimativa de cada valor do catálogo |
 | `make economia` | Regera `economics.yaml` com os custos e a série de preços da CONAB e os preços do IBGE |
-| `make fronteira` | Regera `brazil_outline.json`, o contorno do Brasil da malha do IBGE |
+| `make fronteira` | Regera `brazil_outline.json` e `brazil_states.json`, os contornos do Brasil e dos estados da malha do IBGE |
 
 ### Deploy no Cloud Run
 
@@ -608,7 +612,7 @@ src/field_shift/
 │   ├── hls.py            # HLS 30 m: NDVI dos pixels dentro do talhão, cena a cena
 │   ├── modis.py          # MODIS NDVI via ORNL DAAC
 │   ├── economics_build.py # monta economics.yaml (custos e preços da CONAB, IBGE)
-│   └── brazil_build.py # monta brazil_outline.json (contorno do Brasil, IBGE)
+│   └── brazil_build.py # monta brazil_outline.json e brazil_states.json (contornos do IBGE)
 └── domain/
     ├── climate.py        # climatologia, ET₀, veranicos, início das chuvas
     ├── vegetation.py     # resumo do NDVI
@@ -621,6 +625,7 @@ src/field_shift/
     ├── crops.py
     ├── economics.yaml    # custos e preços da CONAB, preços do IBGE (gerado por make economia)
     ├── brazil_outline.json # contorno do Brasil, malha do IBGE (gerado por make fronteira)
+    ├── brazil_states.json # contorno dos estados, malha do IBGE (gerado por make fronteira)
     ├── economics_estimates.yaml # custos das culturas sem planilha da CONAB, com fonte ou estimados
     ├── economics.py      # margem por cultura no ponto do talhão
     ├── catalog_sources.py # relatório de cobertura das fontes (docs/catalogo-fontes.md)
@@ -747,6 +752,7 @@ Os onze casos de relatório cobrem pedidos e lugares diferentes:
 | 38 | **Relatório 10/10** | Nada sem o índice de renda do catálogo e com 6 valores de forragem com fonte. | |
 | 39 | **Relatório 11/11** | Com o caso novo `llanos_sem_margem` e a rubrica da C. ochroleuca no caso do laudo com cisto, todas as rubricas em 1,0. Antes de criar o caso, o relatório sem margem não dizia que a nota total deixava a renda de fora; o redator passou a dizer. | |
 | 40 | **Relatório 11/11** | Nada sem margem para talhões fora do Brasil (contorno do IBGE) e para culturas cujo painel da CONAB fica a mais de 1.500 km. | |
+| 41 | **Relatório 11/11** | Nada com o preço vindo do estado do talhão (malha dos estados do IBGE), e não do estado do painel da CONAB mais próximo. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 

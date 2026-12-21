@@ -950,6 +950,12 @@ def income_gaps(
             "último ano do IBGE (Produção Agrícola Municipal): a diferença de "
             "uma safra para outra pode ser outra."
         )
+    borrowed = [e for e in used if "sem cotação em" in e.price_source]
+    if borrowed:
+        gaps.append(
+            "Sem cotação no estado do talhão, o preço é o do estado do painel da "
+            "CONAB mais próximo: " + ", ".join(e.name for e in borrowed) + "."
+        )
     far = [e for e in used if e.panel_km and e.panel_km > FAR_PANEL_KM]
     if far:
         gaps.append(

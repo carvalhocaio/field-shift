@@ -12,6 +12,7 @@ from field_shift.domain.economics import (
     load_municipal,
     load_table,
     local_factor,
+    state_of,
 )
 
 LUCAS = (-13.05, -55.91)
@@ -130,6 +131,21 @@ def test_outline_puts_twin_border_towns_on_their_side():
     assert not in_brazil(-30.9053, -55.5508)  # Rivera
     assert in_brazil(-25.5163, -54.5854)  # Foz do Iguaçu
     assert not in_brazil(-25.5097, -54.6111)  # Ciudad del Este
+
+
+def test_price_is_the_field_states_not_the_nearest_panels():
+    # Vilhena-RO: the nearest panel is Campo Novo do Parecis-MT.
+    soy = crop_economics(-12.74, -60.15)["soja"]
+    assert " em RO," in soy.price_source
+    assert state_of(-18.39, -52.55) == "GO"  # Chapadão do Céu
+    assert state_of(-18.79, -52.62) == "MS"  # Chapadão do Sul
+
+
+def test_a_state_without_a_quote_borrows_the_panels_and_says_so():
+    # IBGE has no sesame price in Roraima: the nearest panel is in Pará.
+    sesame = crop_economics(2.82, -60.67)["gergelim"]
+    year = load_table()["price_year"]
+    assert sesame.price_source.endswith(f"em PA em {year}; sem cotação em RR")
 
 
 def test_a_crop_whose_nearest_panel_is_too_far_has_no_margin():

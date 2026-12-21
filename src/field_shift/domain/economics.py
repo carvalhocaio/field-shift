@@ -7,7 +7,9 @@ Margin = expected yield * price - variable cost, per crop and season:
 - yield and variable cost: the crop's CONAB cost panel nearest the field,
   if within MAX_PANEL_KM;
 - price: the farmer's own, when given; otherwise the price received in the
-  state of the nearest panel: CONAB's weekly series averaged over 52 weeks,
+  field's state (IBGE's state outlines, brazil_states.json), or, where that
+  state has no quote for the crop, in the nearest panel's state, as the
+  report says: CONAB's weekly series averaged over 52 weeks,
   with its low and high weeks, or, for crops CONAB does not quote, IBGE PAM
   (production value / quantity of the latest year). Either is then moved to
   the field's municipality by IBGE PAM's ratio of the municipal price to the
@@ -113,16 +115,35 @@ def _brazil_rings() -> list[list[list[float]]]:
     return json.loads(raw.read_text())["rings"]
 
 
-def in_brazil(latitude: float, longitude: float) -> bool:
-    """Whether the point is inside IBGE's outline of Brazil (even-odd rule)."""
+@lru_cache
+def _state_rings() -> dict[str, list[list[list[float]]]]:
+    raw = files("field_shift.domain").joinpath("brazil_states.json")
+    return json.loads(raw.read_text())["states"]
+
+
+def _inside(latitude: float, longitude: float, rings) -> bool:
+    """Whether the point is inside the rings (even-odd rule)."""
     inside = False
-    for ring in _brazil_rings():
+    for ring in rings:
         for (x1, y1), (x2, y2) in zip(ring, ring[1:] + ring[:1], strict=True):
             if (y1 > latitude) != (y2 > latitude) and longitude < x1 + (
                 latitude - y1
             ) * (x2 - x1) / (y2 - y1):
                 inside = not inside
     return inside
+
+
+def in_brazil(latitude: float, longitude: float) -> bool:
+    """Whether the point is inside IBGE's outline of Brazil."""
+    return _inside(latitude, longitude, _brazil_rings())
+
+
+def state_of(latitude: float, longitude: float) -> str | None:
+    """The state (UF) whose IBGE outline holds the point, if any."""
+    for uf, rings in _state_rings().items():
+        if _inside(latitude, longitude, rings):
+            return uf
+    return None
 
 
 @lru_cache
@@ -193,6 +214,13 @@ def _per_kg(price: FarmerPrice) -> float | None:
     return None  # arroba de pluma: cotton only, handled apart
 
 
+def _quoted(table: dict, crop: str, uf: str) -> bool:
+    """Whether CONAB or IBGE has a price for the crop in the state."""
+    return uf in table.get("weekly_prices", {}).get(crop, {}) or uf in table[
+        "prices"
+    ].get(crop, {})
+
+
 def crop_economics(
     latitude: float, longitude: float, farmer_prices: list[FarmerPrice] = ()
 ) -> dict[str, CropEconomics]:
@@ -208,13 +236,18 @@ def crop_economics(
     nearest = min(panels.values(), key=lambda pk: pk[1], default=None)
     if nearest is None or nearest[1] > MAX_PANEL_KM:
         return {}
-    uf = nearest[0]["uf"]
+    panel_uf = nearest[0]["uf"]
+    # The intermediate state map can miss a point the finest border holds.
+    field_uf = state_of(latitude, longitude) or panel_uf
     year = table["price_year"]
     own = {PRICE_GROUP.get(p.crop, p.crop): p for p in farmer_prices if p.price_r > 0}
 
     result: dict[str, CropEconomics] = {}
     for cid, crop in catalog.items():
         group = PRICE_GROUP.get(cid)
+        uf = field_uf
+        if group and not _quoted(table, cid, field_uf):
+            uf = panel_uf  # no quote in the field's state
         reference = table["prices"].get(cid, {}).get(uf) if group else None
         weekly = table.get("weekly_prices", {}).get(cid, {}).get(uf) if group else None
         farmer = own.get(group) if group else None
@@ -270,6 +303,8 @@ def crop_economics(
             )
             if local:
                 price_source += _local_note(*local, load_municipal()["year"])
+            if uf != field_uf:
+                price_source += f"; sem cotação em {field_uf}"
         elif reference:
             price_kg = reference["r_per_kg"]
             price_source = f"IBGE, preço médio recebido em {uf} em {year}"
@@ -279,6 +314,8 @@ def crop_economics(
                     f"IBGE, preço médio recebido em {local[0]} em "
                     f"{load_municipal()['year']}"
                 )
+            if uf != field_uf:
+                price_source += f"; sem cotação em {field_uf}"
             if group == COTTON and reference.get("yield_kg_ha"):
                 # IBGE prices seed cotton: pair it with IBGE's seed-cotton yield.
                 yield_kg = reference["yield_kg_ha"]
