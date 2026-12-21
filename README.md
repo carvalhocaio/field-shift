@@ -810,8 +810,9 @@ no histórico de avaliações; aqui fica só o que falta.
 **2. Projeto aberto**
 - [ ] Ligar no GitHub o relato privado de vulnerabilidades, para onde o [SECURITY.md](SECURITY.md) aponta, a
   varredura de segredos com bloqueio no push e as atualizações de segurança do Dependabot
+- [ ] Ligar no GitHub a denúncia de conteúdo aos mantenedores, para onde o
+  [código de conduta](CODE_OF_CONDUCT.md) aponta
 - [ ] Proteger a `main`: pull request com o CI verde para quem colabora
-- [ ] Código de conduta
 - [ ] Tópicos do repositório e a primeira versão (`v0.1.0`), com notas
 - [ ] Resumo do README em inglês, para quem não lê português
 
@@ -830,7 +831,8 @@ Contribuições são bem-vindas, de código e de conhecimento agronômico. Uma f
 catálogo, ou a revisão de um agrônomo, vale tanto quanto uma correção de código. O
 [CONTRIBUTING.md](CONTRIBUTING.md) explica como preparar o ambiente, as regras para uma fonte entrar no catálogo e
 o que um pull request precisa passar. Para uma fonte ou um erro, há modelos de issue. Uma falha de segurança, como
-um segredo que vaza, não vai numa issue pública: o [SECURITY.md](SECURITY.md) diz como reportar.
+um segredo que vaza, não vai numa issue pública: o [SECURITY.md](SECURITY.md) diz como reportar. Quem participa
+segue o [código de conduta](CODE_OF_CONDUCT.md).
 
 ## Licença
 
