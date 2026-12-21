@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-123 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+126 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -11,8 +11,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Valor | soja | milho_verao | algodao_1a | milho_safrinha | algodao_2a | sorgo | milheto | crotalaria | feijao_caupi | gergelim | girassol | nabo_forrageiro | braquiaria |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 300 est. | 280 F | 500 F | 400 F | 340 F | 300 est. |
-| N deixado | 0,3 F | 0 F | 0 est. | 0 F | 0 est. | 0 F | 0 F | 0,5 F | 0,4 F | 0 est. | 0 est. | 0,1 F | 0 F |
-| N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 est. | 0 F | 0,3 F | 0,5 F | 0,2 est. | 0,2 est. |
+| N deixado | 0,3 F | 0 F | 0 est. | 0 F | 0 est. | 0 F | 0 F | 0,5 F | 0,4 F | 0 est. | 0 F | 0,1 F | 0 F |
+| N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 F | 0 F | 0,3 F | 0,5 F | 0,2 est. | 0,2 est. |
 | Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 2 est. | 2 est. | 3 est. | 2 F | 7 F* |
 | Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 est. | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
@@ -20,7 +20,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Forragem | 0 est. | 0,5 F | 0 est. | 0,5 F | 0 est. | 0,5 F | 0,6 F | 0 F | 0,2 F | 0 est. | 0,2 F | 0,3 est. | 1 F |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 F* | 0,9 F* |
 | Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F* | 0,8 F | 0 est. | 0 F | 0,1 F | 0 F |
-| Galhas (Meloidogyne) | 0,8 F | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 est. | 0,2 F* | 0,1 F |
+| Galhas (Meloidogyne) | 0,8 F | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 F | 0,2 F* | 0,1 F |
 
 ## O que cada fonte sustenta
 
@@ -136,6 +136,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Crotalária (spectabilis/ochroleuca) (`crotalaria`)
 
 - N deixado = 0,5: O milho depois da crotalária juncea ainda precisa de N em cobertura; só o feijão-bravo-do-ceará dispensa. Antes 0,8; ajustado à fonte: deixa N, mas não o bastante para dispensar a adubação. [carvalho_ct181_2018, p. 6 do PDF]
+- N exigido = 0: A C. spectabilis na entrelinha do café orgânico, na estação da PESAGRO-RIO em Avelar (RJ), colocou cerca de 40 kg/ha de N no sistema por fixação biológica: leguminosa que não precisa de adubo nitrogenado. [ricci_doc208_2006, p. 7 do PDF]
 - Palha (t/ha) = 2: Crotalária juncea na entressafra do milho no DF: 2,3 t/ha, com reciclagem lenta (238 dias). Antes 6; ajustado à fonte, a única medida para a crotalária nessa janela. [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,2: Baixar a temperatura de 32/26 °C (dia/noite) reduziu altura, área foliar e emissão de folhas da C. spectabilis. [patterson_1982, p. 1 do PDF]
 - Sensível a geada = 0,7: A matéria seca caiu abaixo de 29/23 °C. O artigo não trata de geada: mostra uma planta de clima quente, e o valor de geada é inferência a partir disso. [patterson_1982, p. 1 do PDF]
@@ -178,6 +179,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Girassol (`girassol`)
 
 - Água no ciclo (mm) = 400: ET abaixo de 450 mm em cultivares de ciclo curto; típico de 500 a 650 mm. [fao66_2012, p. 79 do PDF]
+- N deixado = 0: Grande parte dos nutrientes volta à lavoura com a palha, mas o nitrogênio e o fósforo saem em quantidade nos grãos (23 kg de N por tonelada); a ciclagem que a Embrapa destaca é de potássio, cálcio e boro. [oliveira_guia_girassol_2013, p. 13 do PDF]
 - N exigido = 0,5: Na safrinha do Cerrado, 30 a 40 kg/ha de N no sulco e 40 a 60 kg/ha em cobertura (70 a 100 kg/ha), perto do milho safrinha. Antes 0,4; ajustado à fonte. [sanzonowicz_rt30_2001, p. 2 do PDF]
 - Sensível a calor = 0,3: Temperatura ótima de 28 °C e máxima de 40 °C para o desenvolvimento. [fao66_2012, p. 78 do PDF]
 - Sensível a geada = 0,6: As plântulas são bem sensíveis a frio e geada até a sexta folha; antecipar a semeadura aumenta o risco de perder o estande. [fao66_2012, p. 78 do PDF]
@@ -185,6 +187,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Forragem = 0,2: Dá silagem de boa fermentação na safrinha, mas com fibra mais lignificada e menos digestível que as de milho e sorgo, o que restringe o uso para animais mais exigentes. [goncalves_girassol_silagem_2005, p. 1 do PDF]
 - Pratylenchus = 0,5: Girassol está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
+- Galhas (Meloidogyne) = 0,7: Em casa de vegetação, os 14 genótipos multiplicaram M. incognita (FR de 6,5 a 73,3, contra até 107,4 na soja suscetível); contra M. javanica só BRS 321 e BRS 323 foram resistentes, e o FR chegou a 73,4. O laudo não separa as espécies de galha, então vale o caso de M. incognita. [dias_ct135_2017, p. 3 do PDF]
 
 ### Nabo forrageiro (`nabo_forrageiro`)
 
@@ -262,4 +265,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `embrapa_sorgo_ilpf_2015`: EMBRAPA MILHO E SORGO. Cultivo do sorgo: o sorgo em sistemas integrados lavoura-pecuária-floresta. 9. ed. Sete Lagoas: Embrapa Milho e Sorgo, 2015. (Sistema de Produção, 2). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/748791/1/Sorgo-O-sorgo-em-sistemas-integrados-lavoura-pecuaria-floresta.pdf>
 - `cavasani_pvb_2024`: CAVASANI, J. P. S. et al. Crotalaria spectabilis Roth. (Fabaceae, Papilionoideae) seed poisoning in cattle and use of liver biopsy to diagnose subclinical disease. Pesquisa Veterinária Brasileira, v. 44, 2024. DOI: 10.1590/1678-5150-PVB-7439. <https://www.scielo.br/j/pvb/a/tRMbSZF9rLTBQmHYHTNLQSr/?lang=en>
 - `goncalves_girassol_silagem_2005`: GONÇALVES, L. C.; PEREIRA, L. G. R.; TOMICH, T. R.; RODRIGUES, J. A. S. Silagem de girassol como opção forrageira. In: LEITE, R. M. V. B. de C.; BRIGHENTI, A. M.; CASTRO, C. de (ed.). Girassol no Brasil. Londrina: Embrapa Soja, 2005. p. 123-143. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/792184/1/Silagem-de-girassol-como-opcao-forrageira-capitulo-7.pdf>
+- `dias_ct135_2017`: DIAS, W. P.; MORAES, L. A. C.; CARVALHO, C. G. P. de; ORSINI, I. P.; LEITE, R. M. V. B. de C. et al. Sucessão soja/girassol como opção de manejo em áreas infestadas com nematoides de galha e das lesões radiculares. Londrina: Embrapa Soja, 2017. (Circular Técnica, 135). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1084164/1/CT135.pdf>
+- `ricci_doc208_2006`: RICCI, M. dos S. F.; ALVES, B. J. R.; COSTA, J. R. Cultivo de Crotalaria spectabilis intercalada ao café arábica plantado em diferentes espaçamentos sob manejo orgânico. Seropédica: Embrapa Agrobiologia, 2006. (Documentos, 208). <https://www.infoteca.cnptia.embrapa.br/bitstream/doc/628847/1/doc208.pdf>
+- `oliveira_guia_girassol_2013`: OLIVEIRA, A. C. B. de; ROSA, A. P. S. A. da (ed.). Guia prático do cultivo do girassol. Brasília, DF: Embrapa, 2013. Embrapa Clima Temperado. <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1002841/1/Guia-pratico-do-cultivo-do-girassol-final-web.pdf>
 - `patterson_1982`: PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448. <https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C>

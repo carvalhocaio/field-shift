@@ -350,7 +350,7 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 123 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje 126 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
 e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca e
@@ -369,10 +369,11 @@ preso pela palha das gramíneas e do milho (Embrapa Algodão), palha do algodão
 geada do girassol (FAO 66), galhas na soja (Embrapa Soja), nematoide de cisto no caupi e no nabo (Embrapa Clima
 Temperado) e na crotalária (Schidlowski, UEL 2016), nitrogênio deixado pelo caupi (Embrapa Meio-Norte) e forragem
 do milho, do sorgo, do girassol, do caupi e da crotalária, que é tóxica ao gado (Embrapa Milho e Sorgo, Embrapa
-Soja, Embrapa Meio-Norte e Pesquisa Veterinária Brasileira 2024). Os 20 valores restantes são estimativas:
-nitrogênio deixado e exigido (7), forragem de soja, algodão, gergelim e nabo (5), palha de caupi, gergelim e
-girassol (3), água no ciclo da crotalária e da braquiária (2), geada do caupi (1), nematoide de cisto no gergelim
-(1) e galhas no girassol (1). O catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
+Soja, Embrapa Meio-Norte e Pesquisa Veterinária Brasileira 2024), galhas no girassol (Embrapa Soja), nitrogênio
+exigido pela crotalária (Embrapa Agrobiologia) e nitrogênio deixado pelo girassol (Embrapa Clima Temperado). Os 17
+valores restantes são estimativas: forragem de soja, algodão, gergelim e nabo (5), nitrogênio deixado pelo algodão
+e pelo gergelim (3), nitrogênio exigido pelo nabo e pela braquiária (2), palha de caupi, gergelim e girassol (3),
+água no ciclo da crotalária e da braquiária (2), geada do caupi (1) e nematoide de cisto no gergelim (1). O catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
 margem não entra na nota. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
@@ -743,7 +744,7 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 123 de 143 valores têm fonte publicada. Parte do nitrogênio, da
+- **Catálogo parcialmente sustentado.** 126 de 143 valores têm fonte publicada. Parte do nitrogênio, da
   forragem e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
   clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
@@ -810,6 +811,8 @@ que ficaram abertos dependem de algo de fora do projeto e estão marcados como a
   e produtividade conferida com a CONAB; caupi e plantas de cobertura seguem estimados
 - [x] Fim do índice de renda do catálogo (sem margem, a renda não entra na nota) e fontes para a forragem de milho,
   sorgo, girassol, caupi e crotalária: 123 de 143 valores
+- [x] Fontes para as galhas no girassol, o nitrogênio exigido pela crotalária e o deixado pelo girassol: 126 de 143
+  valores
 - [ ] Adiado: fontes da Fundação MT. O ensaio de Rondonópolis saiu na Nematropica, que recusa o acesso automático,
   e a notícia no site da fundação saiu do ar; entra quando houver o PDF
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)

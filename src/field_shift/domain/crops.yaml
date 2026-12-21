@@ -175,6 +175,15 @@ sources:
   goncalves_girassol_silagem_2005:
     citation: "GONÇALVES, L. C.; PEREIRA, L. G. R.; TOMICH, T. R.; RODRIGUES, J. A. S. Silagem de girassol como opção forrageira. In: LEITE, R. M. V. B. de C.; BRIGHENTI, A. M.; CASTRO, C. de (ed.). Girassol no Brasil. Londrina: Embrapa Soja, 2005. p. 123-143."
     url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/792184/1/Silagem-de-girassol-como-opcao-forrageira-capitulo-7.pdf
+  dias_ct135_2017:
+    citation: "DIAS, W. P.; MORAES, L. A. C.; CARVALHO, C. G. P. de; ORSINI, I. P.; LEITE, R. M. V. B. de C. et al. Sucessão soja/girassol como opção de manejo em áreas infestadas com nematoides de galha e das lesões radiculares. Londrina: Embrapa Soja, 2017. (Circular Técnica, 135)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1084164/1/CT135.pdf
+  ricci_doc208_2006:
+    citation: "RICCI, M. dos S. F.; ALVES, B. J. R.; COSTA, J. R. Cultivo de Crotalaria spectabilis intercalada ao café arábica plantado em diferentes espaçamentos sob manejo orgânico. Seropédica: Embrapa Agrobiologia, 2006. (Documentos, 208)."
+    url: https://www.infoteca.cnptia.embrapa.br/bitstream/doc/628847/1/doc208.pdf
+  oliveira_guia_girassol_2013:
+    citation: "OLIVEIRA, A. C. B. de; ROSA, A. P. S. A. da (ed.). Guia prático do cultivo do girassol. Brasília, DF: Embrapa, 2013. Embrapa Clima Temperado."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1002841/1/Guia-pratico-do-cultivo-do-girassol-final-web.pdf
   patterson_1982:
     citation: "PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448."
     url: https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C
@@ -508,6 +517,8 @@ crops:
     host_caveats:
       heterodera_glycines: "O laudo confirma o nematoide de cisto: semear Crotalaria spectabilis, e não C. ochroleuca. Na spectabilis o nematoide não completa o ciclo; na ochroleuca forma fêmeas com ovos (Schidlowski, UEL 2016)."
     refs:
+      n_demand:
+        - {source: ricci_doc208_2006, page: 7, stance: apoia, note: "A C. spectabilis na entrelinha do café orgânico, na estação da PESAGRO-RIO em Avelar (RJ), colocou cerca de 40 kg/ha de N no sistema por fixação biológica: leguminosa que não precisa de adubo nitrogenado."}
       forage:
         - {source: cavasani_pvb_2024, page: 1, stance: apoia, note: "Surtos em Diamantino e Campo Verde (MT): bovinos que comeram ração contaminada com sementes de C. spectabilis tiveram lesão grave no fígado. É tóxica ao gado, não forragem."}
       heterodera_host:
@@ -629,6 +640,10 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.7
     refs:
+      n_supply:
+        - {source: oliveira_guia_girassol_2013, page: 13, stance: apoia, note: "Grande parte dos nutrientes volta à lavoura com a palha, mas o nitrogênio e o fósforo saem em quantidade nos grãos (23 kg de N por tonelada); a ciclagem que a Embrapa destaca é de potássio, cálcio e boro."}
+      meloidogyne_host:
+        - {source: dias_ct135_2017, page: 3, stance: apoia, note: "Em casa de vegetação, os 14 genótipos multiplicaram M. incognita (FR de 6,5 a 73,3, contra até 107,4 na soja suscetível); contra M. javanica só BRS 321 e BRS 323 foram resistentes, e o FR chegou a 73,4. O laudo não separa as espécies de galha, então vale o caso de M. incognita."}
       forage:
         - {source: goncalves_girassol_silagem_2005, page: 1, stance: apoia, note: "Dá silagem de boa fermentação na safrinha, mas com fibra mais lignificada e menos digestível que as de milho e sorgo, o que restringe o uso para animais mais exigentes."}
       frost_sensitivity:
