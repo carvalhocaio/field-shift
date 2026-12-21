@@ -5,12 +5,25 @@
 # variable_cost_r_ha: custo variável por hectare (semente, adubo, defensivos,
 # operações), como o "custo variável" das planilhas da CONAB.
 # yield_kg_ha: só para culturas vendidas; plantas de cobertura não têm receita.
+# refs: fontes por campo, como no catálogo; o que não tem fonte segue estimativa.
 
 crops:
   gergelim:
     yield_kg_ha: 650
-    variable_cost_r_ha: 1500
-    note: "Safrinha de baixo investimento em adubo; produtividade comum no MT entre 500 e 800 kg/ha."
+    variable_cost_r_ha: 1880
+    note: "Safrinha mecanizada depois da soja."
+    refs:
+      variable_cost_r_ha:
+        - source: santos_bpd178_2026
+          page: 7
+          note: "500 ha de gergelim de safrinha depois da soja em Paragominas (PA), 2023: serviços R$ 178.220 e materiais R$ 763.116, ou R$ 1.883/ha sem terra e capital. Inclui 20% da adubação da soja, rateada ao gergelim. Antes R$ 1.500; ajustado à fonte."
+      yield_kg_ha:
+        - source: santos_bpd178_2026
+          page: 7
+          note: "Produtividade média de 600 kg/ha no mesmo sistema."
+        - source: conab_safra_2025
+          page: 11
+          note: "Média nacional de 547 kg/ha em 2023/24 e 657 kg/ha em 2024/25, com quase toda a área no MT."
   feijao_caupi:
     yield_kg_ha: 1100
     variable_cost_r_ha: 2400
@@ -27,3 +40,13 @@ crops:
   braquiaria:
     variable_cost_r_ha: 250
     note: "Semente semeada junto com o milho; o valor de pastejo entra na nota de forragem, não na renda."
+
+sources:
+  santos_bpd178_2026:
+    label: "Embrapa Amazônia Oriental, Paragominas (PA), 2023"
+    citation: "SANTOS, J. C. dos; AZEVEDO, R. de. Custos e desempenho econômico-financeiro do sistema de produção de gergelim no polo de produção de Paragominas, Pará. Belém, PA: Embrapa Amazônia Oriental, 2026. (Boletim de Pesquisa e Desenvolvimento, 178)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1185793/1/BPD178.pdf
+  conab_safra_2025:
+    label: "CONAB, 12º levantamento da safra 2024/25"
+    citation: "CONAB. Acompanhamento da safra brasileira de grãos, v. 12, safra 2024/25, n. 12, décimo segundo levantamento. Brasília, DF: Conab, setembro 2025."
+    url: https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/safras/safra-de-graos/boletim-da-safra-de-graos/12o-levantamento-safra-2024-25/e-book_boletim-de-safras-12o-levantamento_2025.pdf

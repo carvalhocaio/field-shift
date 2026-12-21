@@ -136,9 +136,24 @@ def _local_note(place: str, factor: float, year: int) -> str:
 
 
 @lru_cache
-def load_estimates() -> dict:
+def _estimates_file() -> dict:
     raw = files("field_shift.domain").joinpath("economics_estimates.yaml")
-    return yaml.safe_load(raw.read_text())["crops"]
+    return yaml.safe_load(raw.read_text())
+
+
+def load_estimates() -> dict:
+    return _estimates_file()["crops"]
+
+
+def load_estimate_sources() -> dict:
+    """Sources for the costs and yields of crops without a CONAB sheet."""
+    return _estimates_file().get("sources", {})
+
+
+def _estimate_source(spec: dict, field: str) -> str | None:
+    """The label of the first source for one field of an estimate, if any."""
+    refs = spec.get("refs", {}).get(field)
+    return load_estimate_sources()[refs[0]["source"]]["label"] if refs else None
 
 
 def _quote(crop_group: str | None, r_per_kg: float) -> str:
@@ -194,8 +209,15 @@ def crop_economics(
             spec = estimates[cid]
             yield_kg = spec.get("yield_kg_ha", 0.0)
             cost = spec["variable_cost_r_ha"]
-            cost_source = "estimativa do projeto"
-            estimate, km = True, None
+            cost_source = (
+                _estimate_source(spec, "variable_cost_r_ha") or "estimativa do projeto"
+            )
+            # Still an estimate while the cost, or the yield of a cash crop,
+            # has no published source.
+            estimate = cost_source == "estimativa do projeto" or bool(
+                yield_kg and not _estimate_source(spec, "yield_kg_ha")
+            )
+            km = None
         else:
             continue
 

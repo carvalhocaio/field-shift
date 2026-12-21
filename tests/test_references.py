@@ -5,6 +5,7 @@ from field_shift.domain import climate
 from field_shift.domain import rotations as rot
 from field_shift.domain.catalog_sources import coverage
 from field_shift.domain.crops import SOURCED_FIELDS, load_catalog, load_sources
+from field_shift.domain.economics import load_estimate_sources
 from field_shift.references import num, page, pct
 
 
@@ -71,6 +72,8 @@ def test_every_catalog_value_and_source_is_on_the_page() -> None:
     for source in load_sources().values():
         assert f'id="ref-{source.id}"' in html
     assert 'id="ref-conab_custos"' in html and 'id="ref-ibge_pam_municipios"' in html
+    for key in load_estimate_sources():
+        assert f'id="ref-{key}"' in html and f'href="#ref-{key}"' in html
     for crop in load_catalog().values():
         for caveat in crop.host_caveats.values():
             assert caveat in text

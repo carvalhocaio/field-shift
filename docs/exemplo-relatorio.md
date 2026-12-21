@@ -55,10 +55,10 @@
   * Água: Gergelim consome 500,0 mm para 717,0 mm disponíveis (chuva mais 91,0 mm de reserva do solo; razão 1,43).
   * Solo: Cobertura viva em 9 dos 12 meses; protege 96% da chuva anual; palha estimada em 7 t/ha. Meses sem cultura viva: 7, 8 e 9.
   * Pragas: Hospedabilidade a *Pratylenchus brachyurus* de 0,2.
-  * Renda: Margem de referência de R$ 3.224,00/ha/ano (Soja R$ 2.801,00/ha; Gergelim R$ 423,00/ha).
-  * Comparativo (*versus* atual): Ganho em pragas (+0,21) e nitrogênio (+0,15); todavia, apresenta perda em renda (-0,29, representando perda de R$ 1.326,00/ha na margem), perda em solo (-0,08) e perda discreta em água (-0,01), resultando em perda na nota total para 0,593 (-0,014). Viabilidade 0,91.
+  * Renda: Margem de referência de R$ 2.844,00/ha/ano (Soja R$ 2.801,00/ha; Gergelim R$ 43,00/ha).
+  * Comparativo (*versus* atual): Ganho em pragas (+0,21) e nitrogênio (+0,15); todavia, apresenta perda em renda (-0,37, representando perda de R$ 1.706,00/ha na margem), perda em solo (-0,08) e perda discreta em água (-0,01), resultando em perda na nota total para 0,576 (-0,031). Viabilidade 0,91.
 * **Benefícios:** Quebra ciclos de pragas e doenças por ser de outra família botânica, com baixa multiplicação de *Pratylenchus brachyurus* e saldo financeiro positivo na safrinha.
-* **Riscos e o que validar no campo:** Mercado de exportação concentrado, exigindo confirmação prévia de compradores e logística local. O preço foi baseado na média do IBGE de 2025 e o custo foi estimado pelo projeto. No ano mais seco, a reserva de água no solo no mês 5 recuou para 67,0 mm.
+* **Riscos e o que validar no campo:** Mercado de exportação concentrado, exigindo confirmação prévia de compradores e logística local. O preço foi baseado na média do IBGE de 2025 e o custo vem da Embrapa Amazônia Oriental, de lavouras em Paragominas (PA) em 2023. No ano mais seco, a reserva de água no solo no mês 5 recuou para 67,0 mm.
 
 ---
 
@@ -95,7 +95,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Atual: Soja → Milho safrinha** | **0,607** | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | R$ 4.550,00 |
 | **Alt. 1: Soja → Crotalária** | **0,638** | 0,76 | 0,75 | 0,90 | 0,75 | 0,47 | R$ 2.151,00 |
-| **Alt. 2: Soja → Gergelim** | **0,593** | 0,70 | 0,75 | 0,50 | 0,53 | 0,71 | R$ 3.224,00 |
+| **Alt. 2: Soja → Gergelim** | **0,576** | 0,70 | 0,75 | 0,50 | 0,53 | 0,63 | R$ 2.844,00 |
 | **Alt. 3: Soja → Girassol** | **0,575** | 0,73 | 0,77 | 0,40 | 0,42 | 0,74 | R$ 3.382,00 |
 | **Plano 2 Anos: Milho / Crotalária** | **0,644** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | R$ 3.350,00 |
 
@@ -111,7 +111,7 @@
 * **Sem análise de solo do talhão:** Teores de argila, matéria orgânica, fósforo, potássio e saturação por bases (V%) não foram informados e precisam ser validados em campo.
 * **Dados meteorológicos:** O início das chuvas e os veranicos foram obtidos via satélite/modelo (NASA POWER em grade de ~50 km); comparar com os registros do pluviômetro local da fazenda.
 * **Resolução do NDVI MODIS:** O sensor de 250 m mistura áreas vizinhas, estradas internas e reservas florestais.
-* **Margens econômicas:** Calculadas como margem sobre o custo variável com produtividades e custos de referência regional, não correspondendo ao lucro líquido final. Os preços de gergelim e girassol baseiam-se na média estadual do IBGE, e os custos de crotalária e gergelim foram estimados. Convidamos o produtor a informar os seus custos e preços recebidos reais para maior precisão.
+* **Margens econômicas:** Calculadas como margem sobre o custo variável com produtividades e custos de referência regional, não correspondendo ao lucro líquido final. Os preços de gergelim e girassol baseiam-se na média estadual do IBGE, o custo da crotalária foi estimado e o do gergelim vem da Embrapa Amazônia Oriental (Paragominas, PA). Convidamos o produtor a informar os seus custos e preços recebidos reais para maior precisão.
 
 ---
 

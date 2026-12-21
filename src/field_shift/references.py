@@ -262,8 +262,9 @@ def _income() -> str:
         "próximo do talhão. Um painel a mais de "
         f"{num(economics.FAR_PANEL_KM)} km é apontado como lacuna; a mais de "
         f"{num(economics.MAX_PANEL_KM)} km a margem não é calculada. As culturas "
-        "sem planilha da CONAB (plantas de cobertura, gergelim, caupi) usam "
-        "estimativas do projeto, marcadas no relatório.",
+        "sem planilha da CONAB (plantas de cobertura, gergelim, caupi) usam os "
+        "números da tabela abaixo; os sem fonte são estimativas do projeto, "
+        "marcadas no relatório.",
         "<b>Preço</b>, nesta ordem: o que o produtor informa; senão a média das "
         "últimas 52 semanas do preço recebido no estado (CONAB), com a pior e a "
         "melhor semana; senão o preço médio do estado no último ano do IBGE "
@@ -282,7 +283,38 @@ def _income() -> str:
         "<b>Nota de forragem</b>: só conta quando o produtor tem gado; é o maior "
         "valor de forragem entre as culturas do sistema.",
     ]
-    return _section("renda", "Renda e forragem", _li(items))
+    return _section("renda", "Renda e forragem", _li(items) + _estimates())
+
+
+def _estimates() -> str:
+    """Cost and yield of the crops without a CONAB sheet, with their sources."""
+    catalog = load_catalog()
+    fields = (("yield_kg_ha", "kg/ha"), ("variable_cost_r_ha", "R$/ha"))
+    rows = []
+    for cid, spec in economics.load_estimates().items():
+        cells = []
+        for field, unit in fields:
+            if field not in spec:
+                cells.append("<td>sem venda</td>")
+                continue
+            refs = spec.get("refs", {}).get(field, [])
+            notes = "".join(
+                f'<li>{escape(r["note"])} <a href="#ref-{escape(r["source"])}">'
+                f"[{escape(r['source'])}, p. {r['page']} do PDF]</a></li>"
+                for r in refs
+            )
+            value = f"{num(spec[field])} {unit}"
+            if notes:
+                cells.append(f'<td class="src">{value}<ul>{notes}</ul></td>')
+            else:
+                cells.append(f'<td class="est">{value}: estimativa do projeto</td>')
+        rows.append(f"<tr><th>{escape(catalog[cid].name)}</th>{''.join(cells)}</tr>")
+    return (
+        "<h3>Culturas sem planilha da CONAB</h3>"
+        '<div class="wide"><table><thead><tr><th>Cultura</th>'
+        "<th>Produtividade</th><th>Custo variável</th></tr></thead>"
+        f"<tbody>{''.join(rows)}</tbody></table></div>"
+    )
 
 
 def _total() -> str:
@@ -446,6 +478,10 @@ def _bibliography() -> str:
         (key, s["citation"], s["url"]) for key, s in economics_sources.items()
     ]
     entries.append(("ibge_pam_municipios", municipal["citation"], municipal["url"]))
+    entries += [
+        (key, s["citation"], s["url"])
+        for key, s in economics.load_estimate_sources().items()
+    ]
     items = [
         f'<li id="ref-{escape(key)}"><code>{escape(key)}</code> {escape(citation)} '
         f'<a href="{escape(url)}" rel="noopener">{escape(url)}</a></li>'

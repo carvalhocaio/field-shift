@@ -286,7 +286,7 @@ ficam de fora porque não mudam com a rotação escolhida.
 |---|---|
 | Produtividade esperada e custo variável | Planilhas de custo de produção da [CONAB](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/planilhas-de-custos-de-producao), do painel mais próximo do talhão (Sorriso, Rio Verde, Barreiras, Primavera do Leste...), safra 2024 em diante |
 | Preço | O que o produtor informar na conversa; se não informar, a média das últimas 52 semanas do preço recebido pelo produtor no estado, da série semanal de [Preços Agropecuários da CONAB](https://portaldeinformacoes.conab.gov.br/precos-agropecuarios.html), com a semana mais barata e a mais cara; para girassol e gergelim, que a CONAB não cota, o preço médio do último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade). Os dois são levados ao município do talhão pela diferença entre o preço do município e o do estado na mesma tabela do IBGE |
-| Culturas sem planilha da CONAB | Gergelim, feijão-caupi e plantas de cobertura: custo estimado pelo projeto ([`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml)), dito no relatório |
+| Culturas sem planilha da CONAB | Gergelim: custo da Embrapa Amazônia Oriental (Paragominas, PA, 2023) e produtividade conferida com a CONAB. Feijão-caupi e plantas de cobertura: custo estimado pelo projeto, dito no relatório ([`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml)) |
 
 `make economia` baixa as planilhas e a série de preços da CONAB, consulta o IBGE e grava
 [`economics.yaml`](src/field_shift/domain/economics.yaml), com o painel, a safra e o mês de referência de cada
@@ -431,7 +431,7 @@ quer mais palhada, os nematoides estão aumentando e ele não tem estrutura para
 |---|:-:|:-:|:-:|:-:|:-:|:-:|:-:|
 | Soja → Milho safrinha → pousio *(atual)* | 0,607 | 0,71 | 0,83 | 0,35 | 0,32 | 1,00 | 4.550 |
 | Soja → Crotalária → pousio | 0,638 | 0,76 | 0,75 | 0,90 | 0,75 | 0,47 | 2.151 |
-| Soja → Gergelim → pousio | 0,593 | 0,70 | 0,75 | 0,50 | 0,53 | 0,71 | 3.224 |
+| Soja → Gergelim → pousio | 0,576 | 0,70 | 0,75 | 0,50 | 0,53 | 0,63 | 2.844 |
 | Soja → Girassol → pousio | 0,575 | 0,73 | 0,77 | 0,40 | 0,42 | 0,74 | 3.382 |
 | Plano de dois anos: soja e milho, depois soja e crotalária | **0,644** | 0,73 | 0,79 | 0,62 | 0,62 | 0,73 | 3.350 |
 
@@ -600,7 +600,7 @@ src/field_shift/
     ├── crops.yaml        # catálogo curado + regras regionais + fontes de cada valor
     ├── crops.py
     ├── economics.yaml    # custos e preços da CONAB, preços do IBGE (gerado por make economia)
-    ├── economics_estimates.yaml # custos estimados das culturas sem planilha da CONAB
+    ├── economics_estimates.yaml # custos das culturas sem planilha da CONAB, com fonte ou estimados
     ├── economics.py      # margem por cultura no ponto do talhão
     ├── catalog_sources.py # relatório de cobertura das fontes (docs/catalogo-fontes.md)
     └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
@@ -721,6 +721,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 34 | **Relatório 10/10** | Nada com 16 valores novos com fonte para calor, nitrogênio e palha, o N exigido pelo girassol de 0,4 para 0,5 (Embrapa Cerrados) e o calor do caupi de 0,3 para 0,4 (Embrapa Meio-Norte). | |
 | 35 | **Relatório 10/10** | Nada com 9 valores novos com fonte e o nematoide de cisto no feijão-caupi de 0,3 para 0,8 (Embrapa Clima Temperado). | |
 | 36 | **Relatório 10/10** | Nada com o aviso de semear a C. spectabilis, e não a C. ochroleuca, quando o laudo confirma o nematoide de cisto. | |
+| 37 | **Relatório 10/10** | Nada com o custo do gergelim de R$ 1.500 para R$ 1.880 por hectare (Embrapa Amazônia Oriental, Paragominas). | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -755,8 +756,9 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   recomeça sem o histórico). Guardar de vez pede um banco externo (Cloud SQL) em `FIELD_SHIFT_SESSION_URI`.
 - **Margem de referência, não da fazenda.** Produtividade e custo são os de um painel da CONAB, e o preço de
   referência é a média de um ano no estado, não o da praça do talhão nem o de hoje. O algodão não conta a venda do
-  caroço, então a margem dele fica abaixo da real; algodão de 1ª e de 2ª safra recebem a mesma produtividade, e o
-  custo de gergelim, feijão-caupi e plantas de cobertura é estimado.
+  caroço, então a margem dele fica abaixo da real; algodão de 1ª e de 2ª safra recebem a mesma produtividade. O
+  custo do gergelim vem de lavouras no Pará, não no Mato Grosso, e inclui 20% da adubação da soja, que a soja da
+  CONAB já conta; o custo e a produtividade do feijão-caupi e o custo das plantas de cobertura são estimados.
 
 ## Roadmap
 
@@ -800,6 +802,8 @@ que ficaram abertos dependem de algo de fora do projeto e estão marcados como a
   algodão: 108 de 156 valores
 - [x] Fontes para a seca da soja, a geada do girassol, os nematoides de cisto e de galhas e o nitrogênio deixado
   pelo milho e pelo caupi: 117 de 156 valores
+- [x] Custo do gergelim pela Embrapa Amazônia Oriental (Paragominas, 2023), de R$ 1.500 para R$ 1.880 por hectare,
+  e produtividade conferida com a CONAB; caupi e plantas de cobertura seguem estimados
 - [ ] Adiado: fontes da Fundação MT. O ensaio de Rondonópolis saiu na Nematropica, que recusa o acesso automático,
   e a notícia no site da fundação saiu do ar; entra quando houver o PDF
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)

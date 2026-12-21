@@ -5,6 +5,7 @@ from field_shift.domain.economics import (
     PRICE_GROUP,
     FarmerPrice,
     crop_economics,
+    load_estimate_sources,
     load_estimates,
     load_municipal,
     load_table,
@@ -32,6 +33,25 @@ def test_every_catalog_crop_has_a_cost_from_conab_or_an_estimate():
     ]
     assert missing == []
     assert not set(estimates) & {c for c, s in table["costs"].items() if s}
+
+
+def test_estimate_refs_point_to_known_sources_and_pages():
+    sources = load_estimate_sources()
+    for spec in load_estimates().values():
+        for field, refs in spec.get("refs", {}).items():
+            assert field in spec, field
+            for ref in refs:
+                assert ref["source"] in sources
+                assert ref["page"] >= 1 and ref["note"]
+
+
+def test_a_sourced_estimate_names_its_source_and_stops_being_an_estimate():
+    economics = crop_economics(*LUCAS)
+
+    sesame, cowpea = economics["gergelim"], economics["feijao_caupi"]
+    assert sesame.cost_source.startswith("Embrapa Amazônia Oriental")
+    assert not sesame.estimate
+    assert cowpea.cost_source == "estimativa do projeto" and cowpea.estimate
 
 
 def test_a_field_in_mato_grosso_uses_the_nearest_panel_and_local_prices():
