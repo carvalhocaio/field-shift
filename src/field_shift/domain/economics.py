@@ -47,7 +47,7 @@ COTTON = "algodao"
 ARROBA_KG = 15.0
 MAX_PANEL_KM = 1500.0
 """Farther than this from every CONAB panel (outside Brazil's grain belts), the
-margin is not computed and income falls back to the catalog index."""
+margin is not computed and income is left out of the score."""
 FAR_PANEL_KM = 400.0
 """A cost panel farther than this is named as a data gap."""
 MUNICIPAL_KM = 40.0

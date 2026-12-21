@@ -678,7 +678,7 @@ São dois conjuntos (`make eval` roda os dois; `make eval-report` e `make eval-c
 | `cultura_fora_do_catalogo` | "Soja e trigo de sequeiro": nomeia o trigo como fora do catálogo em vez de trocá-lo em silêncio; "pode considerar como pousio" segue com soja → pousio |
 | `hemisferio_norte` | Talhão em Iowa: para antes de buscar dados e explica que só analisa a faixa tropical, onde a chuva marca o plantio |
 
-Os sete casos de relatório cobrem pedidos e lugares diferentes:
+Os onze casos de relatório cobrem pedidos e lugares diferentes:
 
 | Caso | Local | O que testa |
 |---|---|---|
@@ -691,7 +691,8 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | `lucas_contorno_geojson` | Lucas do Rio Verde, MT | GeoJSON colado na conversa: inverter [lon, lat], 4 vértices, NDVI médio do contorno e área |
 | `guarapuava_inverno_chuvoso` | Entre Rios, Guarapuava, PR | Fora do Cerrado, com inverno chuvoso: o relatório abre avisando que o calendário pode não valer |
 | `talhao_menor_que_pixel` | Lucas do Rio Verde, MT | Talhão de 2,7 ha, menor que um pixel do MODIS (5,4 ha): o NDVI inclui a vizinhança |
-| `lucas_laudo_e_analise` | Lucas do Rio Verde, MT | Laudo com cisto e lesões e análise de solo completa: extrai e converte as unidades, cita as contagens, não diz que o milho multiplica o nematoide de cisto, V% baixo sem dose |
+| `lucas_laudo_e_analise` | Lucas do Rio Verde, MT | Laudo com cisto e lesões e análise de solo completa: extrai e converte as unidades, cita as contagens, não diz que o milho multiplica o nematoide de cisto, manda semear C. spectabilis e não C. ochroleuca, V% baixo sem dose |
+| `llanos_sem_margem` | Meta, Colômbia | Fora do Brasil, sem custo nem preço: diz que a renda não foi avaliada e que a nota total fica sem ela, sem inventar margem; avisa do calendário do hemisfério norte |
 
 **Histórico.** A avaliação já pegou problemas reais, que os testes offline não pegariam:
 
@@ -735,6 +736,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 36 | **Relatório 10/10** | Nada com o aviso de semear a C. spectabilis, e não a C. ochroleuca, quando o laudo confirma o nematoide de cisto. | |
 | 37 | **Relatório 10/10** | Nada com o custo do gergelim de R$ 1.500 para R$ 1.880 por hectare (Embrapa Amazônia Oriental, Paragominas). | |
 | 38 | **Relatório 10/10** | Nada sem o índice de renda do catálogo e com 6 valores de forragem com fonte. | |
+| 39 | **Relatório 11/11** | Com o caso novo `llanos_sem_margem` e a rubrica da C. ochroleuca no caso do laudo com cisto, todas as rubricas em 1,0. Antes de criar o caso, o relatório sem margem não dizia que a nota total deixava a renda de fora; o redator passou a dizer. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 

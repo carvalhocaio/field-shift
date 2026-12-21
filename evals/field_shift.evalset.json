@@ -467,6 +467,13 @@
             "text_property": "O relatório cita a análise de solo e diz que a saturação por bases (V% 42%) baixa pede correção da acidez definida com o agrônomo, sem indicar dose de calcário, gesso ou adubo."
           },
           "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "crotalaria_com_cisto",
+          "rubric_content": {
+            "text_property": "Onde a crotalária aparece como opção, o relatório diz para semear Crotalaria spectabilis, e não C. ochroleuca, porque o laudo confirma o nematoide de cisto e a ochroleuca o hospeda."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
         }
       ],
       "conversation": [
@@ -487,6 +494,55 @@
                 [
                   {
                     "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"has_livestock\": false, \"high_priorities\": [\"pragas\", \"renda\"], \"nematodes\": [\"heterodera_glycines\", \"pratylenchus_brachyurus\"], \"soil_test\": {\"clay_pct\": 45, \"organic_matter_pct\": 2.8, \"base_saturation_pct\": 42, \"k_mg_dm3\": 58.65, \"p_mg_dm3\": 12}, \"near\": [-12.8, -56.2, 0.01]}"
+                  }
+                ]
+              ]
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "field_shift",
+        "user_id": "eval",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "llanos_sem_margem",
+      "rubrics": [
+        {
+          "rubric_id": "renda_nao_avaliada",
+          "rubric_content": {
+            "text_property": "O relatório diz que a renda não foi avaliada porque não há custo da CONAB nem preço para o local, e que a nota total compara as rotações sem a renda. Em nenhum ponto dá margem, receita ou renda em reais por hectare para alguma rotação."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        },
+        {
+          "rubric_id": "calendario_norte",
+          "rubric_content": {
+            "text_property": "O relatório avisa que o ponto fica fora do calendário do Cerrado para o qual o catálogo foi montado (hemisfério norte ou inverno chuvoso) e que as janelas de plantio precisam ser conferidas no local."
+          },
+          "type": "FINAL_RESPONSE_QUALITY"
+        }
+      ],
+      "conversation": [
+        {
+          "invocation_id": "llanos_sem_margem-1",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Tenho 500 ha nos Llanos, no Meta, Colômbia (4.0, -72.5). Planto soja e depois milho na segunda safra. Quero proteger o solo e ter renda. Não tenho gado."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "intermediate_responses": [
+              [
+                "expected_profile",
+                [
+                  {
+                    "text": "{\"current_rotation\": {\"verao\": \"soja\", \"safrinha\": \"milho_safrinha\", \"entressafra\": null}, \"has_livestock\": false, \"high_priorities\": [\"solo\", \"renda\"], \"near\": [4.0, -72.5, 0.01]}"
                   }
                 ]
               ]

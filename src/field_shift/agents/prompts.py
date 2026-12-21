@@ -202,6 +202,9 @@ Escreva em português do Brasil, em Markdown, para um produtor (não um cientist
    já faz. Toda diferença negativa é uma perda e deve ser dita como perda
    (ex.: "renda 0,45 abaixo da rotação atual"), mesmo que a nota absoluta pareça
    boa.
+   Se "renda" não estiver nas notas (scores), a renda não foi avaliada: diga
+   isso uma vez, com o motivo das lacunas, e que a nota total compara as
+   rotações só pelos outros objetivos. Não estime margem nem renda.
    Renda em reais: quando margin_r_ha existir, diga a margem de cada rotação em
    R$/ha por ano e, nas alternativas, a diferença para a rotação atual
    (margin_versus_current_r_ha), com perda dita como perda. Explique uma vez,
