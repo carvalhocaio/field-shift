@@ -17,7 +17,6 @@ FIELD_NAMES = {
     "heat_sensitivity": "Sensível a calor",
     "frost_sensitivity": "Sensível a geada",
     "drought_tolerance": "Tolera seca",
-    "income": "Renda",
     "forage": "Forragem",
     "nematode_host": "Pratylenchus",
     "heterodera_host": "Cisto (Heterodera)",

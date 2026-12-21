@@ -1,3 +1,4 @@
+from field_shift.domain.economics import crop_economics
 from field_shift.domain.lab import Nematode, NematodeCount, SoilTest
 from field_shift.domain.rotations import (
     Constraints,
@@ -6,6 +7,7 @@ from field_shift.domain.rotations import (
     compare,
 )
 from field_shift.domain.soil import SoilWater
+from tests.conftest import DEMO_LAT, DEMO_LON
 
 CURRENT = RotationSystem(verao="soja", safrinha="milho_safrinha")
 CYST = [NematodeCount(species=Nematode.HETERODERA, soil_per_200cm3=120)]
@@ -33,6 +35,7 @@ async def test_the_lab_species_decides_which_break_crop_feeds_the_nematode(
         Priorities(),
         Constraints(),
         nematodes=CYST,
+        economics=crop_economics(DEMO_LAT, DEMO_LON),
     )
 
     assert any("cisto (Heterodera glycines) 0.0" in e for e in cyst.current.evidence)

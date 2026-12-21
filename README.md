@@ -350,7 +350,7 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 117 de 156 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje 123 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
 e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca e
@@ -367,10 +367,13 @@ algodão, do girassol e do caupi (FAO 66, Embrapa Soja, Embrapa Milho e Sorgo e 
 exigido pela soja, pelo algodão e pelo girassol (Embrapa Soja, Embrapa Algodão e Embrapa Cerrados), nitrogênio
 preso pela palha das gramíneas e do milho (Embrapa Algodão), palha do algodão (Embrapa Algodão), seca da soja e
 geada do girassol (FAO 66), galhas na soja (Embrapa Soja), nematoide de cisto no caupi e no nabo (Embrapa Clima
-Temperado) e na crotalária (Schidlowski, UEL 2016) e nitrogênio deixado pelo caupi (Embrapa Meio-Norte). Os 39
-valores restantes são estimativas: renda (13) e forragem (11), que pesam pouco ou só com gado, nitrogênio deixado
-e exigido (7), palha de caupi, gergelim e girassol (3), água no ciclo da crotalária e da braquiária (2), geada do
-caupi (1), nematoide de cisto no gergelim (1) e galhas no girassol (1). A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
+Temperado) e na crotalária (Schidlowski, UEL 2016), nitrogênio deixado pelo caupi (Embrapa Meio-Norte) e forragem
+do milho, do sorgo, do girassol, do caupi e da crotalária, que é tóxica ao gado (Embrapa Milho e Sorgo, Embrapa
+Soja, Embrapa Meio-Norte e Pesquisa Veterinária Brasileira 2024). Os 20 valores restantes são estimativas:
+nitrogênio deixado e exigido (7), forragem de soja, algodão, gergelim e nabo (5), palha de caupi, gergelim e
+girassol (3), água no ciclo da crotalária e da braquiária (2), geada do caupi (1), nematoide de cisto no gergelim
+(1) e galhas no girassol (1). O catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
+margem não entra na nota. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
 muda para o que ela mediu. Foram dezenove mudanças:
@@ -722,6 +725,7 @@ Os sete casos de relatório cobrem pedidos e lugares diferentes:
 | 35 | **Relatório 10/10** | Nada com 9 valores novos com fonte e o nematoide de cisto no feijão-caupi de 0,3 para 0,8 (Embrapa Clima Temperado). | |
 | 36 | **Relatório 10/10** | Nada com o aviso de semear a C. spectabilis, e não a C. ochroleuca, quando o laudo confirma o nematoide de cisto. | |
 | 37 | **Relatório 10/10** | Nada com o custo do gergelim de R$ 1.500 para R$ 1.880 por hectare (Embrapa Amazônia Oriental, Paragominas). | |
+| 38 | **Relatório 10/10** | Nada sem o índice de renda do catálogo e com 6 valores de forragem com fonte. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -739,8 +743,8 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 117 de 156 valores têm fonte publicada. Renda, forragem e parte do
-  nitrogênio e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
+- **Catálogo parcialmente sustentado.** 123 de 143 valores têm fonte publicada. Parte do nitrogênio, da
+  forragem e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
   clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
   entressafra do DF). A Fundação MT ainda não está entre as fontes: o ensaio dela com plantas de cobertura e
@@ -804,6 +808,8 @@ que ficaram abertos dependem de algo de fora do projeto e estão marcados como a
   pelo milho e pelo caupi: 117 de 156 valores
 - [x] Custo do gergelim pela Embrapa Amazônia Oriental (Paragominas, 2023), de R$ 1.500 para R$ 1.880 por hectare,
   e produtividade conferida com a CONAB; caupi e plantas de cobertura seguem estimados
+- [x] Fim do índice de renda do catálogo (sem margem, a renda não entra na nota) e fontes para a forragem de milho,
+  sorgo, girassol, caupi e crotalária: 123 de 143 valores
 - [ ] Adiado: fontes da Fundação MT. O ensaio de Rondonópolis saiu na Nematropica, que recusa o acesso automático,
   e a notícia no site da fundação saiu do ar; entra quando houver o PDF
 - [x] Planos de dois anos: a rotação atual alternada com um ano de quebra (por exemplo, soja → milho → soja → crotalária)

@@ -84,8 +84,6 @@ FAMILY_WEIGHT = 0.25
 SUPPRESSOR_BONUS = 0.4
 BREAK_WEIGHT = 0.35
 """Pest score of a break after summer that hosts no nematode at all."""
-CATALOG_INCOME_FULL = 2.0
-"""Without a CONAB margin, summed catalog income indices that score 1."""
 HEAT_RISK_DAYS = 10.0
 HEAT_RISK_SENSITIVITY = 0.4
 FROST_RISK_DAYS = 1.0
@@ -483,7 +481,8 @@ def assess(
             f"({parts or 'pousio'})."
         )
     else:
-        renda = min(1.0, sum(c.income for c in crops) / CATALOG_INCOME_FULL)
+        # No margin, no income score: the total weighs only the other goals.
+        renda = None
     forragem = (
         max((c.forage for c in crops), default=0.0)
         if constraints.has_livestock
@@ -495,9 +494,10 @@ def assess(
         "solo": solo,
         "nitrogenio": nitrogenio,
         "pragas": pragas,
-        "renda": renda,
         "forragem": forragem,
     }
+    if renda is not None:
+        scores["renda"] = renda
 
     viability = 1.0
     for w, crop in zip(water, crops, strict=True):
@@ -574,7 +574,7 @@ def best_margin(
 
 def _weighted(scores: dict[str, float], priorities: Priorities) -> float:
     weights = priorities.model_dump()
-    weight_sum = sum(weights.values()) or 1
+    weight_sum = sum(weights[k] for k in scores) or 1
     return sum(weights[k] * scores[k] for k in scores) / weight_sum
 
 
@@ -585,7 +585,11 @@ def assess_two_years(
 ) -> TwoYearAssessment:
     """Scores two one-year assessments alternated on the same field."""
     years = (first, second)
-    scores = {goal: sum(a.scores[goal] for a in years) / 2 for goal in first.scores}
+    scores = {
+        goal: sum(a.scores[goal] for a in years) / 2
+        for goal in first.scores
+        if goal in second.scores
+    }
     best, worst = sorted(a.scores["pragas"] for a in years)[::-1]
     scores["pragas"] = BEST_BREAK_WEIGHT * best + (1 - BEST_BREAK_WEIGHT) * worst
     viability = sum(a.viability for a in years) / 2
@@ -602,16 +606,20 @@ def assess_two_years(
         + f" (nota do plano {scores['pragas']:.2f}): uma safra de verão sem "
         "hospedeira reduz a população de nematoides e deixa a soja voltar no ano "
         "seguinte com menos pressão (Embrapa Soja, Circular Técnica 202).",
-        by_year("renda", "Renda")
-        + f" (média {scores['renda']:.2f})"
-        + (
-            f"; margem de {reais(first.margin_r_ha)}/ha no ano 1 e "
-            f"{reais(second.margin_r_ha)}/ha no ano 2."
-            if first.margin_r_ha is not None and second.margin_r_ha is not None
-            else "."
-        ),
         by_year("agua", "Água") + f" (média {scores['agua']:.2f}).",
     ]
+    if "renda" in scores:
+        evidence.insert(
+            1,
+            by_year("renda", "Renda")
+            + f" (média {scores['renda']:.2f})"
+            + (
+                f"; margem de {reais(first.margin_r_ha)}/ha no ano 1 e "
+                f"{reais(second.margin_r_ha)}/ha no ano 2."
+                if first.margin_r_ha is not None and second.margin_r_ha is not None
+                else "."
+            ),
+        )
     risks = list(dict.fromkeys([*first.risks, *second.risks]))
     margins = [a.margin_r_ha for a in years]
     return TwoYearAssessment(
@@ -849,6 +857,7 @@ def compare(
         alternative.versus_current = {
             goal: round(score - current_assessment.scores[goal], 2)
             for goal, score in alternative.scores.items()
+            if goal in current_assessment.scores
         } | {"total": round(alternative.total - current_assessment.total, 3)}
 
     two_year = best_two_year_plans(current_assessment, ranked, priorities)
@@ -860,6 +869,7 @@ def compare(
         plan.versus_current = {
             goal: round(score - current_assessment.scores[goal], 2)
             for goal, score in plan.scores.items()
+            if goal in current_assessment.scores
         } | {"total": round(plan.total - current_assessment.total, 3)}
 
     compared = [current_assessment, *chosen]
@@ -905,8 +915,9 @@ def income_gaps(used: Sequence[CropEconomics], priced: bool) -> list[str]:
     """What the reader should know about the income numbers."""
     if not priced:
         return [
-            "Renda é um índice relativo do catálogo, sem preços nem custos: o "
-            "talhão está longe de todos os painéis de custo da CONAB."
+            "Renda não avaliada: sem custo da CONAB perto do talhão ou sem preço "
+            "de alguma cultura, não há margem, e a nota total conta só os outros "
+            "objetivos."
         ]
     gaps = [
         "Renda é a margem sobre o custo variável (sem depreciação, arrendamento "

@@ -43,7 +43,6 @@ SOURCED_FIELDS = (
     "heat_sensitivity",
     "frost_sensitivity",
     "drought_tolerance",
-    "income",
     "forage",
     "nematode_host",
     "heterodera_host",
@@ -66,7 +65,6 @@ class Crop(BaseModel):
     heat_sensitivity: float
     frost_sensitivity: float
     drought_tolerance: float
-    income: float
     forage: float
     nematode_suppressor: bool
     nematode_host: float = Field(ge=0, le=1)

@@ -3,6 +3,7 @@ from datetime import date
 import pytest
 
 from field_shift.domain.crops import load_catalog
+from field_shift.domain.economics import crop_economics
 from field_shift.domain.lab import Nematode, NematodeCount
 from field_shift.domain.rotations import (
     BEST_BREAK_WEIGHT,
@@ -17,8 +18,10 @@ from field_shift.domain.rotations import (
     looks_like_cropland,
 )
 from field_shift.domain.vegetation import VegetationSummary
+from tests.conftest import DEMO_LAT, DEMO_LON
 
 CURRENT = RotationSystem(verao="soja", safrinha="milho_safrinha")
+ECONOMICS = crop_economics(DEMO_LAT, DEMO_LON)
 
 
 @pytest.mark.parametrize(
@@ -76,6 +79,7 @@ async def test_priorities_change_the_ranking(demo_climate, demo_vegetation) -> N
         demo_vegetation,
         Priorities(agua=0, solo=0, nitrogenio=0, pragas=0, renda=1),
         Constraints(),
+        economics=ECONOMICS,
     )
     soil = compare(
         CURRENT,
@@ -83,6 +87,7 @@ async def test_priorities_change_the_ranking(demo_climate, demo_vegetation) -> N
         demo_vegetation,
         Priorities(agua=0, solo=1, nitrogenio=0, pragas=1, renda=0),
         Constraints(),
+        economics=ECONOMICS,
     )
 
     assert income.alternatives[0].system != soil.alternatives[0].system
@@ -204,6 +209,7 @@ async def test_alternatives_state_their_gains_and_losses_against_the_current(
         demo_vegetation,
         Priorities(renda=1.0),
         Constraints(),
+        economics=ECONOMICS,
     )
 
     assert result.current.versus_current is None
@@ -277,8 +283,8 @@ async def test_the_better_break_year_weighs_most_in_the_pest_score(
     mean = (first.scores["pragas"] + second.scores["pragas"]) / 2
     assert plan.scores["pragas"] == pytest.approx(expected, abs=0.01)
     assert plan.scores["pragas"] > mean
-    assert plan.scores["renda"] == pytest.approx(
-        (first.scores["renda"] + second.scores["renda"]) / 2, abs=0.01
+    assert plan.scores["agua"] == pytest.approx(
+        (first.scores["agua"] + second.scores["agua"]) / 2, abs=0.01
     )
 
 
@@ -355,12 +361,21 @@ async def test_income_is_the_share_of_the_best_margin_on_the_field(
     assert not any("índice relativo" in gap for gap in result.data_gaps)
 
 
-async def test_without_margins_income_stays_the_catalog_index(demo_climate) -> None:
+async def test_without_margins_income_is_not_scored(demo_climate) -> None:
+    """No margin, no income score: the total weighs only the other goals."""
     result = compare(CURRENT, demo_climate, None, Priorities(), Constraints())
 
     assert result.current.margin_r_ha is None
     assert result.economics == []
-    assert any("índice relativo" in gap for gap in result.data_gaps)
+    assert "renda" not in result.current.scores
+    assert any(gap.startswith("Renda não avaliada") for gap in result.data_gaps)
+    others = {k: v for k, v in Priorities().model_dump().items() if k != "renda"}
+    expected = sum(others[k] * v for k, v in result.current.scores.items()) / sum(
+        others.values()
+    )
+    assert result.current.total == pytest.approx(
+        expected * result.current.viability, abs=0.005
+    )
 
 
 async def test_a_late_rainy_season_moves_every_crop_window(

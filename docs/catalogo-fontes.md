@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-117 de 156 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+123 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -17,8 +17,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 est. | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
 | Tolera seca | 0,3 F | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,7 F | 0,9 F |
-| Renda | 1 est. | 0,7 est. | 1 est. | 0,7 est. | 1 est. | 0,45 est. | 0,1 est. | 0,1 est. | 0,5 est. | 0,6 est. | 0,45 est. | 0,05 est. | 0,15 est. |
-| Forragem | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0 est. | 0,5 est. | 0,6 F | 0 est. | 0,2 est. | 0 est. | 0,2 est. | 0,3 est. | 1 F |
+| Forragem | 0 est. | 0,5 F | 0 est. | 0,5 F | 0 est. | 0,5 F | 0,6 F | 0 F | 0,2 F | 0 est. | 0,2 F | 0,3 est. | 1 F |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 F* | 0,9 F* |
 | Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F* | 0,8 F | 0 est. | 0 F | 0,1 F | 0 F |
 | Galhas (Meloidogyne) | 0,8 F | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 est. | 0,2 F* | 0,1 F |
@@ -51,6 +50,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Sensível a calor = 0,5: Acima de 33 °C na polinização, a germinação do grão de pólen cai sensivelmente. [sans_clima_solo_2007, p. 2 do PDF]
 - Sensível a geada = 0,8: Cultura C4 de estação quente, sensível ao frio (temperatura base de 8 °C). [fao66_2012, p. 31 do PDF]
 - Tolera seca = 0,4: Sensível à falta d'água em relação a outras culturas: ajusta-se pior que algodão e sorgo e não recupera a polinização perdida. [fao66_2012, p. 30 do PDF]
+- Forragem = 0,5: Na integração lavoura-pecuária, o milho alimenta o gado com grãos ou forragem verde ou conservada (rolão, silagem). [alvarenga_circ80_2006, p. 1 do PDF]
 - Pratylenchus = 0,8: Milho está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Pratylenchus = 0,8: Milho BRS-2020 com 2372 espécimes/10 g de raízes, bem acima das forrageiras. [fernandes_2015, p. 1 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
@@ -79,6 +79,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Sensível a calor = 0,5: Acima de 33 °C na polinização, a germinação do grão de pólen cai sensivelmente. [sans_clima_solo_2007, p. 2 do PDF]
 - Sensível a geada = 0,8: Cultura C4 de estação quente, sensível ao frio (temperatura base de 8 °C). [fao66_2012, p. 31 do PDF]
 - Tolera seca = 0,4: Sensível à falta d'água em relação a outras culturas: ajusta-se pior que algodão e sorgo e não recupera a polinização perdida. [fao66_2012, p. 30 do PDF]
+- Forragem = 0,5: Na integração lavoura-pecuária, o milho alimenta o gado com grãos ou forragem verde ou conservada (rolão, silagem). [alvarenga_circ80_2006, p. 1 do PDF]
 - Pratylenchus = 0,8: Milho safrinha não foi eficiente para o manejo do nematoide (sucessão soja e milho como padrão). [asmus_2016, p. 7 do PDF]
 - Pratylenchus = 0,8: Milho está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
@@ -106,6 +107,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Sensível a calor = 0,2: A expansão foliar acompanha a temperatura até cerca de 34 °C; o pólen só fica inviável acima de 40 °C. [fao66_2012, p. 61 do PDF]
 - Sensível a geada = 0,7: A polinização pode falhar com noites abaixo de 12 a 15 °C na floração. [fao66_2012, p. 61 do PDF]
 - Tolera seca = 0,8: Considerado resistente à seca, principalmente em comparação ao milho; o perfilhamento compensa estresses curtos. [fao66_2012, p. 60 do PDF]
+- Forragem = 0,5: Em consórcio com capim, os restos do sorgo são aproveitados nos pastejos depois da colheita. [embrapa_sorgo_ilpf_2015, p. 2 do PDF]
+- Forragem = 0,5: O sorgo mantém a raiz viva depois da colheita e rebrota, com mais massa verde que o milho. [embrapa_sorgo_ilpf_2015, p. 3 do PDF]
 - Pratylenchus = 0,6: Alguns híbridos de sorgo têm fator de reprodução abaixo de 1: valor intermediário. [embrapa_ct202_2024, p. 7 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
 - Galhas (Meloidogyne) = 0,5: Indica sorgo resistente na rotação contra M. javanica e M. incognita: a hospedabilidade depende do híbrido. [embrapa_ct202_2024, p. 6 do PDF]
@@ -138,6 +141,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Sensível a geada = 0,7: A matéria seca caiu abaixo de 29/23 °C. O artigo não trata de geada: mostra uma planta de clima quente, e o valor de geada é inferência a partir disso. [patterson_1982, p. 1 do PDF]
 - Tolera seca = 0,7: Em consórcio com o milho safrinha em Dourados, a C. spectabilis teve a produção mais estável, independente da condição climática. [garcia_bp84_2019, p. 8 do PDF]
 - Tolera seca = 0,7 **(diverge)**: A C. ochroleuca, com deficiência hídrica, tem morte acentuada de plântulas. Mantido 0,7 porque a spectabilis, a mais usada contra nematoides, segurou a produção na estiagem. [garcia_bp84_2019, p. 19 do PDF]
+- Forragem = 0: Surtos em Diamantino e Campo Verde (MT): bovinos que comeram ração contaminada com sementes de C. spectabilis tiveram lesão grave no fígado. É tóxica ao gado, não forragem. [cavasani_pvb_2024, p. 1 do PDF]
 - Pratylenchus = 0: C. spectabilis, C. ochroleuca e C. juncea tiveram as menores populações na soja seguinte. [debiasi_2013, p. 2 do PDF]
 - Pratylenchus = 0: C. spectabilis como testemunha resistente: 17,5 espécimes/10 g de raízes. [fernandes_2015, p. 1 do PDF]
 - Pratylenchus = 0: A rotação da soja com crotalária deu a maior redução do nematoide. [asmus_2016, p. 7 do PDF]
@@ -153,6 +157,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - N exigido = 0: No plantio direto no Amazonas, a inoculação sem N rendeu o mesmo que a ureia na semeadura e em cobertura. [muniz_ct87_2022, p. 6 do PDF]
 - Sensível a calor = 0,4: Florescimento acima de 35 °C aborta flores e reduz significativamente a produtividade, o mesmo limite da soja. Antes 0,3; ajustado à fonte. [cardoso_caupi_clima_2017, p. 3 do PDF]
 - Tolera seca = 0,7: Considerado tolerante à seca, mas o déficit no florescimento e no enchimento de vagens causa perdas severas. [embrapa_caupi_irrigacao, p. 2 do PDF]
+- Forragem = 0,2: Entre as qualidades do caupi como adubo verde está a possibilidade de uso na alimentação animal. [embrapa_caupi_500p_cap7, p. 12 do PDF]
 - Pratylenchus = 0,6: O nematoide-das-lesões está entre os que causam perdas no caupi, atrás das galhas. [embrapa_caupi_500p_cap16, p. 7 do PDF]
 - Pratylenchus = 0,6: Plantas infestadas pelo nematoide-das-lesões crescem menos e produzem pouco. [embrapa_caupi_500p_cap16, p. 8 do PDF]
 - Cisto (Heterodera) = 0,8: Na ausência da soja, o nematoide de cisto se mantém em hospedeiras como feijão comum e feijão-caupi. A fonte não mede a reprodução; 0,8 é o limite de risco do projeto. Antes 0,3; ajustado à fonte. [embrapa_ncs_folder_2023, p. 1 do PDF]
@@ -177,6 +182,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Sensível a calor = 0,3: Temperatura ótima de 28 °C e máxima de 40 °C para o desenvolvimento. [fao66_2012, p. 78 do PDF]
 - Sensível a geada = 0,6: As plântulas são bem sensíveis a frio e geada até a sexta folha; antecipar a semeadura aumenta o risco de perder o estande. [fao66_2012, p. 78 do PDF]
 - Tolera seca = 0,6: Tido como tolerante à seca pela capacidade de extrair água do subsolo. [fao66_2012, p. 79 do PDF]
+- Forragem = 0,2: Dá silagem de boa fermentação na safrinha, mas com fibra mais lignificada e menos digestível que as de milho e sorgo, o que restringe o uso para animais mais exigentes. [goncalves_girassol_silagem_2005, p. 1 do PDF]
 - Pratylenchus = 0,5: Girassol está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
 
@@ -252,4 +258,8 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - `embrapa_ncs_folder_2023`: EMBRAPA CLIMA TEMPERADO. Nematoide-dos-cistos da soja: medidas de controle. Pelotas: Embrapa Clima Temperado, 2023. Fôlder. <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1152487/1/NEMATOIDE-DOS-CISTOS-DA-SOJA-A4-versao-final.pdf>
 - `schidlowski_uel_2016`: SCHIDLOWSKI, E. N. Desenvolvimento de Heterodera glycines raça 3 em diferentes espécies de crotalária. 2016. Dissertação (Mestrado em Agronomia) - Universidade Estadual de Londrina, Londrina, 2016. <https://repositorio.uel.br/bitstreams/acc4c305-25bb-4916-bf1e-42257761b6a9/download>
 - `embrapa_caupi_500p_cap7`: ALCÂNTARA, R. M. C. M. de; CÂMARA, J. A. da S.; NEVES, A. C. das. Adubação orgânica. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 7. (Coleção 500 Perguntas, 500 Respostas). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1077919/1/500P500RFeijaocaupiCap7.pdf>
+- `alvarenga_circ80_2006`: ALVARENGA, R. C. et al. A cultura do milho na integração lavoura-pecuária. Sete Lagoas: Embrapa Milho e Sorgo, 2006. (Circular Técnica, 80). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/490412/1/Circ80.pdf>
+- `embrapa_sorgo_ilpf_2015`: EMBRAPA MILHO E SORGO. Cultivo do sorgo: o sorgo em sistemas integrados lavoura-pecuária-floresta. 9. ed. Sete Lagoas: Embrapa Milho e Sorgo, 2015. (Sistema de Produção, 2). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/748791/1/Sorgo-O-sorgo-em-sistemas-integrados-lavoura-pecuaria-floresta.pdf>
+- `cavasani_pvb_2024`: CAVASANI, J. P. S. et al. Crotalaria spectabilis Roth. (Fabaceae, Papilionoideae) seed poisoning in cattle and use of liver biopsy to diagnose subclinical disease. Pesquisa Veterinária Brasileira, v. 44, 2024. DOI: 10.1590/1678-5150-PVB-7439. <https://www.scielo.br/j/pvb/a/tRMbSZF9rLTBQmHYHTNLQSr/?lang=en>
+- `goncalves_girassol_silagem_2005`: GONÇALVES, L. C.; PEREIRA, L. G. R.; TOMICH, T. R.; RODRIGUES, J. A. S. Silagem de girassol como opção forrageira. In: LEITE, R. M. V. B. de C.; BRIGHENTI, A. M.; CASTRO, C. de (ed.). Girassol no Brasil. Londrina: Embrapa Soja, 2005. p. 123-143. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/792184/1/Silagem-de-girassol-como-opcao-forrageira-capitulo-7.pdf>
 - `patterson_1982`: PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448. <https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C>

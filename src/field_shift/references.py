@@ -277,9 +277,9 @@ def _income() -> str:
         f"e razões mais de {pct(economics_build.MAX_FACTOR_GAP)} longe de 1 ficam de "
         f"fora. Hoje são {num(len(municipal['municipalities']))} municípios.",
         "<b>Nota de renda</b>: a margem do sistema dividida pela melhor margem entre "
-        "os sistemas possíveis no mesmo talhão (a mais rentável vale 1). Longe de "
-        "todo painel da CONAB, vale o índice de renda do catálogo, com nota cheia a "
-        f"partir de {num(rot.CATALOG_INCOME_FULL)} somado no ano.",
+        "os sistemas possíveis no mesmo talhão (a mais rentável vale 1). Sem "
+        "margem (sem painel da CONAB perto ou sem preço de alguma cultura), a renda "
+        "não é avaliada e a nota total pesa só os outros objetivos.",
         "<b>Nota de forragem</b>: só conta quando o produtor tem gado; é o maior "
         "valor de forragem entre as culturas do sistema.",
     ]

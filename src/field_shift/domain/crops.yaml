@@ -13,8 +13,8 @@
 # n_supply / n_demand: 0-1 relative nitrogen left to the system / taken from it.
 # residue_t_ha: dry straw left on the surface (organic matter and cover).
 # heat_sensitivity, frost_sensitivity, drought_tolerance: 0-1.
-# income: 0-1 relative cash value per hectare, used only where no CONAB panel is
-#   near (economics.yaml gives the margin in reais). forage: 0-1 grazing value.
+# Income is the margin in reais (economics.yaml), not a catalog value.
+# forage: 0-1 value for cattle (grazing, silage or hay) where the farm has them.
 # nematode_host: 0-1 how well the crop multiplies root-lesion nematodes
 #   (Pratylenchus brachyurus), the main soybean nematode problem in MT.
 #   0 = suppressor/non-host, 1 = excellent host. Indicative: hosting varies by
@@ -163,6 +163,18 @@ sources:
   embrapa_caupi_500p_cap7:
     citation: "ALCÂNTARA, R. M. C. M. de; CÂMARA, J. A. da S.; NEVES, A. C. das. Adubação orgânica. In: CARDOSO, M. J. et al. (ed.). Feijão-caupi: o produtor pergunta, a Embrapa responde. Brasília, DF: Embrapa, 2017. Capítulo 7. (Coleção 500 Perguntas, 500 Respostas)."
     url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1077919/1/500P500RFeijaocaupiCap7.pdf
+  alvarenga_circ80_2006:
+    citation: "ALVARENGA, R. C. et al. A cultura do milho na integração lavoura-pecuária. Sete Lagoas: Embrapa Milho e Sorgo, 2006. (Circular Técnica, 80)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/490412/1/Circ80.pdf
+  embrapa_sorgo_ilpf_2015:
+    citation: "EMBRAPA MILHO E SORGO. Cultivo do sorgo: o sorgo em sistemas integrados lavoura-pecuária-floresta. 9. ed. Sete Lagoas: Embrapa Milho e Sorgo, 2015. (Sistema de Produção, 2)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/748791/1/Sorgo-O-sorgo-em-sistemas-integrados-lavoura-pecuaria-floresta.pdf
+  cavasani_pvb_2024:
+    citation: "CAVASANI, J. P. S. et al. Crotalaria spectabilis Roth. (Fabaceae, Papilionoideae) seed poisoning in cattle and use of liver biopsy to diagnose subclinical disease. Pesquisa Veterinária Brasileira, v. 44, 2024. DOI: 10.1590/1678-5150-PVB-7439."
+    url: https://www.scielo.br/j/pvb/a/tRMbSZF9rLTBQmHYHTNLQSr/?lang=en
+  goncalves_girassol_silagem_2005:
+    citation: "GONÇALVES, L. C.; PEREIRA, L. G. R.; TOMICH, T. R.; RODRIGUES, J. A. S. Silagem de girassol como opção forrageira. In: LEITE, R. M. V. B. de C.; BRIGHENTI, A. M.; CASTRO, C. de (ed.). Girassol no Brasil. Londrina: Embrapa Soja, 2005. p. 123-143."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/792184/1/Silagem-de-girassol-como-opcao-forrageira-capitulo-7.pdf
   patterson_1982:
     citation: "PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448."
     url: https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C
@@ -180,7 +192,6 @@ crops:
     heat_sensitivity: 0.4
     frost_sensitivity: 0.8
     drought_tolerance: 0.3
-    income: 1.0
     forage: 0.0
     nematode_suppressor: false
     nematode_host: 1.0
@@ -224,13 +235,14 @@ crops:
     heat_sensitivity: 0.5
     frost_sensitivity: 0.8
     drought_tolerance: 0.4
-    income: 0.7
     forage: 0.5
     nematode_suppressor: false
     nematode_host: 0.8
     heterodera_host: 0.0
     meloidogyne_host: 0.6
     refs:
+      forage:
+        - {source: alvarenga_circ80_2006, page: 1, stance: apoia, note: "Na integração lavoura-pecuária, o milho alimenta o gado com grãos ou forragem verde ou conservada (rolão, silagem)."}
       n_supply:
         - {source: ferreira_bol111_2022, page: 18, stance: apoia, note: "As poáceas, família do milho, costumam ter palha com alta relação C/N e podem causar falta de N ao imobilizá-lo na decomposição. A fonte trata das poáceas em geral, não do milho em particular."}
       heat_sensitivity:
@@ -269,7 +281,6 @@ crops:
     heat_sensitivity: 0.3
     frost_sensitivity: 0.9
     drought_tolerance: 0.5
-    income: 1.0
     forage: 0.0
     nematode_suppressor: false
     nematode_host: 0.7
@@ -310,13 +321,14 @@ crops:
     heat_sensitivity: 0.5
     frost_sensitivity: 0.8
     drought_tolerance: 0.4
-    income: 0.7
     forage: 0.5
     nematode_suppressor: false
     nematode_host: 0.8
     heterodera_host: 0.0
     meloidogyne_host: 0.6
     refs:
+      forage:
+        - {source: alvarenga_circ80_2006, page: 1, stance: apoia, note: "Na integração lavoura-pecuária, o milho alimenta o gado com grãos ou forragem verde ou conservada (rolão, silagem)."}
       n_supply:
         - {source: ferreira_bol111_2022, page: 18, stance: apoia, note: "As poáceas, família do milho, costumam ter palha com alta relação C/N e podem causar falta de N ao imobilizá-lo na decomposição. A fonte trata das poáceas em geral, não do milho em particular."}
       heat_sensitivity:
@@ -354,7 +366,6 @@ crops:
     heat_sensitivity: 0.3
     frost_sensitivity: 0.9
     drought_tolerance: 0.5
-    income: 1.0
     forage: 0.0
     nematode_suppressor: false
     nematode_host: 0.7
@@ -396,13 +407,15 @@ crops:
     heat_sensitivity: 0.2
     frost_sensitivity: 0.7
     drought_tolerance: 0.8
-    income: 0.45
     forage: 0.5
     nematode_suppressor: false
     nematode_host: 0.6
     heterodera_host: 0.0
     meloidogyne_host: 0.5
     refs:
+      forage:
+        - {source: embrapa_sorgo_ilpf_2015, page: 2, stance: apoia, note: "Em consórcio com capim, os restos do sorgo são aproveitados nos pastejos depois da colheita."}
+        - {source: embrapa_sorgo_ilpf_2015, page: 3, stance: apoia, note: "O sorgo mantém a raiz viva depois da colheita e rebrota, com mais massa verde que o milho."}
       n_supply:
         - {source: ferreira_bol111_2022, page: 18, stance: apoia, note: "Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição."}
       water_need_mm:
@@ -438,7 +451,6 @@ crops:
     heat_sensitivity: 0.1
     frost_sensitivity: 0.6
     drought_tolerance: 0.9
-    income: 0.1
     forage: 0.6
     nematode_suppressor: false
     nematode_host: 0.5
@@ -488,7 +500,6 @@ crops:
     heat_sensitivity: 0.2
     frost_sensitivity: 0.7
     drought_tolerance: 0.7
-    income: 0.1
     forage: 0.0
     nematode_suppressor: true
     nematode_host: 0.0
@@ -497,6 +508,8 @@ crops:
     host_caveats:
       heterodera_glycines: "O laudo confirma o nematoide de cisto: semear Crotalaria spectabilis, e não C. ochroleuca. Na spectabilis o nematoide não completa o ciclo; na ochroleuca forma fêmeas com ovos (Schidlowski, UEL 2016)."
     refs:
+      forage:
+        - {source: cavasani_pvb_2024, page: 1, stance: apoia, note: "Surtos em Diamantino e Campo Verde (MT): bovinos que comeram ração contaminada com sementes de C. spectabilis tiveram lesão grave no fígado. É tóxica ao gado, não forragem."}
       heterodera_host:
         - {source: schidlowski_uel_2016, page: 7, stance: apoia, note: "Em casa de vegetação, a C. spectabilis deixou o nematoide de cisto (raça 3) penetrar, mas não completar o ciclo."}
         - {source: schidlowski_uel_2016, page: 49, stance: diverge, note: "A C. ochroleuca formou fêmeas com ovos, índice de fêmeas de 31,2% do da soja Lee: é hospedeira. Mantido 0 porque o catálogo segue a spectabilis; com cisto no talhão, evitar a ochroleuca."}
@@ -532,13 +545,14 @@ crops:
     heat_sensitivity: 0.4
     frost_sensitivity: 0.8
     drought_tolerance: 0.7
-    income: 0.5
     forage: 0.2
     nematode_suppressor: false
     nematode_host: 0.6
     heterodera_host: 0.8
     meloidogyne_host: 0.9
     refs:
+      forage:
+        - {source: embrapa_caupi_500p_cap7, page: 12, stance: apoia, note: "Entre as qualidades do caupi como adubo verde está a possibilidade de uso na alimentação animal."}
       n_supply:
         - {source: embrapa_caupi_500p_cap7, page: 12, stance: apoia, note: "Usado como adubo verde, produz muita biomassa e aporta até 90 kg/ha de N. No catálogo o caupi é colhido para grão, que leva parte desse N; por isso fica abaixo da crotalária, escolha do projeto."}
       heterodera_host:
@@ -572,7 +586,6 @@ crops:
     heat_sensitivity: 0.2
     frost_sensitivity: 0.8
     drought_tolerance: 0.8
-    income: 0.6
     forage: 0.0
     nematode_suppressor: false
     nematode_host: 0.2
@@ -610,13 +623,14 @@ crops:
     heat_sensitivity: 0.3
     frost_sensitivity: 0.6
     drought_tolerance: 0.6
-    income: 0.45
     forage: 0.2
     nematode_suppressor: false
     nematode_host: 0.5
     heterodera_host: 0.0
     meloidogyne_host: 0.7
     refs:
+      forage:
+        - {source: goncalves_girassol_silagem_2005, page: 1, stance: apoia, note: "Dá silagem de boa fermentação na safrinha, mas com fibra mais lignificada e menos digestível que as de milho e sorgo, o que restringe o uso para animais mais exigentes."}
       frost_sensitivity:
         - {source: fao66_2012, page: 78, stance: apoia, note: "As plântulas são bem sensíveis a frio e geada até a sexta folha; antecipar a semeadura aumenta o risco de perder o estande."}
       n_demand:
@@ -646,7 +660,6 @@ crops:
     heat_sensitivity: 0.6
     frost_sensitivity: 0.2
     drought_tolerance: 0.7
-    income: 0.05
     forage: 0.3
     nematode_suppressor: false
     nematode_host: 0.3
@@ -689,7 +702,6 @@ crops:
     heat_sensitivity: 0.1
     frost_sensitivity: 0.5
     drought_tolerance: 0.9
-    income: 0.15
     forage: 1.0
     nematode_suppressor: false
     nematode_host: 0.9
