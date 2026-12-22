@@ -596,6 +596,7 @@ src/field_shift/
 ├── settings.py
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
 ├── references.py         # página /references: regras, valores e fontes que o agente usa
+├── analysis.py           # a análise sem modelo: dados da NASA e comparação de um talhão
 ├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
 ├── map/
 │   ├── server.py         # página local com mapa e conversa (make mapa) e /references
@@ -761,6 +762,7 @@ Os onze casos de relatório cobrem pedidos e lugares diferentes:
 | 43 | **Relatório 11/11** | Nada com geada e palha do caupi (palha de 2 para 1,4 t/ha) e palha do girassol com fonte; 129 de 143 valores do catálogo com fonte. | |
 | 44 | **Relatório 11/11** | Nada com a água da crotalária de 300 para 230 mm (C. juncea em lisímetro); 130 de 143 valores do catálogo com fonte. | |
 | 45 | **Relatório 11/11** | Nada com o custo do nabo forrageiro de R$ 300 para R$ 310/ha (ensaio da Embrapa Trigo na Região Sul, 2025). | |
+| 46 | **Relatório 11/11** | Nada com a análise sem modelo separada do workflow (field_shift/analysis.py): a conversa e a análise direta dão o mesmo JSON. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 

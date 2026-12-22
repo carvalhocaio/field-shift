@@ -244,12 +244,12 @@ async def test_without_daily_imerg_the_monthly_series_is_used(
 ) -> None:
     import httpx
 
-    from field_shift.agents import workflow
+    from field_shift import analysis
 
     async def down(*args, **kwargs):
         raise httpx.ConnectError("Giovanni down")
 
-    monkeypatch.setattr(workflow, "fetch_daily_rain", down)
+    monkeypatch.setattr(analysis, "fetch_daily_rain", down)
     run = await run_workflow(
         build_workflow(replay_settings, _models([READY], [PROFILE])), message="..."
     )
@@ -266,12 +266,12 @@ async def test_without_gldas_there_is_no_groundwater_and_the_report_goes_on(
 ) -> None:
     import httpx
 
-    from field_shift.agents import workflow
+    from field_shift import analysis
 
     async def down(*args, **kwargs):
         raise httpx.ConnectError("Giovanni down")
 
-    monkeypatch.setattr(workflow, "fetch_groundwater", down)
+    monkeypatch.setattr(analysis, "fetch_groundwater", down)
     run = await run_workflow(
         build_workflow(replay_settings, _models([READY], [PROFILE])), message="..."
     )
@@ -280,3 +280,18 @@ async def test_without_gldas_there_is_no_groundwater_and_the_report_goes_on(
     analysis = json.loads(run.state["analysis_json"])
     assert analysis["agua_subterranea"] is None
     assert run.state["report"] == "relatório 1"
+
+
+async def test_the_form_analysis_is_the_one_the_conversation_hands_the_llm(
+    replay_settings: Settings,
+) -> None:
+    """Same profile, same analysis: the form needs no model to get it."""
+    from field_shift.analysis import analyze_field
+    from field_shift.profile import FieldProfile
+
+    run = await run_workflow(
+        build_workflow(replay_settings, _models([READY], [PROFILE])), message="..."
+    )
+    direct = await analyze_field(FieldProfile.model_validate(PROFILE), replay_settings)
+
+    assert direct == json.loads(run.state["analysis_json"])

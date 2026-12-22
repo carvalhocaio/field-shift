@@ -10,57 +10,27 @@
     nasa_data → rotations (scoring) → strategist (LLM) → reviewer (LLM)
 
 Only the LLM nodes talk to the model; every number they explain is produced by
-the deterministic nodes in between.
+the deterministic nodes in between, which run the steps of field_shift.analysis
+(analyze_field runs the same steps with no model).
 """
 
 import json
-import logging
 from collections.abc import Mapping
-from datetime import date
 
-import httpx
 from google.adk import Agent, Context, Event, Workflow
 from google.adk.models import BaseLlm
 from google.adk.workflow import JoinNode
 from google.genai import types
 
+from field_shift import analysis
 from field_shift.agents import model, prompts
-from field_shift.data.gldas import fetch_groundwater
-from field_shift.data.hls import fetch_field_scenes
-from field_shift.data.http import FixtureMissingError, JsonClient
-from field_shift.data.imerg import (
-    EarthdataTokenMissingError,
-    fetch_daily_rain,
-    fetch_monthly_rain,
-)
-from field_shift.data.modis import fetch_field_ndvi, fetch_ndvi
-from field_shift.data.power import fetch_daily_weather
-from field_shift.data.smap import EarthdataTokenMissingError as SmapTokenMissingError
-from field_shift.data.smap import fetch_rootzone_moisture
-from field_shift.domain.climate import (
-    IMERG_DAILY_SOURCE,
-    ClimateSummary,
-    calendar_warning,
-    crop_calendar,
-    summarize_climate,
-    with_daily_rain,
-    with_satellite_rain,
-)
+from field_shift.data.http import JsonClient
+from field_shift.domain.climate import ClimateSummary
 from field_shift.domain.crops import Slot, crops_for, load_catalog
-from field_shift.domain.economics import crop_economics
-from field_shift.domain.groundwater import summarize_groundwater
-from field_shift.domain.patches import summarize_patches
-from field_shift.domain.rotations import compare, conflict
-from field_shift.domain.soil import SoilWater, summarize_soil
-from field_shift.domain.vegetation import (
-    VegetationSummary,
-    summarize_field,
-    summarize_vegetation,
-)
+from field_shift.domain.rotations import conflict
+from field_shift.domain.vegetation import VegetationSummary
 from field_shift.profile import FieldProfile, IntakeTurn
 from field_shift.settings import Settings, get_settings
-
-logger = logging.getLogger(__name__)
 
 
 def build_workflow(
@@ -158,56 +128,7 @@ def build_workflow(
             profile.longitude,
         ):
             return {"reused": True}  # same field later in the session
-        days = await fetch_daily_weather(
-            client,
-            profile.latitude,
-            profile.longitude,
-            settings.climate_start_year,
-            settings.climate_end_year,
-        )
-        summary = summarize_climate(days, profile.latitude, profile.longitude)
-        years = (settings.climate_start_year, settings.climate_end_year)
-        unavailable = (
-            EarthdataTokenMissingError,
-            FixtureMissingError,
-            httpx.HTTPError,
-            ValueError,
-        )
-        try:
-            daily = with_daily_rain(
-                days,
-                await fetch_daily_rain(
-                    client, settings, profile.latitude, profile.longitude, *years
-                ),
-            )
-        except unavailable as error:
-            daily = None
-            logger.warning(
-                "daily GPM IMERG unavailable (%s: %s); trying monthly",
-                type(error).__name__,
-                str(error)[:160],
-            )
-        if daily is not None:
-            summary = summarize_climate(
-                daily, profile.latitude, profile.longitude
-            ).model_copy(
-                update={
-                    "rain_source": IMERG_DAILY_SOURCE,
-                    "power_annual_rain_mm": summary.annual_rain_mm,
-                }
-            )
-        else:
-            try:
-                monthly_rain = await fetch_monthly_rain(
-                    client, settings, profile.latitude, profile.longitude, *years
-                )
-                summary = with_satellite_rain(summary, monthly_rain)
-            except unavailable as error:
-                logger.warning(
-                    "GPM IMERG unavailable (%s: %s); rain from NASA POWER only",
-                    type(error).__name__,
-                    str(error)[:160],
-                )
+        summary = await analysis.climate_summary(client, settings, profile)
         ctx.state["climate"] = summary.model_dump(mode="json")
         return {
             "years": f"{summary.first_year}-{summary.last_year}",
@@ -218,68 +139,18 @@ def build_workflow(
         point = [profile.latitude, profile.longitude, profile.boundary]
         if ctx.state.get("vegetation") and ctx.state.get("vegetation_point") == point:
             return {"reused": True}
-        since = date(settings.climate_end_year - settings.ndvi_years + 1, 1, 1)
-        if profile.boundary:
-            pixels = await fetch_field_ndvi(client, profile.boundary, since)
-            summary = summarize_field(pixels, profile.area_ha)
-        else:
-            observations = await fetch_ndvi(
-                client, profile.latitude, profile.longitude, since
-            )
-            summary = summarize_vegetation(observations)
+        summary = await analysis.vegetation_summary(client, settings, profile)
+        patches = await analysis.field_patches(client, settings, profile)
         ctx.state["vegetation"] = summary.model_dump(mode="json")
-        ctx.state["patches"] = await field_patches(profile)
+        ctx.state["patches"] = patches.model_dump(mode="json") if patches else None
         ctx.state["vegetation_point"] = point
         return {"observations": summary.observations, "pixels": summary.pixels}
-
-    async def field_patches(profile: FieldProfile) -> dict | None:
-        """30 m HLS NDVI inside the boundary: weak patches of the last year."""
-        if not profile.boundary:
-            return None
-        year = settings.climate_end_year
-        try:
-            scenes = await fetch_field_scenes(client, settings, profile.boundary, year)
-        except (
-            EarthdataTokenMissingError,
-            FixtureMissingError,
-            httpx.HTTPError,
-            ValueError,
-        ) as error:
-            logger.warning(
-                "HLS unavailable (%s: %s); no in-field patches",
-                type(error).__name__,
-                str(error)[:160],
-            )
-            return None
-        patches = summarize_patches(scenes, year) if scenes else None
-        return patches.model_dump(mode="json") if patches else None
 
     async def soil(ctx: Context, profile: FieldProfile) -> dict:
         point = [profile.latitude, profile.longitude]
         if "soil" in ctx.state and ctx.state.get("soil_point") == point:
             return {"reused": True}
-        summary = None
-        try:
-            series = await fetch_rootzone_moisture(
-                client,
-                settings,
-                profile.latitude,
-                profile.longitude,
-                settings.climate_start_year,
-                settings.climate_end_year,
-            )
-            summary = summarize_soil(series)
-        except (
-            SmapTokenMissingError,
-            FixtureMissingError,
-            LookupError,
-            httpx.HTTPError,
-        ) as error:
-            logger.warning(
-                "SMAP unavailable (%s: %s); fixed soil carryover",
-                type(error).__name__,
-                str(error)[:160],
-            )
+        summary = await analysis.soil_water(client, settings, profile)
         ctx.state["soil"] = summary.model_dump(mode="json") if summary else None
         ctx.state["soil_point"] = point
         return {"source": summary.source if summary else None}
@@ -289,28 +160,7 @@ def build_workflow(
         point = [profile.latitude, profile.longitude]
         if "groundwater" in ctx.state and ctx.state.get("groundwater_point") == point:
             return {"reused": True}
-        trend = None
-        try:
-            storage = await fetch_groundwater(
-                client,
-                settings,
-                profile.latitude,
-                profile.longitude,
-                settings.climate_start_year,
-                settings.climate_end_year,
-            )
-            trend = summarize_groundwater(storage)
-        except (
-            EarthdataTokenMissingError,
-            FixtureMissingError,
-            httpx.HTTPError,
-            ValueError,
-        ) as error:
-            logger.warning(
-                "GLDAS groundwater unavailable (%s: %s); no groundwater trend",
-                type(error).__name__,
-                str(error)[:160],
-            )
+        trend = await analysis.groundwater_trend(client, settings, profile)
         ctx.state["groundwater"] = trend.model_dump(mode="json") if trend else None
         ctx.state["groundwater_point"] = point
         return {"direction": trend.direction if trend else None}
@@ -321,34 +171,15 @@ def build_workflow(
         climate: ClimateSummary,
         vegetation: VegetationSummary,
     ) -> str:
-        stored_soil = ctx.state.get("soil")
-        soil_water = SoilWater.model_validate(stored_soil) if stored_soil else None
-        comparison = compare(
-            profile.current_rotation,
+        payload = analysis.analysis_payload(
+            profile,
             climate,
             vegetation,
-            profile.priorities,
-            profile.constraints,
-            soil=soil_water,
-            nematodes=profile.nematodes,
-            soil_test=profile.soil_test,
-            economics=crop_economics(
-                profile.latitude, profile.longitude, profile.prices
-            ),
+            ctx.state.get("patches"),
+            ctx.state.get("soil"),
+            ctx.state.get("groundwater"),
         )
-        analysis = {
-            "perfil": profile.model_dump(mode="json"),
-            "clima": climate.model_dump(mode="json", exclude={"rainy_season"})
-            | {"inicio_das_chuvas": _season(climate)},
-            "vegetacao": vegetation.model_dump(mode="json"),
-            "manchas": ctx.state.get("patches"),
-            "solo": stored_soil,
-            "agua_subterranea": ctx.state.get("groundwater"),
-            "comparacao": comparison.model_dump(mode="json"),
-            "aviso_calendario": calendar_warning(climate),
-            "calendario": crop_calendar(climate).model_dump(mode="json"),
-        }
-        text = json.dumps(analysis, ensure_ascii=False)
+        text = json.dumps(payload, ensure_ascii=False)
         ctx.state["analysis_json"] = text
         return text
 
@@ -419,16 +250,3 @@ def profile_problem(profile: FieldProfile) -> str | None:
             "calendário. Pode me contar em que meses planta e colhe cada uma?"
         )
     return None
-
-
-def _season(climate: ClimateSummary) -> dict | None:
-    season = climate.rainy_season
-    if season is None:
-        return None
-    return {
-        "media": season.mean_onset,
-        "media_primeira_metade": season.early_mean_onset,
-        "media_segunda_metade": season.recent_mean_onset,
-        "deslocamento_dias": season.shift_days,
-        "anos": len(season.onset_by_year),
-    }
