@@ -228,8 +228,7 @@ async def test_a_northern_hemisphere_field_stops_before_the_nasa_data(
 
 
 def test_the_northern_tropics_are_analysed() -> None:
-    from field_shift.agents.workflow import profile_problem
-    from field_shift.profile import FieldProfile
+    from field_shift.profile import FieldProfile, profile_problem
 
     roraima = FieldProfile.model_validate(
         PROFILE | {"latitude": 2.8, "longitude": -60.7}

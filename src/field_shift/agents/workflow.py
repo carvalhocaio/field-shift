@@ -26,10 +26,8 @@ from field_shift import analysis
 from field_shift.agents import model, prompts
 from field_shift.data.http import JsonClient
 from field_shift.domain.climate import ClimateSummary
-from field_shift.domain.crops import Slot, crops_for, load_catalog
-from field_shift.domain.rotations import conflict
 from field_shift.domain.vegetation import VegetationSummary
-from field_shift.profile import FieldProfile, IntakeTurn
+from field_shift.profile import FieldProfile, IntakeTurn, profile_problem
 from field_shift.settings import Settings, get_settings
 
 
@@ -195,58 +193,3 @@ def build_workflow(
             (nasa_data, rotations, strategist, reviewer),
         ],
     )
-
-
-TROPIC_OF_CANCER = 23.44
-"""North of it winters are cold, not dry: the catalog's tropical crops and its
-rain-driven windows no longer describe the season."""
-
-NORTHERN_HEMISPHERE = (
-    "No hemisfério norte só comparo rotações na faixa tropical, até 23° N, como "
-    "as savanas de Roraima: lá a estação chuvosa marca o plantio, como no "
-    "Cerrado, só que seis meses depois. Mais ao norte o que limita o plantio é o "
-    "inverno frio, e as culturas e janelas que uso (soja no verão chuvoso, "
-    "safrinha até o começo da seca) não valem. Se tiver um talhão nos trópicos, "
-    "me diga onde fica."
-)
-
-
-def unknown_crops_question(crops: list[str]) -> str:
-    """Says what the catalog covers instead of asking the farmer to repeat a
-    crop it cannot score, which would loop."""
-    named = " e ".join(crops)
-    by_slot = {
-        slot: ", ".join(c.name for c in crops_for(slot))
-        for slot in (Slot.VERAO, Slot.SAFRINHA)
-    }
-    return (
-        f"Ainda não sei avaliar {named}: não tenho os dados de água, palha, "
-        "nitrogênio e pragas dessa cultura. Sei comparar, no verão, "
-        f"{by_slot[Slot.VERAO]}; depois do verão, {by_slot[Slot.SAFRINHA]}. "
-        f"Quer que eu considere o período de {named} como pousio, ou como uma "
-        "dessas culturas?"
-    )
-
-
-def profile_problem(profile: FieldProfile) -> str | None:
-    """A question for the farmer if the extracted profile cannot be scored."""
-    catalog = load_catalog()
-    named = [*profile.current_rotation.crop_ids(), *profile.constraints.excluded_crops]
-    unknown = [c for c in named if c not in catalog]
-    if unknown:
-        return (
-            f"Não reconheci {', '.join(unknown)} entre as culturas que sei avaliar. "
-            "Pode me dizer de novo o que planta no verão e depois dele?"
-        )
-    if profile.latitude >= TROPIC_OF_CANCER:
-        return NORTHERN_HEMISPHERE
-    if profile.unknown_crops:
-        return unknown_crops_question(profile.unknown_crops)
-    if profile.current_rotation.verao is None:
-        return "O que você planta no verão, na época das chuvas?"
-    if conflict(profile.current_rotation):
-        return (
-            "Do jeito que entendi, as culturas da sua rotação se sobrepõem no "
-            "calendário. Pode me contar em que meses planta e colhe cada uma?"
-        )
-    return None

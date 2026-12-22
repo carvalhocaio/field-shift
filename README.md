@@ -597,9 +597,10 @@ src/field_shift/
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
 ├── references.py         # página /references: regras, valores e fontes que o agente usa
 ├── analysis.py           # a análise sem modelo: dados da NASA e comparação de um talhão
+├── form.py               # modo formulário: campos do produtor viram o perfil do talhão
 ├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
 ├── map/
-│   ├── server.py         # página local com mapa e conversa (make mapa) e /references
+│   ├── server.py         # página local com mapa e conversa (make mapa), /api/relatorio e /references
 │   ├── conversation.py   # roda os turnos do agente para a página
 │   └── index.html        # mapa de satélite (Leaflet-Geoman) e conversa
 ├── agents/

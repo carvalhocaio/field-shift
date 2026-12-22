@@ -126,3 +126,23 @@ def test_the_conversation_streams_the_steps_and_the_reply(
     assert "climate" in steps and "reviewer" in steps
     assert lines[-1]["resposta"] == "relatório 1" and lines[-1]["sessao"]
     assert _post(f"{server}/api/conversa", b'{"mensagem": " "}')[0] == 400
+
+
+def test_the_form_gets_the_analysis_with_no_model(server: str, replay_settings) -> None:
+    from tests.test_form import FORM
+
+    Handler.settings = replay_settings
+    try:
+        status, body = _post(f"{server}/api/relatorio", json.dumps(FORM).encode())
+        bad, error = _post(
+            f"{server}/api/relatorio",
+            json.dumps(FORM | {"rotacao": {"verao": "trigo"}}).encode(),
+        )
+    finally:
+        Handler.settings = None
+
+    assert status == 200
+    analysis = body["analise"]
+    assert analysis["perfil"]["field_name"] == "Talhão 7"
+    assert len(analysis["comparacao"]["alternatives"]) == 3
+    assert bad == 400 and "trigo" in error["error"]

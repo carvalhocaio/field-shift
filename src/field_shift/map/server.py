@@ -4,15 +4,19 @@ The page sends the drawn polygon to /api/talhao; the answer (area, MODIS
 pixels inside, the text that goes into the conversation) comes from the same
 geometry the agent uses, so the page and the report never disagree. Messages
 go to /api/conversa, which runs one turn of the agent and streams, one JSON
-object per line, each step as it starts and then the reply. /references shows
-every rule, catalog value and source the agent uses (field_shift.references).
+object per line, each step as it starts and then the reply. The form goes to
+/api/relatorio, which runs the analysis with no model (field_shift.form).
+/references shows every rule, catalog value and source the agent uses
+(field_shift.references).
 
 `python -m field_shift.map.server` (or `make mapa`) starts it on localhost. On
 Cloud Run (K_SERVICE set) it listens on every interface, on the port Cloud Run
 gives in PORT, and opens no browser.
 """
 
+import asyncio
 import json
+import logging
 import os
 import webbrowser
 from http import HTTPStatus
@@ -23,6 +27,7 @@ from typing import Any
 from dotenv import load_dotenv
 
 from field_shift import references
+from field_shift.analysis import analyze_field
 from field_shift.domain.field import (
     area_ha,
     centroid,
@@ -30,8 +35,11 @@ from field_shift.domain.field import (
     modis_pixels_inside,
 )
 from field_shift.domain.vegetation import MODIS_PIXEL_HA
+from field_shift.form import FormError, form_profile
 from field_shift.map.conversation import AgentBridge, Failure, Reply, Step
-from field_shift.settings import REPO_ROOT
+from field_shift.settings import REPO_ROOT, Settings
+
+logger = logging.getLogger(__name__)
 
 HTML = "text/html; charset=utf-8"
 HOST = "127.0.0.1"
@@ -94,6 +102,8 @@ def describe_boundary(ring_lon_lat: list[list[float]]) -> dict[str, Any]:
 class Handler(BaseHTTPRequestHandler):
     bridge: AgentBridge | None = None
     """Set by serve(); built on first use otherwise."""
+    settings: Settings | None = None
+    """Where the form's analysis gets its data; the process settings if unset."""
 
     def do_GET(self) -> None:
         path = self.path.split("?", 1)[0].split("#", 1)[0]
@@ -107,7 +117,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(HTTPStatus.OK, page, HTML)
 
     def do_POST(self) -> None:
-        if self.path not in ("/api/talhao", "/api/conversa"):
+        if self.path not in ("/api/talhao", "/api/conversa", "/api/relatorio"):
             self.send_error(HTTPStatus.NOT_FOUND)
             return
         length = int(self.headers.get("Content-Length") or 0)
@@ -128,6 +138,9 @@ class Handler(BaseHTTPRequestHandler):
             return
         if self.path == "/api/conversa":
             self._conversation(body)
+            return
+        if self.path == "/api/relatorio":
+            self._report(body)
             return
         try:
             ring = body["coordinates"][0]
@@ -170,8 +183,30 @@ class Handler(BaseHTTPRequestHandler):
                 break
         self.close_connection = True
 
+    def _report(self, body: object) -> None:
+        """The analysis of a filled-in form, with no model."""
+        try:
+            profile = form_profile(body)
+        except FormError as error:
+            self._json(HTTPStatus.BAD_REQUEST, {"error": str(error)})
+            return
+        try:
+            analysis = asyncio.run(analyze_field(profile, Handler.settings))
+        except Exception as error:  # NASA POWER or MODIS did not answer
+            logger.exception("form analysis failed")
+            self._json(
+                HTTPStatus.BAD_GATEWAY,
+                {
+                    "error": "não consegui buscar os dados da NASA agora "
+                    f"({type(error).__name__}); tente de novo em alguns minutos"
+                },
+            )
+            return
+        self._json(HTTPStatus.OK, {"analise": analysis})
+
     def _json(self, status: HTTPStatus, payload: dict) -> None:
-        self._send(status, json.dumps(payload).encode(), "application/json")
+        body = json.dumps(payload, ensure_ascii=False).encode()
+        self._send(status, body, "application/json; charset=utf-8")
 
     def _send(self, status: HTTPStatus, body: bytes, content_type: str) -> None:
         self.send_response(status)
