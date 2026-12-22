@@ -8,7 +8,11 @@ object per line, each step as it starts and then the reply. The form goes to
 /api/relatorio, which runs the analysis and writes the report with no model
 (field_shift.form, field_shift.report).
 /references shows every rule, catalog value and source the agent uses
-(field_shift.references).
+(field_shift.references). /api/config tells the page whether the conversation
+can run (a Gemini key on the server) and which crops the form offers.
+
+The form needs no key at all; the conversation needs GOOGLE_API_KEY (or Vertex
+AI), and the Earthdata token only adds sources (GPM IMERG, SMAP, HLS, GLDAS).
 
 `python -m field_shift.map.server` (or `make mapa`) starts it on localhost. On
 Cloud Run (K_SERVICE set) it listens on every interface, on the port Cloud Run
@@ -29,6 +33,7 @@ from dotenv import load_dotenv
 
 from field_shift import references
 from field_shift.analysis import analyze_field
+from field_shift.domain.crops import Slot, crops_for
 from field_shift.domain.field import (
     area_ha,
     centroid,
@@ -39,7 +44,7 @@ from field_shift.domain.vegetation import MODIS_PIXEL_HA
 from field_shift.form import FormError, form_profile
 from field_shift.map.conversation import AgentBridge, Failure, Reply, Step
 from field_shift.report import render
-from field_shift.settings import REPO_ROOT, Settings
+from field_shift.settings import REPO_ROOT, DataMode, Settings, get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -101,6 +106,30 @@ def describe_boundary(ring_lon_lat: list[list[float]]) -> dict[str, Any]:
     }
 
 
+def conversation_available() -> bool:
+    """Whether the Gemini client has what it needs: a key, or Vertex AI."""
+    if os.environ.get("GOOGLE_API_KEY", "").strip():
+        return True
+    vertex = any(
+        os.environ.get(name, "").strip().lower() in ("1", "true")
+        for name in ("GOOGLE_GENAI_USE_VERTEXAI", "GOOGLE_GENAI_USE_ENTERPRISE")
+    )
+    return vertex and bool(os.environ.get("GOOGLE_CLOUD_PROJECT", "").strip())
+
+
+def page_config(settings: Settings, conversation: bool) -> dict[str, Any]:
+    """What the page needs to draw the form and pick its tabs."""
+    return {
+        "conversa": conversation,
+        "earthdata": settings.data_mode == DataMode.REPLAY
+        or settings.earthdata_token is not None,
+        "culturas": {
+            slot.value: [{"id": c.id, "nome": c.name} for c in crops_for(slot)]
+            for slot in Slot
+        },
+    }
+
+
 class Handler(BaseHTTPRequestHandler):
     bridge: AgentBridge | None = None
     """Set by serve(); built on first use otherwise."""
@@ -109,6 +138,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         path = self.path.split("?", 1)[0].split("#", 1)[0]
+        if path == "/api/config":
+            settings = Handler.settings or get_settings()
+            available = Handler.bridge is not None or conversation_available()
+            self._json(HTTPStatus.OK, page_config(settings, available))
+            return
         if path == "/references":
             self._send(HTTPStatus.OK, references.page().encode(), HTML)
             return
@@ -161,6 +195,15 @@ class Handler(BaseHTTPRequestHandler):
             return
         if session_id is not None and not isinstance(session_id, str):
             self._json(HTTPStatus.BAD_REQUEST, {"error": "sessão inválida"})
+            return
+        if Handler.bridge is None and not conversation_available():
+            self._json(
+                HTTPStatus.SERVICE_UNAVAILABLE,
+                {
+                    "error": "a conversa precisa de uma chave do Gemini no servidor "
+                    "(GOOGLE_API_KEY); o formulário funciona sem ela"
+                },
+            )
             return
         bridge = Handler.bridge = Handler.bridge or AgentBridge()
         # No Content-Length: the stream ends when the connection closes.
@@ -224,7 +267,8 @@ class Handler(BaseHTTPRequestHandler):
 def serve(port: int = PORT, open_browser: bool = True, host: str = HOST) -> None:
     # The Gemini client reads GOOGLE_API_KEY from the process environment.
     load_dotenv(REPO_ROOT / ".env")
-    Handler.bridge = AgentBridge()
+    if conversation_available():
+        Handler.bridge = AgentBridge()
     server = ThreadingHTTPServer((host, port), Handler)
     url = f"http://{host}:{port}/"
     print(

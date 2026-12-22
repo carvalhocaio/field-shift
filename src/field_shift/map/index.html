@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Field Shift: talhão e conversa</title>
+<title>Field Shift: rotação de culturas do talhão</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.17.0/dist/leaflet-geoman.css"
@@ -52,6 +52,40 @@
   #field .row span { flex: 1; }
   form#send { display: flex; gap: 8px; padding: 12px 16px; }
   form#send textarea { flex: 1; height: 64px; resize: vertical; }
+  .tabs { display: flex; gap: 4px; padding: 8px 16px 0; border-bottom: 1px solid var(--line); }
+  .tabs button { background: transparent; color: var(--muted); border-radius: 6px 6px 0 0;
+                 border: 1px solid transparent; border-bottom: 0; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); background: var(--soft);
+                                       border-color: var(--line); font-weight: 600; }
+  .tabs button:disabled { background: transparent; color: #a9b3a7; }
+  .panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .panel[hidden] { display: none; }
+  #form-panel { overflow-y: auto; padding: 12px 16px 16px; gap: 12px; }
+  #farm { display: flex; flex-direction: column; gap: 12px; }
+  #farm fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin: 0;
+                   background: #fff; display: grid; gap: 8px; }
+  #farm legend { font-weight: 600; padding: 0 4px; }
+  #farm label { display: grid; gap: 3px; font-size: 14px; }
+  #farm label.check { display: flex; align-items: center; gap: 6px; }
+  #farm .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #farm .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  #farm .weight { display: grid; grid-template-columns: 90px 1fr 32px; align-items: center; gap: 8px; }
+  #farm .weight output { text-align: right; font-variant-numeric: tabular-nums; }
+  #farm .chips { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  #farm details { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 8px 12px; }
+  #farm details summary { cursor: pointer; font-weight: 600; }
+  #farm details fieldset { border: 0; padding: 8px 0 0; }
+  select { min-width: 0; padding: 7px 9px; border: 1px solid var(--line); border-radius: 6px;
+           font: inherit; background: #fff; color: inherit; }
+  .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #report { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; }
+  #report[hidden], #farm[hidden] { display: none; }
+  @media print {
+    body { display: block; }
+    #map, header, .tabs, #goto, #field, #chat-panel, #farm, .actions, .noprint { display: none !important; }
+    aside, #form-panel { border: 0; overflow: visible; height: auto; background: #fff; }
+    #report { border: 0; padding: 0; }
+  }
   @media (max-width: 760px) {
     body { grid-template-columns: 1fr; grid-template-rows: 50vh auto; }
     aside { border-left: 0; border-top: 1px solid var(--line); height: auto; min-height: 50vh; }
@@ -64,25 +98,103 @@
   <header>
     <h1>Field Shift</h1>
     <a class="quiet" href="/references" target="_blank" rel="noopener">Referências</a>
-    <button id="reset" class="quiet" type="button">Nova conversa</button>
+    <button id="reset" class="quiet" type="button" hidden>Nova conversa</button>
   </header>
+  <nav class="tabs" role="tablist">
+    <button id="tab-form" role="tab" type="button" aria-selected="true">Formulário</button>
+    <button id="tab-chat" role="tab" type="button" aria-selected="false">Conversa</button>
+  </nav>
   <form id="goto">
     <input id="coords" placeholder="Ir para: -12.8, -56.2" aria-label="Coordenadas">
     <button type="submit">Ir</button>
   </form>
-  <div id="log" aria-live="polite"></div>
   <div id="field" hidden>
     <div class="row">
       <span id="summary"></span>
-      <label><input id="attach" type="checkbox" checked> enviar junto</label>
+      <label id="attach-label" hidden><input id="attach" type="checkbox" checked> enviar junto</label>
     </div>
     <div id="warnings"></div>
   </div>
+  <section id="form-panel" class="panel" role="tabpanel" aria-labelledby="tab-form">
+    <form id="farm" novalidate>
+      <p class="note">Desenhe o talhão no mapa (polígono ou retângulo, na barra à esquerda) ou informe
+        o ponto. A análise usa só dados públicos da NASA, do catálogo e da CONAB, sem chave nenhuma.</p>
+      <fieldset>
+        <legend>Talhão</legend>
+        <label>Nome <input id="f-nome" maxlength="80" placeholder="Talhão 7"></label>
+        <div class="pair" id="f-point">
+          <label>Latitude <input id="f-lat" type="number" step="any" min="-90" max="90" placeholder="-12.8"></label>
+          <label>Longitude <input id="f-lon" type="number" step="any" min="-180" max="180" placeholder="-56.2"></label>
+        </div>
+        <p id="f-where" class="note"></p>
+      </fieldset>
+      <fieldset>
+        <legend>O que planta hoje</legend>
+        <label>No verão (chuvas) <select id="f-verao" required></select></label>
+        <label>Depois do verão (safrinha) <select id="f-safrinha"></select></label>
+        <label>Na entressafra <select id="f-entressafra"></select></label>
+      </fieldset>
+      <fieldset id="f-weights">
+        <legend>O que mais importa (0 = nada, 1 = muito)</legend>
+      </fieldset>
+      <fieldset>
+        <legend>Restrições</legend>
+        <label class="check"><input id="f-gado" type="checkbox"> Tenho gado (integração lavoura-pecuária)</label>
+        <span class="note">Culturas que não posso ou não quero plantar:</span>
+        <div id="f-excluidas" class="chips"></div>
+      </fieldset>
+      <details>
+        <summary>Preços, análise de solo e laudo de nematoides (opcional)</summary>
+        <fieldset id="f-precos">
+          <legend>Preço que você recebe</legend>
+          <span class="note">Sem preço, a conta usa a média da CONAB ou do IBGE.</span>
+        </fieldset>
+        <fieldset>
+          <legend>Análise de solo (0-20 cm)</legend>
+          <div class="trio">
+            <label>Argila (%) <input id="f-clay" type="number" step="any" min="0" max="100"></label>
+            <label>MO (%) <input id="f-mo" type="number" step="any" min="0" max="100"></label>
+            <label>pH <input id="f-ph" type="number" step="any" min="2" max="10"></label>
+            <label>V (%) <input id="f-v" type="number" step="any" min="0" max="100"></label>
+            <label>P (mg/dm³) <input id="f-p" type="number" step="any" min="0"></label>
+            <label>K (mg/dm³) <input id="f-k" type="number" step="any" min="0"></label>
+          </div>
+          <span class="note">MO em g/dm³: divida por 10. K em cmolc/dm³: multiplique por 391.</span>
+        </fieldset>
+        <fieldset id="f-nematoides">
+          <legend>Laudo nematológico</legend>
+          <span class="note">Só o que o laudo detectou; deixe em branco o resto.</span>
+        </fieldset>
+        <fieldset>
+          <legend>Observações</legend>
+          <textarea id="f-obs" maxlength="2000" rows="3"
+                    placeholder="Algo que a análise deve saber sobre o talhão"></textarea>
+        </fieldset>
+      </details>
+      <div class="actions">
+        <button id="f-submit" type="submit">Comparar rotações</button>
+        <span id="f-status" class="note" aria-live="polite"></span>
+      </div>
+      <p id="f-earthdata" class="note" hidden>Sem o token do Earthdata no servidor: a chuva vem só do
+        NASA POWER (~50 km) e ficam de fora a água no solo (SMAP), as manchas no talhão (HLS) e a
+        água subterrânea (GRACE).</p>
+    </form>
+    <div id="result" hidden>
+      <div class="actions noprint">
+        <button id="r-back" class="quiet" type="button">Mudar o formulário</button>
+        <button id="r-print" type="button">Imprimir ou salvar em PDF</button>
+      </div>
+      <div id="report" class="msg agent"></div>
+    </div>
+  </section>
+  <section id="chat-panel" class="panel" role="tabpanel" aria-labelledby="tab-chat" hidden>
+  <div id="log" aria-live="polite"></div>
   <form id="send">
     <textarea id="text" aria-label="Mensagem"
               placeholder="Conte o que planta no talhão, por exemplo: soja no verão e milho safrinha"></textarea>
     <button id="submit" type="submit">Enviar</button>
   </form>
+  </section>
 </aside>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
@@ -112,11 +224,14 @@ map.pm.addControls({
 });
 
 let field = null;
+let ring = null; // the drawn field as GeoJSON [lon, lat] pairs, for the form
 let outline = null; // the text the server wrote for the drawn field
 const pixelLayer = L.layerGroup().addTo(map);
 
 function clearField() {
   outline = null;
+  ring = null;
+  showWhere();
   pixelLayer.clearLayers();
   $("field").hidden = true;
 }
@@ -148,6 +263,8 @@ async function update(layer) {
     $("warnings").replaceChildren(...data.warnings.map((text) => paragraph(text, "warn")));
     $("attach").checked = true;
     outline = data.message;
+    ring = layer.toGeoJSON().geometry.coordinates[0];
+    showWhere(`${ha} ha`);
     pixelLayer.clearLayers();
     for (const center of data.pixel_centers) {
       L.circleMarker(center, { radius: 2, color: "#ffd54a", weight: 1, fillOpacity: 0.9, interactive: false })
@@ -174,7 +291,10 @@ map.on("pm:create", ({ layer }) => {
 $("goto").addEventListener("submit", (event) => {
   event.preventDefault();
   const [lat, lon] = $("coords").value.split(/[,;\s]+/).filter(Boolean).map(Number);
-  if (Number.isFinite(lat) && Number.isFinite(lon)) map.setView([lat, lon], 15);
+  if (Number.isFinite(lat) && Number.isFinite(lon)) {
+    map.setView([lat, lon], 15);
+    if (!ring) { $("f-lat").value = lat; $("f-lon").value = lon; }
+  }
 });
 
 // ---- Markdown (escape first, then a small subset: headings, bold, italics, code, lists, tables) ----
@@ -424,6 +544,220 @@ $("reset").addEventListener("click", () => {
 });
 
 render();
+
+// ---- Tabs ----
+const TAB = "field-shift-aba";
+let config = { conversa: false, earthdata: true, culturas: { verao: [], safrinha: [], entressafra: [] } };
+
+function selectTab(name) {
+  const chat = name === "chat" && config.conversa;
+  $("tab-form").setAttribute("aria-selected", String(!chat));
+  $("tab-chat").setAttribute("aria-selected", String(chat));
+  $("form-panel").hidden = chat;
+  $("chat-panel").hidden = !chat;
+  $("reset").hidden = !chat;
+  $("attach-label").hidden = !chat;
+  localStorage.setItem(TAB, chat ? "chat" : "form");
+  if (chat) scroll();
+}
+
+$("tab-form").addEventListener("click", () => selectTab("form"));
+$("tab-chat").addEventListener("click", () => selectTab("chat"));
+
+// ---- Form ----
+const REPORT = "field-shift-relatorio";
+const WEIGHTS = [
+  ["renda", "Renda", 0.7], ["agua", "Água", 0.5], ["solo", "Solo e palha", 0.5],
+  ["pragas", "Pragas", 0.3], ["nitrogenio", "Nitrogênio", 0.3], ["forragem", "Pasto", 0],
+];
+const NEMATODES = [
+  ["pratylenchus_brachyurus", "Lesões (Pratylenchus brachyurus)"],
+  ["heterodera_glycines", "Cisto (Heterodera glycines)"],
+  ["meloidogyne", "Galhas (Meloidogyne)"],
+  ["rotylenchulus_reniformis", "Reniforme (Rotylenchulus)"],
+];
+
+function option(value, text) {
+  const o = document.createElement("option");
+  o.value = value;
+  o.textContent = text;
+  return o;
+}
+
+function element(tag, props = {}, children = []) {
+  const { dataset, ...rest } = props;
+  const e = Object.assign(document.createElement(tag), rest);
+  Object.assign(e.dataset, dataset || {});
+  e.append(...children);
+  return e;
+}
+
+function showWhere(area) {
+  $("f-point").hidden = Boolean(ring);
+  $("f-where").textContent = ring
+    ? `Usando o talhão desenhado no mapa (${area}).`
+    : "Sem talhão desenhado: informe o ponto, ou use “Ir para” e desenhe o contorno.";
+}
+
+function crops() {
+  const all = new Map();
+  for (const slot of ["verao", "safrinha", "entressafra"]) {
+    for (const c of config.culturas[slot]) all.set(c.id, c.nome);
+  }
+  return all;
+}
+
+function buildForm() {
+  $("f-verao").replaceChildren(option("", "Escolha a cultura"),
+    ...config.culturas.verao.map((c) => option(c.id, c.nome)));
+  for (const slot of ["safrinha", "entressafra"]) {
+    $(`f-${slot}`).replaceChildren(option("", "Pousio (nada plantado)"),
+      ...config.culturas[slot].map((c) => option(c.id, c.nome)));
+  }
+  for (const [key, label, value] of WEIGHTS) {
+    const range = element("input", { type: "range", min: 0, max: 1, step: 0.1, value, id: `w-${key}` });
+    const shown = element("output", { textContent: value.toFixed(1).replace(".", ",") });
+    range.addEventListener("input", () => { shown.textContent = Number(range.value).toFixed(1).replace(".", ","); });
+    $("f-weights").append(element("div", { className: "weight" }, [
+      element("label", { htmlFor: range.id, textContent: label }), range, shown,
+    ]));
+  }
+  for (const [id, name] of crops()) {
+    $("f-excluidas").append(element("label", { className: "check" }, [
+      element("input", { type: "checkbox", value: id }), name,
+    ]));
+  }
+  for (const [species, name] of NEMATODES) {
+    $("f-nematoides").append(element("div", { className: "pair", dataset: { species } }, [
+      element("label", {}, [`${name}, por 10 g de raízes`,
+        element("input", { type: "number", min: 0, step: "any", className: "roots" })]),
+      element("label", {}, ["por 200 cm³ de solo",
+        element("input", { type: "number", min: 0, step: "any", className: "soil" })]),
+    ]));
+  }
+  for (const slot of ["verao", "safrinha", "entressafra"]) {
+    $(`f-${slot}`).addEventListener("change", buildPrices);
+  }
+  buildPrices();
+  showWhere();
+}
+
+function buildPrices() {
+  const kept = new Map([...$("f-precos").querySelectorAll("[data-crop]")]
+    .map((row) => [row.dataset.crop, row.querySelector("input").value]));
+  $("f-precos").querySelectorAll("[data-crop]").forEach((row) => row.remove());
+  const chosen = ["verao", "safrinha"].map((slot) => $(`f-${slot}`).value).filter(Boolean);
+  const names = crops();
+  for (const id of new Set(chosen)) {
+    const unit = element("select", {}, [option("saca de 60 kg", "R$ por saca de 60 kg"),
+      option("arroba de pluma", "R$ por arroba de pluma"), option("tonelada", "R$ por tonelada")]);
+    if (id.startsWith("algodao")) unit.value = "arroba de pluma";
+    $("f-precos").append(element("div", { className: "pair", dataset: { crop: id } }, [
+      element("label", {}, [names.get(id),
+        element("input", { type: "number", min: 0, step: "any", value: kept.get(id) || "" })]),
+      element("label", {}, ["Unidade", unit]),
+    ]));
+  }
+}
+
+function number(input) {
+  return input.value.trim() === "" ? null : Number(input.value);
+}
+
+function formBody() {
+  const body = {
+    nome: $("f-nome").value.trim() || "Talhão",
+    rotacao: {
+      verao: $("f-verao").value || null,
+      safrinha: $("f-safrinha").value || null,
+      entressafra: $("f-entressafra").value || null,
+    },
+    prioridades: Object.fromEntries(WEIGHTS.map(([key]) => [key, Number($(`w-${key}`).value)])),
+    gado: $("f-gado").checked,
+    excluidas: [...$("f-excluidas").querySelectorAll("input:checked")].map((i) => i.value),
+    precos: [...$("f-precos").querySelectorAll("[data-crop]")]
+      .filter((row) => number(row.querySelector("input")) !== null)
+      .map((row) => ({ crop: row.dataset.crop, price_r: number(row.querySelector("input")),
+                       unit: row.querySelector("select").value })),
+    nematoides: [...$("f-nematoides").querySelectorAll("[data-species]")]
+      .map((row) => ({ species: row.dataset.species, roots_per_10g: number(row.querySelector(".roots")),
+                       soil_per_200cm3: number(row.querySelector(".soil")) }))
+      .filter((n) => n.roots_per_10g !== null || n.soil_per_200cm3 !== null),
+    observacoes: $("f-obs").value.trim(),
+  };
+  const soil = { clay_pct: number($("f-clay")), organic_matter_pct: number($("f-mo")), ph: number($("f-ph")),
+                 base_saturation_pct: number($("f-v")), p_mg_dm3: number($("f-p")), k_mg_dm3: number($("f-k")) };
+  if (Object.values(soil).some((v) => v !== null)) body.analise_solo = soil;
+  if (ring) body.contorno = ring;
+  else { body.latitude = number($("f-lat")); body.longitude = number($("f-lon")); }
+  return body;
+}
+
+function formProblem() {
+  const invalid = $("farm").querySelector("input:invalid");
+  if (invalid) {
+    invalid.focus();
+    return `confira o campo “${invalid.closest("label")?.textContent.trim() || invalid.id}”: ${invalid.validationMessage}`;
+  }
+  if (!ring && (number($("f-lat")) === null || number($("f-lon")) === null)) {
+    return "desenhe o talhão no mapa ou informe latitude e longitude";
+  }
+  if (!$("f-verao").value) return "escolha o que planta no verão";
+  return null;
+}
+
+function showReport(text) {
+  $("report").innerHTML = markdown(text);
+  $("farm").hidden = true;
+  $("result").hidden = false;
+  $("form-panel").scrollTop = 0;
+}
+
+$("farm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const problem = formProblem();
+  if (problem) { $("f-status").textContent = `Falta algo: ${problem}.`; return; }
+  $("f-submit").disabled = true;
+  $("f-status").textContent = "Buscando os dados da NASA e comparando as rotações. " +
+    "Na primeira vez para um lugar, pode levar alguns minutos.";
+  try {
+    const response = await fetch("/api/relatorio", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(formBody()),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || `o servidor respondeu ${response.status}`);
+    localStorage.setItem(REPORT, data.relatorio);
+    $("f-status").textContent = "";
+    showReport(data.relatorio);
+  } catch (error) {
+    $("f-status").textContent = `Não deu certo: ${error.message}`;
+  } finally {
+    $("f-submit").disabled = false;
+  }
+});
+
+$("r-back").addEventListener("click", () => { $("result").hidden = true; $("farm").hidden = false; });
+$("r-print").addEventListener("click", () => window.print());
+
+async function start() {
+  try {
+    const response = await fetch("/api/config");
+    if (response.ok) config = await response.json();
+  } catch (_) { /* keep the form with no crops listed */ }
+  buildForm();
+  $("f-earthdata").hidden = config.earthdata;
+  if (!config.conversa) {
+    $("tab-chat").disabled = true;
+    $("tab-chat").title = "A conversa precisa de uma chave do Gemini no servidor (GOOGLE_API_KEY).";
+  }
+  selectTab(localStorage.getItem(TAB) || "form");
+  const last = localStorage.getItem(REPORT);
+  if (last) showReport(last);
+}
+
+start();
 </script>
 </body>
 </html>

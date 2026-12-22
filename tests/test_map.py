@@ -147,3 +147,32 @@ def test_the_form_gets_the_analysis_with_no_model(server: str, replay_settings) 
     assert len(analysis["comparacao"]["alternatives"]) == 3
     assert bad == 400 and "trigo" in error["error"]
     assert body["relatorio"].startswith("# Relatório de rotação de culturas")
+
+
+def test_without_a_gemini_key_only_the_form_is_offered(
+    server: str, replay_settings, monkeypatch
+) -> None:
+    for name in ("GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.delenv("GOOGLE_GENAI_USE_ENTERPRISE", raising=False)
+    Handler.settings = replay_settings
+    try:
+        with urllib.request.urlopen(f"{server}/api/config") as response:
+            config = json.loads(response.read())
+        chat = _post(f"{server}/api/conversa", b'{"mensagem": "Planto soja"}')
+    finally:
+        Handler.settings = None
+
+    assert config["conversa"] is False
+    assert config["earthdata"] is True  # replay needs no token
+    assert {"id": "soja", "nome": "Soja"} in config["culturas"]["verao"]
+    assert {c["id"] for c in config["culturas"]["entressafra"]} == {"braquiaria"}
+    assert chat[0] == 503 and "formulário funciona sem ela" in chat[1]["error"]
+
+
+def test_the_page_has_the_form_and_the_conversation(server: str) -> None:
+    with urllib.request.urlopen(server) as response:
+        page = response.read().decode()
+
+    for needed in ('id="farm"', 'id="tab-chat"', "/api/relatorio", "/api/config"):
+        assert needed in page
