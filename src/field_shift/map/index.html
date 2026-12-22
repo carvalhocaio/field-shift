@@ -186,9 +186,10 @@
         <button id="f-submit" type="submit">Comparar rotações</button>
         <span id="f-status" class="note" aria-live="polite"></span>
       </div>
-      <p id="f-earthdata" class="note" hidden>Sem o token do Earthdata no servidor: a chuva vem só do
-        NASA POWER (~50 km) e ficam de fora a água no solo (SMAP), as manchas no talhão (HLS) e a
-        água subterrânea (GRACE).</p>
+      <p id="f-earthdata" class="note" hidden>Sem o token do Earthdata no servidor, só os dados já
+        gravados no cache vêm do GPM IMERG, do SMAP, do HLS e do GRACE. Para um lugar novo, a chuva vem
+        só do NASA POWER (~50 km) e ficam de fora a água no solo, as manchas no talhão e a água
+        subterrânea. As lacunas do relatório dizem de onde veio cada dado.</p>
     </form>
     <div id="result" hidden>
       <div class="actions noprint">
