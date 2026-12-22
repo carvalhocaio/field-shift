@@ -364,7 +364,7 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 133 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje 134 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
 e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca, clima, palha e
@@ -386,10 +386,10 @@ do milho, do sorgo, do girassol, do caupi e da crotalária, que é tóxica ao ga
 Soja, Embrapa Meio-Norte e Pesquisa Veterinária Brasileira 2024), galhas no girassol (Embrapa Soja), nitrogênio
 exigido pela crotalária (Embrapa Agrobiologia), nitrogênio deixado pelo girassol (Embrapa Clima Temperado) e água
 no ciclo da crotalária (C. juncea em lisímetro, Irriga 2016), nitrogênio exigido pelo nabo (Ageitec, Embrapa) e
-forragem do gergelim e do nabo (Embrapa Agrossilvipastoril, anuário COMIGO 2020). Os 10 valores restantes são
-estimativas: forragem de soja e algodão (3), nitrogênio deixado pelo algodão e pelo gergelim (3), nitrogênio exigido
-pela braquiária (1), palha do gergelim (1), água no ciclo da braquiária (1) e nematoide de cisto no gergelim (1). O
-catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
+forragem do gergelim e do nabo (Embrapa Agrossilvipastoril, anuário COMIGO 2020) e nitrogênio exigido pela
+braquiária (Consórcio milho-braquiária, Embrapa Agropecuária Oeste 2013). Os 9 valores restantes são estimativas:
+forragem de soja e algodão (3), nitrogênio deixado pelo algodão e pelo gergelim (3), palha do gergelim (1), água no
+ciclo da braquiária (1) e nematoide de cisto no gergelim (1). O catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
 margem não entra na nota. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
@@ -778,7 +778,7 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 133 de 143 valores têm fonte publicada. Parte do nitrogênio, da
+- **Catálogo parcialmente sustentado.** 134 de 143 valores têm fonte publicada. Parte do nitrogênio, da
   forragem e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
   clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
@@ -807,9 +807,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que já foi fe
 no histórico de avaliações; aqui fica só o que falta.
 
 **1. Veracidade dos dados**
-- [ ] Fontes para os 10 valores do catálogo ainda estimados: forragem de soja e de algodão de 1ª e de 2ª safra;
-  nitrogênio deixado pelo algodão de 1ª e de 2ª safra e pelo gergelim; nitrogênio
-  exigido pela braquiária; palha do gergelim; água no ciclo da braquiária; nematoide de cisto no gergelim
+- [ ] Fontes para os 9 valores do catálogo ainda estimados: forragem de soja e de algodão de 1ª e de 2ª safra;
+  nitrogênio deixado pelo algodão de 1ª e de 2ª safra e pelo gergelim; palha do gergelim; água no ciclo da braquiária; nematoide de cisto no gergelim
 - [ ] Fonte para o custo do milheto, que é estimativa do projeto
 - [ ] Custos de 2024 em diante para feijão-caupi, crotalária e braquiária: hoje são fontes de 2020 e 2021 levadas a
   2026 pela alta do custo do milho safrinha da CONAB no mesmo painel

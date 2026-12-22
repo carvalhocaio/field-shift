@@ -42,6 +42,9 @@ rules:
   - "Vazio sanitário da soja (MT: jun-set): soja só no verão, nunca na safrinha."
 
 sources:
+  ceccon_consorcio_2013:
+    citation: "CECCON, G. (Ed.). Consórcio milho-braquiária. Brasília, DF: Embrapa; Dourados: Embrapa Agropecuária Oeste, 2013. Capítulo sobre adubação do milho safrinha em consórcio."
+    url: https://www.infoteca.cnptia.embrapa.br/bitstream/doc/982597/1/LVCONSORCIOMB.pdf
   wruck_comigo_2020:
     citation: "WRUCK, F. J.; PEDREIRA, B. C.; OLIVEIRA JÚNIOR, O. L.; BEHLING NETO, A.; DOMICIANO, L. F. Integração lavoura-pecuária: consórcios forrageiros na entressafra. In: Anuário de pesquisas agricultura: resultados 2020. Rio Verde, GO: Instituto de Ciência e Tecnologia COMIGO, 2020. p. 25-34. (Embrapa Agrossilvipastoril e UFMT)."
     url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1129811/1/2020-cpamt-fjw-integracao-lavoura-pecuaria-consorcio-forrageiro-entressafra.pdf
@@ -753,6 +756,8 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.1
     refs:
+      n_demand:
+        - {source: ceccon_consorcio_2013, page: 131, stance: apoia, note: "No capítulo sobre adubação do milho safrinha em consórcio, os ensaios citados (SP e MS) não acharam resposta diferente ao N em cobertura no milho consorciado com B. ruziziensis ou B. brizantha, nem perda na absorção de N por nenhuma das duas culturas; o consórcio respondeu mais ao potássio, que a forrageira demanda mais (p. 132). O livro não dá a quantidade de N que a braquiária tira."}
       n_supply:
         - {source: ferreira_bol111_2022, page: 18, stance: apoia, note: "Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição."}
       nematode_host:

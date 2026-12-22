@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-133 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+134 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -12,7 +12,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 230 F | 280 F | 500 F | 400 F | 340 F | 300 est. |
 | N deixado | 0,3 F | 0 F | 0 est. | 0 F | 0 est. | 0 F | 0 F | 0,5 F | 0,4 F | 0 est. | 0 F | 0,1 F | 0 F |
-| N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 F | 0 F | 0,3 F | 0,5 F | 0,2 F | 0,2 est. |
+| N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 F | 0 F | 0,3 F | 0,5 F | 0,2 F | 0,2 F |
 | Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 1,4 F | 2 est. | 3 F | 2 F | 7 F* |
 | Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 F | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
@@ -213,6 +213,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 ### Braquiária ruziziensis (consórcio) (`braquiaria`)
 
 - N deixado = 0: Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição. [ferreira_bol111_2022, p. 18 do PDF]
+- N exigido = 0,2: No capítulo sobre adubação do milho safrinha em consórcio, os ensaios citados (SP e MS) não acharam resposta diferente ao N em cobertura no milho consorciado com B. ruziziensis ou B. brizantha, nem perda na absorção de N por nenhuma das duas culturas; o consórcio respondeu mais ao potássio, que a forrageira demanda mais (p. 132). O livro não dá a quantidade de N que a braquiária tira. [ceccon_consorcio_2013, p. 131 do PDF]
 - Palha (t/ha) = 7: Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha. [pacheco_2011, p. 5 do PDF]
 - Palha (t/ha) = 7 **(diverge)**: Na entressafra do milho no DF, U. ruziziensis com 2,3 t/ha, um número só, sem a época da medida. Mantido: Pacheco et al. mediram a braquiária semeada logo após a soja, a janela do catálogo, ao longo de toda a entressafra. [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,1: Crescimento ótimo perto de 33 °C de dia e 28 °C à noite. [menezes_ruziziensis_ufmg, p. 5 do PDF]
@@ -228,6 +229,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ## Referências
 
+- `ceccon_consorcio_2013`: CECCON, G. (Ed.). Consórcio milho-braquiária. Brasília, DF: Embrapa; Dourados: Embrapa Agropecuária Oeste, 2013. Capítulo sobre adubação do milho safrinha em consórcio. <https://www.infoteca.cnptia.embrapa.br/bitstream/doc/982597/1/LVCONSORCIOMB.pdf>
 - `wruck_comigo_2020`: WRUCK, F. J.; PEDREIRA, B. C.; OLIVEIRA JÚNIOR, O. L.; BEHLING NETO, A.; DOMICIANO, L. F. Integração lavoura-pecuária: consórcios forrageiros na entressafra. In: Anuário de pesquisas agricultura: resultados 2020. Rio Verde, GO: Instituto de Ciência e Tecnologia COMIGO, 2020. p. 25-34. (Embrapa Agrossilvipastoril e UFMT). <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1129811/1/2020-cpamt-fjw-integracao-lavoura-pecuaria-consorcio-forrageiro-entressafra.pdf>
 - `ageitec_nabo_2021`: BARROS, T. D.; JARDINE, J. G. Nabo-forrageiro. In: Agência Embrapa de Informação Tecnológica (Ageitec), Agroenergia, Biodiesel, Matérias-primas. Brasília, DF: Embrapa, conteúdo migrado em 08/12/2021. Página da web. <https://www.embrapa.br/web/agencia-de-informacao-tecnologica/tematicas/agroenergia/biodiesel/materias-primas/nabo-forrageiro>
 - `embrapa_ct202_2024`: CASTRO, J. M. C.; MEYER, M. C.; SEIXAS, C. D. S. Principais nematoides em áreas produtoras de soja no Brasil. Londrina: Embrapa Soja, 2024. (Circular Técnica, 202). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1164703/1/Circ-Tec-202.pdf>
