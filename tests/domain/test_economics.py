@@ -45,7 +45,7 @@ def test_estimate_refs_point_to_known_sources_and_pages():
             assert field in spec, field
             for ref in refs:
                 assert ref["source"] in sources
-                assert ref.get("page", 0) >= 1 or ref.get("sheet")
+                assert ref.get("page", 0) >= 1 or ref.get("sheet") or ref.get("web")
                 assert ref["note"]
 
 

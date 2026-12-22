@@ -4,8 +4,8 @@
 # variable_cost_r_ha: custo variável por hectare (semente, adubo, defensivos,
 # operações), como o "custo variável" das planilhas da CONAB.
 # yield_kg_ha: só para culturas vendidas; plantas de cobertura não têm receita.
-# refs: fontes por campo, como no catálogo, com page (página do PDF) ou sheet
-# (aba da planilha). Um campo sem refs é estimativa do projeto. Um ref com
+# refs: fontes por campo, como no catálogo, com page (página do PDF), sheet
+# (aba da planilha) ou web: true (texto de uma página da web). Um campo sem refs é estimativa do projeto. Um ref com
 # computed: true é a base de uma conta do projeto, escrita na nota (um custo
 # de antes de 2024 levado a 2026 pela alta da CONAB no mesmo painel): o valor
 # segue marcado como estimativa, a partir daquela fonte.
@@ -68,8 +68,13 @@ crops:
           computed: true
           note: "Milho de 2ª safra em Dourados (MS): custo variável de R$ 3.241,65/ha em março de 2026, contra R$ 2.142,12 em março de 2020 (aba Dourados-MS-2020)."
   nabo_forrageiro:
-    variable_cost_r_ha: 300
-    note: "Semente e semeadura de cobertura; sem venda."
+    variable_cost_r_ha: 310
+    note: "Cobertura de outono e inverno; sem venda. A fonte do custo é da Região Sul."
+    refs:
+      variable_cost_r_ha:
+        - source: embrapa_trigo_cobertura_2025
+          web: true
+          note: "Ensaio da Embrapa Trigo na entressafra de outono e inverno, na Região Sul, antes de trigo e soja: o nabo como cobertura custou R$ 310,00/ha, com sementes, operações e herbicidas; a aveia-preta, R$ 340,00, e o pousio, R$ 495,00. A notícia não diz o município nem a safra. Antes R$ 300; ajustado à fonte."
   braquiaria:
     variable_cost_r_ha: 100
     note: "Semente semeada junto com o milho; o valor de pastejo entra na nota de forragem, não na renda."
@@ -85,6 +90,10 @@ crops:
           note: "Milho de 2ª safra em Dourados (MS): custo variável de R$ 3.241,65/ha em março de 2026, contra R$ 2.142,12 em março de 2020 (aba Dourados-MS-2020)."
 
 sources:
+  embrapa_trigo_cobertura_2025:
+    label: "Embrapa Trigo, Região Sul, notícia de 2025"
+    citation: "ANTUNES, J. M. Cobertura do solo no manejo de plantas daninhas. Passo Fundo, RS: Embrapa Trigo, 11 set. 2025. Notícia."
+    url: https://www.embrapa.br/busca-de-noticias/-/noticia/102984643/cobertura-do-solo-no-manejo-de-plantas-daninhas
   conab_feijao_2a_safra:
     label: "CONAB, feijão de 2ª safra, painel Sorriso-MT, 2021"
     citation: "CONAB. Custos de produção: série histórica, feijão 2ª e 3ª safras, 2013 a 2026 (aba Sorriso-MT-2021). Brasília, DF: Conab."

@@ -290,7 +290,7 @@ ficam de fora porque não mudam com a rotação escolhida.
 |---|---|
 | Produtividade esperada e custo variável | Planilhas de custo de produção da [CONAB](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/planilhas-de-custos-de-producao), do painel mais próximo do talhão que tem a cultura (Sorriso, Rio Verde, Barreiras, Primavera do Leste...), safra 2024 em diante; a mais de 1.500 km, a cultura fica sem margem |
 | Preço | O que o produtor informar na conversa; se não informar, a média das últimas 52 semanas do preço recebido pelo produtor no estado do talhão (ou, se ele não tem cotação da cultura, no do painel da CONAB mais próximo, com aviso no relatório), da série semanal de [Preços Agropecuários da CONAB](https://portaldeinformacoes.conab.gov.br/precos-agropecuarios.html), com a semana mais barata e a mais cara; para girassol e gergelim, que a CONAB não cota, o preço médio do último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade). Os dois são levados ao município do talhão pela diferença entre o preço do município e o do estado na mesma tabela do IBGE |
-| Culturas sem planilha da CONAB | Gergelim: custo da Embrapa Amazônia Oriental (Paragominas, PA, 2023) e produtividade conferida com a CONAB. Feijão-caupi: produtividade de 1.080 kg/ha do painel de feijão de 2ª safra da CONAB em Sorriso (2021) e custo desse painel levado a 2026 pela alta do milho safrinha da CONAB em Sorriso. Crotalária e braquiária: custo da Embrapa Agropecuária Oeste (Dourados, 2020), levado a 2026 do mesmo jeito pelo painel de Dourados. Milheto e nabo forrageiro: custo estimado pelo projeto. Os custos levados a 2026 e os estimados ficam marcados no relatório ([`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml)) |
+| Culturas sem planilha da CONAB | Gergelim: custo da Embrapa Amazônia Oriental (Paragominas, PA, 2023) e produtividade conferida com a CONAB. Feijão-caupi: produtividade de 1.080 kg/ha do painel de feijão de 2ª safra da CONAB em Sorriso (2021) e custo desse painel levado a 2026 pela alta do milho safrinha da CONAB em Sorriso. Crotalária e braquiária: custo da Embrapa Agropecuária Oeste (Dourados, 2020), levado a 2026 do mesmo jeito pelo painel de Dourados. Nabo forrageiro: custo de um ensaio da Embrapa Trigo na Região Sul (notícia de 2025). Milheto: custo estimado pelo projeto. Os custos levados a 2026 e os estimados ficam marcados no relatório ([`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml)) |
 
 Custos e preços são do Brasil, então um talhão fora do país fica sem margem, e a renda não entra na nota. O contorno
 é a [malha territorial do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) de qualidade máxima
@@ -759,6 +759,7 @@ Os onze casos de relatório cobrem pedidos e lugares diferentes:
 | 42 | **Relatório 11/11** | Nada com os custos de caupi, crotalária e braquiária vindos da CONAB e da Embrapa Agropecuária Oeste (2020 e 2021), levados a 2026 pela alta do milho safrinha da CONAB, e a produtividade do caupi de 1.100 para 1.080 kg/ha. | |
 | 43 | **Relatório 11/11** | Nada com geada e palha do caupi (palha de 2 para 1,4 t/ha) e palha do girassol com fonte; 129 de 143 valores do catálogo com fonte. | |
 | 44 | **Relatório 11/11** | Nada com a água da crotalária de 300 para 230 mm (C. juncea em lisímetro); 130 de 143 valores do catálogo com fonte. | |
+| 45 | **Relatório 11/11** | Nada com o custo do nabo forrageiro de R$ 300 para R$ 310/ha (ensaio da Embrapa Trigo na Região Sul, 2025). | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
@@ -796,8 +797,8 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   caroço, então a margem dele fica abaixo da real; algodão de 1ª e de 2ª safra recebem a mesma produtividade. O
   custo do gergelim vem de lavouras no Pará, não no Mato Grosso, e inclui 20% da adubação da soja, que a soja da
   CONAB já conta. Os custos do feijão-caupi, da crotalária e da braquiária são de 2020 e 2021, levados a 2026 pela
-  alta do custo do milho safrinha da CONAB no mesmo painel, e os do milheto e do nabo forrageiro são estimativas do
-  projeto.
+  alta do custo do milho safrinha da CONAB no mesmo painel. O do nabo forrageiro é de um ensaio da Embrapa Trigo na
+  Região Sul, e o do milheto é estimativa do projeto.
 
 ## Roadmap
 
@@ -809,7 +810,7 @@ no histórico de avaliações; aqui fica só o que falta.
   gergelim e nabo forrageiro; nitrogênio deixado pelo algodão de 1ª e de 2ª safra e pelo gergelim; nitrogênio
   exigido pelo nabo forrageiro e pela braquiária; palha do gergelim; água no ciclo da
   braquiária; nematoide de cisto no gergelim
-- [ ] Fontes para os custos de milheto e nabo forrageiro, que são estimativas do projeto
+- [ ] Fonte para o custo do milheto, que é estimativa do projeto
 - [ ] Custos de 2024 em diante para feijão-caupi, crotalária e braquiária: hoje são fontes de 2020 e 2021 levadas a
   2026 pela alta do custo do milho safrinha da CONAB no mesmo painel
 - [ ] Revisão por um agrônomo: onde há fonte, vale a fonte, mas nenhum valor passou por um

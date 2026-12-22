@@ -99,8 +99,9 @@ make test
 - The planting calendar is the Cerrado's, shifted by the onset of the rains; cycle lengths are not recomputed, and
   there are no winter crops (wheat, oats).
 - 13 catalog values are still project estimates. The costs of cowpea, sunn hemp and brachiaria come from 2020 and
-  2021 sources brought to 2026 by CONAB's cost rise in the same region, and the costs of millet and forage radish
-  are project estimates. All of them are marked in the report and on the `/references` page.
+  2021 sources brought to 2026 by CONAB's cost rise in the same region. The forage radish cost comes from an
+  Embrapa trial in southern Brazil, and the millet cost is a project estimate. All of them are marked in the report
+  and on the `/references` page.
 - The margin uses reference yields and costs, not the farm's own.
 - Rain and soil data come from the center of the field, at 9 to 50 km resolution; the 250 m NDVI mixes in
   neighboring fields.

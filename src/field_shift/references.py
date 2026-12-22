@@ -292,9 +292,12 @@ def _income() -> str:
 
 
 def _where(ref: dict) -> str:
-    """Where in the source a ref's number is: a PDF page or a spreadsheet tab."""
+    """Where in the source a ref's number is: a PDF page, a spreadsheet tab or
+    the text of a web page."""
     if "sheet" in ref:
         return f"aba {escape(ref['sheet'])} da planilha"
+    if ref.get("web"):
+        return "texto da página"
     return f"p. {ref['page']} do PDF"
 
 
