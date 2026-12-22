@@ -11,9 +11,9 @@ have.
 from collections.abc import Iterable
 
 from field_shift.agents.prompts import DISCLAIMER
-from field_shift.domain.climate import MONTH_NAMES
 from field_shift.domain.crops import load_catalog
 from field_shift.domain.lab import NematodeCount
+from field_shift.domain.text import decimal, month_name
 
 GOALS = {
     "agua": "água",
@@ -49,10 +49,8 @@ def render(analysis: dict) -> str:
 # ---- number formatting -------------------------------------------------------
 
 
-def num(value: float, digits: int = 1) -> str:
-    """A number the Brazilian way: 1.915,0 and 0,59."""
-    text = f"{value:,.{digits}f}"
-    return text.replace(",", "_").replace(".", ",").replace("_", ".")
+num = decimal
+"""A number the Brazilian way: 1.915,0 and 0,59."""
 
 
 def signed(value: float, digits: int = 2) -> str:
@@ -69,7 +67,7 @@ def reais(value: float) -> str:
 
 
 def month(number: int | str) -> str:
-    return MONTH_NAMES[int(number) - 1]
+    return month_name(int(number))
 
 
 def months(numbers: Iterable[int]) -> str:

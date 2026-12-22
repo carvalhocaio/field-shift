@@ -101,7 +101,7 @@ def test_the_farmers_price_replaces_the_reference():
     )
 
     assert own["soja"].price_r_kg == pytest.approx(2.5)
-    assert own["soja"].price_source == "produtor, R$ 150.00/saca de 60 kg"
+    assert own["soja"].price_source == "produtor, R$ 150,00/saca de 60 kg"
     assert own["soja"].margin_r_ha > reference["soja"].margin_r_ha
     # One corn price is both corn crops' price.
     assert own["milho_verao"].price_r_kg == pytest.approx(1.0)

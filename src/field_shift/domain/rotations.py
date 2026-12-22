@@ -40,6 +40,7 @@ from field_shift.domain.lab import (
     wilting_point_from_clay,
 )
 from field_shift.domain.soil import SoilWater
+from field_shift.domain.text import decimal, during, month_name
 from field_shift.domain.vegetation import (
     MODIS_PIXEL_HA,
     VegetationSummary,
@@ -348,14 +349,14 @@ def assess(
         fit = min(1.0, w.ratio)
         fits.append(fit + crop.drought_tolerance * (1 - fit) * DROUGHT_SOFTENING)
         evidence.append(
-            f"{crop.name}: meses {w.months}, chuva efetiva+reserva"
+            f"{crop.name}, {during(w.months)}: chuva efetiva+reserva"
             f" ≈ {w.available_mm:.0f} mm"
-            f" vs necessidade ≈ {w.need_mm:.0f} mm (razão {w.ratio})"
+            f" vs necessidade ≈ {w.need_mm:.0f} mm (razão {decimal(w.ratio, 2)})"
         )
         if w.ratio < WATER_RISK_RATIO:
             risks.append(
                 f"Déficit hídrico provável para {crop.name}: só {w.ratio:.0%} da "
-                f"necessidade coberta pela chuva média nos meses {w.months}."
+                f"necessidade coberta pela chuva média {during(w.months)}."
             )
         if (
             w.heat_stress_days >= HEAT_RISK_DAYS
@@ -369,7 +370,8 @@ def assess(
             and crop.frost_sensitivity >= FROST_RISK_SENSITIVITY
         ):
             risks.append(
-                f"{crop.name}: ~{w.frost_risk_days:.1f} dias/ciclo com mínima ≤ 2 °C."
+                f"{crop.name}: ~{decimal(w.frost_risk_days, 1)} dias/ciclo com "
+                "mínima ≤ 2 °C."
             )
     total_need = sum(c.water_need_mm for c in crops)
     agua = WATER_FIT_WEIGHT * min(fits, default=1.0) + (1 - WATER_FIT_WEIGHT) * max(
@@ -391,7 +393,7 @@ def assess(
         f"anual; palha estimada {residue:.0f} t/ha."
     )
     if bare:
-        evidence.append(f"Meses sem cultura viva: {bare}.")
+        evidence.append(f"Sem cultura viva {during(bare)}.")
 
     n_balance = sum(c.n_supply for c in crops) - sum(c.n_demand for c in crops)
     nitrogenio = max(0.0, min(1.0, (n_balance + 1) / 2))
@@ -428,7 +430,9 @@ def assess(
     evidence.append(
         "Hospedabilidade depois do verão"
         f"{' (espécies do laudo)' if confirmed else ''}: "
-        + "; ".join(f"{NEMATODE_NAMES[s]} {species_host(s):.1f}" for s in species)
+        + "; ".join(
+            f"{NEMATODE_NAMES[s]} {decimal(species_host(s), 1)}" for s in species
+        )
         + " (0 = não hospeda/supressora, 1 = ótima hospedeira)."
     )
     cares = confirmed or priorities.pragas >= NEMATODE_PRIORITY
@@ -515,8 +519,8 @@ def assess(
         evidence.append(
             f"NDVI MODIS ({vegetation.first_date:%Y}-{vegetation.last_date:%Y}): "
             "meses com "
-            f"cobertura baixa (NDVI < 0,45) = {observed}; pico de verde no mês "
-            f"{vegetation.peak_month}."
+            f"cobertura baixa (NDVI < 0,45) {during(observed)}; pico de verde em "
+            f"{month_name(vegetation.peak_month)}."
         )
         # Sowing and harvest months are legitimately brown, so only the middle of
         # each cycle must look green, and only declared fallow must look bare.
@@ -526,8 +530,8 @@ def assess(
         )
         if disagree:
             risks.append(
-                "O NDVI observado não bate com o calendário informado nos meses "
-                f"{disagree}: confirmar datas reais de plantio/colheita."
+                "O NDVI observado não bate com o calendário informado "
+                f"{during(disagree)}: confirmar datas reais de plantio/colheita."
             )
 
     for crop in crops:
@@ -597,22 +601,22 @@ def assess_two_years(
 
     def by_year(goal: str, name: str) -> str:
         return (
-            f"{name}: {first.scores[goal]:.2f} no ano 1 e "
-            f"{second.scores[goal]:.2f} no ano 2"
+            f"{name}: {decimal(first.scores[goal], 2)} no ano 1 e "
+            f"{decimal(second.scores[goal], 2)} no ano 2"
         )
 
     evidence = [
         by_year("pragas", "Pragas")
-        + f" (nota do plano {scores['pragas']:.2f}): uma safra de verão sem "
+        + f" (nota do plano {decimal(scores['pragas'], 2)}): uma safra de verão sem "
         "hospedeira reduz a população de nematoides e deixa a soja voltar no ano "
         "seguinte com menos pressão (Embrapa Soja, Circular Técnica 202).",
-        by_year("agua", "Água") + f" (média {scores['agua']:.2f}).",
+        by_year("agua", "Água") + f" (média {decimal(scores['agua'], 2)}).",
     ]
     if "renda" in scores:
         evidence.insert(
             1,
             by_year("renda", "Renda")
-            + f" (média {scores['renda']:.2f})"
+            + f" (média {decimal(scores['renda'], 2)})"
             + (
                 f"; margem de {reais(first.margin_r_ha)}/ha no ano 1 e "
                 f"{reais(second.margin_r_ha)}/ha no ano 2."
@@ -721,8 +725,9 @@ def lab_gaps(
             gaps.append(
                 f"A análise de solo indica textura {texture(soil_test.clay_pct)} "
                 f"({soil_test.clay_pct:.0f}% de argila), mas o modelo do SMAP supõe "
-                f"um solo com ponto de murcha de {soil.wilting_point_m3_m3:.2f} "
-                f"m³/m³ (o esperado para essa argila seria ~{expected:.2f}): a "
+                "um solo com ponto de murcha de "
+                f"{decimal(soil.wilting_point_m3_m3, 2)} "
+                f"m³/m³ (o esperado para essa argila seria ~{decimal(expected, 2)}): a "
                 "reserva de água da safrinha pode não representar este talhão."
             )
     return gaps
@@ -812,8 +817,8 @@ def compare(
     if vegetation and not warning and not looks_like_cropland(vegetation):
         values = vegetation.monthly_ndvi.values()
         gaps.append(
-            f"O NDVI médio do ponto varia só entre {min(values):.2f} e "
-            f"{max(values):.2f} ao longo do ano, sem o ciclo verde-seco de uma "
+            f"O NDVI médio do ponto varia só entre {decimal(min(values), 2)} e "
+            f"{decimal(max(values), 2)} ao longo do ano, sem o ciclo verde-seco de uma "
             "lavoura anual: o pixel pode "
             "ser cidade, estrada ou mata. Conferir as coordenadas."
         )
@@ -826,9 +831,10 @@ def compare(
         )
     if vegetation and vegetation.area_ha and vegetation.area_ha < MODIS_PIXEL_HA:
         gaps.append(
-            f"O talhão tem {vegetation.area_ha:.1f} ha, menos que um pixel do "
-            f"MODIS ({MODIS_PIXEL_HA:.1f} ha): o NDVI vem do pixel mais próximo "
-            "do centro e inclui áreas vizinhas, então diz pouco sobre este talhão."
+            f"O talhão tem {decimal(vegetation.area_ha, 1)} ha, menos que um pixel "
+            f"do MODIS ({decimal(MODIS_PIXEL_HA, 1)} ha): o NDVI vem do pixel mais "
+            "próximo do centro e inclui áreas vizinhas, então diz pouco sobre "
+            "este talhão."
         )
     if climate.rainy_season is None:
         gaps.append("Não foi possível estimar o início das chuvas por ano.")

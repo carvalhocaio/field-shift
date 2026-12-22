@@ -7,6 +7,8 @@ from statistics import fmean
 
 from pydantic import BaseModel
 
+from field_shift.domain import text
+
 HEAT_STRESS_C = 35.0
 FROST_RISK_C = 2.0
 DRY_DAY_MM = 1.0
@@ -231,20 +233,7 @@ def _as_day_month(offset_days: float, start_month: int = 8) -> str:
     return (start + timedelta(days=round(offset_days))).strftime("%d/%m")
 
 
-MONTH_NAMES = (
-    "janeiro",
-    "fevereiro",
-    "março",
-    "abril",
-    "maio",
-    "junho",
-    "julho",
-    "agosto",
-    "setembro",
-    "outubro",
-    "novembro",
-    "dezembro",
-)
+MONTH_NAMES = text.MONTH_NAMES
 
 
 def dry_season(climate: ClimateSummary) -> list[int]:

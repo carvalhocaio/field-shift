@@ -35,6 +35,7 @@ import yaml
 from pydantic import BaseModel, Field
 
 from field_shift.domain.crops import load_catalog
+from field_shift.domain.text import decimal
 
 PRICE_GROUP = {
     "soja": "soja",
@@ -206,8 +207,8 @@ def _estimate_source(spec: dict, field: str) -> tuple[str | None, bool]:
 def _quote(crop_group: str | None, r_per_kg: float) -> str:
     """A price per kg in the unit the market quotes it."""
     if crop_group == COTTON:
-        return f"R$ {r_per_kg * ARROBA_KG:.2f}/@ de pluma"
-    return f"R$ {r_per_kg * 60:.2f}/sc"
+        return f"R$ {decimal(r_per_kg * ARROBA_KG, 2)}/@ de pluma"
+    return f"R$ {decimal(r_per_kg * 60, 2)}/sc"
 
 
 def _per_kg(price: FarmerPrice) -> float | None:
@@ -296,10 +297,10 @@ def crop_economics(
         local = local_factor(here, uf, group) if group and not farmer else None
         if group == COTTON and farmer and farmer.unit == "arroba de pluma":
             price_kg = farmer.price_r / ARROBA_KG  # per kg of lint
-            price_source = f"produtor, R$ {farmer.price_r:.2f}/@ de pluma"
+            price_source = f"produtor, R$ {decimal(farmer.price_r, 2)}/@ de pluma"
         elif farmer and (per_kg := _per_kg(farmer)) is not None:
             price_kg = per_kg
-            price_source = f"produtor, R$ {farmer.price_r:.2f}/{farmer.unit}"
+            price_source = f"produtor, R$ {decimal(farmer.price_r, 2)}/{farmer.unit}"
         elif weekly:
             f = local[1] if local else 1.0
             price_kg = weekly["r_per_kg"] * f

@@ -231,7 +231,7 @@ async def test_a_field_smaller_than_a_modis_pixel_is_reported_as_a_data_gap(
     result = compare(CURRENT, demo_climate, small, Priorities(), Constraints())
 
     [gap] = [g for g in result.data_gaps if "menos que um pixel" in g]
-    assert "2.7 ha" in gap
+    assert "2,7 ha" in gap
 
 
 async def test_a_wet_winter_puts_the_calendar_warning_first(

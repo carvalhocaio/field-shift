@@ -38,7 +38,7 @@ async def test_the_lab_species_decides_which_break_crop_feeds_the_nematode(
         economics=crop_economics(DEMO_LAT, DEMO_LON),
     )
 
-    assert any("cisto (Heterodera glycines) 0.0" in e for e in cyst.current.evidence)
+    assert any("cisto (Heterodera glycines) 0,0" in e for e in cyst.current.evidence)
     assert any("cultivar resistente" in r for r in cyst.common_risks)
     corn_summer = RotationSystem(verao="milho_verao", safrinha="crotalaria")
     no_soy = compare(
