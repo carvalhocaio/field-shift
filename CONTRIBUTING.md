@@ -32,8 +32,14 @@ make test
 ```
 
 Os testes rodam **sem rede e sem chave**: leem as respostas da NASA gravadas em `fixtures/` e usam LLMs
-roteirizados. Só para rodar o agente de verdade (`make demo`, `make chat`, `make mapa`) ou as avaliações
-(`make eval`) você precisa de uma chave do Gemini no `.env`. Veja [Começando](README.md#começando).
+roteirizados. O formulário do `make mapa` também roda sem chave. Só para a conversa com o agente (`make demo`,
+`make chat`, a aba "Conversa" do `make mapa`) ou as avaliações (`make eval`) você precisa de uma chave do Gemini
+no `.env`. Veja [Começando](README.md#começando).
+
+Quem mexe na pontuação ou no catálogo muda os dois modos de uma vez: a conversa e o formulário usam a mesma
+análise ([`analysis.py`](src/field_shift/analysis.py)). Um número novo no JSON da análise que deva aparecer no
+relatório entra no prompt do `strategist` e no relatório do formulário
+([`report.py`](src/field_shift/report.py)).
 
 Instale também os hooks do pre-commit, que rodam o Ruff e checagens básicas a cada commit:
 

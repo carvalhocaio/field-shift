@@ -10,8 +10,8 @@ Exploração do desafio [*Field Shift: Adapting Farms with NASA Data*](https://w
 (NASA Space Apps Challenge 2026), refeito fora da competição como um workflow de agentes com o
 [Google Agent Development Kit (ADK)](https://github.com/google/adk-python).
 
-O produtor descreve o talhão em linguagem natural: onde fica, o que planta hoje e o que mais importa para ele.
-O Field Shift busca 20 anos de clima e 3 anos de NDVI daquele ponto, avalia todas as rotações viáveis do
+O produtor diz onde fica o talhão, o que planta hoje e o que mais importa para ele: num **formulário**, que não
+precisa de chave nenhuma, ou numa **conversa** em linguagem natural, com a sua chave do Gemini. O Field Shift busca 20 anos de clima e 3 anos de NDVI daquele ponto, avalia todas as rotações viáveis do
 calendário do Cerrado e entrega um relatório que compara a **rotação atual com três alternativas**. Para cada uma,
 o relatório explica por que ela foi sugerida, que evidência a sustenta, quais benefícios e riscos ela tem e o que
 ainda precisa ser validado em campo.
@@ -90,7 +90,25 @@ flowchart LR
 | `strategist` | LLM | Escreve o relatório para o produtor a partir do JSON calculado. |
 | `reviewer` | LLM | Confere cada número contra os dados, corta promessas e linguagem otimista demais e devolve a versão final. |
 
-### Uma conversa, não um formulário
+### O modo formulário: o relatório sem LLM
+
+A página do `make mapa` abre num formulário: o talhão desenhado no mapa (ou um ponto), o que se planta no verão,
+na safrinha e na entressafra, os pesos de cada objetivo e as restrições. Preços, análise de solo, laudo
+nematológico e observações são opcionais. O formulário monta o mesmo `FieldProfile` que o `extract` tira da
+conversa ([`form.py`](src/field_shift/form.py)) e passa pelas mesmas checagens do `check`, então os erros são as
+mesmas perguntas da conversa. A análise roda os mesmos passos dos nós `climate`, `vegetation`, `soil`,
+`groundwater` e `rotations`, sem o grafo e sem modelo ([`analysis.py`](src/field_shift/analysis.py)); um teste
+confere que, para o mesmo perfil, ela dá o mesmo JSON que a conversa entrega ao `strategist`.
+
+O relatório é montado direto desse JSON ([`report.py`](src/field_shift/report.py)), nas mesmas seções que o
+`strategist` escreve, com frases fixas em volta dos números. Um teste faz a conferência do `reviewer`: todo número
+do texto precisa existir no JSON. O texto é menos fluido que o do Gemini (as frases de evidência e de risco vêm do
+domínio como estão, e "por que foi sugerida" só lista as prioridades que a alternativa melhora), mas não tem como
+citar um número que a análise não tenha. O botão "Imprimir ou salvar em PDF" imprime só o relatório.
+
+Sem a chave do Gemini no servidor, a aba "Conversa" fica desativada e só o formulário aparece.
+
+### A conversa
 
 Cada mensagem do produtor roda o grafo de novo na mesma sessão. O `intake` e o `extract` usam
 `include_contents="default"` para ler o histórico (nós LLM de um `Workflow` só veem a própria entrada por padrão),
@@ -136,6 +154,8 @@ as responsabilidades:
 - **Os LLMs** fazem o que fazem bem: entendem o pedido, explicam com clareza e revisam o texto. O estrategista
   tem uma regra inegociável: *usar apenas números que estão no JSON*. O revisor recebe o mesmo JSON e confere o
   rascunho contra ele.
+- **Sem LLM nenhum**, o formulário chega ao mesmo JSON e o relatório é montado direto dele: o LLM melhora o texto e
+  a conversa, mas nenhum número depende dele.
 
 ## Dados da NASA
 
@@ -226,7 +246,8 @@ subterrânea, comparação, relatório, revisão). O servidor roda um turno do a
 JSON por etapa e, no fim, a resposta. A resposta aparece formatada: títulos, listas e tabelas, com o HTML do texto
 escapado antes. A conversa fica no mesmo banco do `make chat`, então aparece no `make sessoes` e pode ser retomada
 no terminal com `make retomar`. O navegador guarda o id da sessão e o histórico, e o botão "Nova conversa" começa
-outra. A página precisa da chave do Gemini no `.env`, como o `make chat`.
+outra. A conversa precisa da chave do Gemini no `.env`, como o `make chat`; o formulário, ao lado, funciona sem
+ela (veja [O modo formulário](#o-modo-formulário-o-relatório-sem-llm)).
 
 Duas checagens usam o satélite contra o que o produtor declarou:
 
@@ -477,23 +498,26 @@ O relatório completo gerado pelo agente está em [`docs/exemplo-relatorio.md`](
 
 ## Começando
 
-**Pré-requisitos:** Python 3.12+, [uv](https://docs.astral.sh/uv/) e uma chave do Gemini
-([Google AI Studio](https://aistudio.google.com/apikey)). A chave é sua: as chamadas ao Gemini saem da sua conta
-e da sua cota, e nada passa por um servidor do projeto.
+**Pré-requisitos:** Python 3.12+ e [uv](https://docs.astral.sh/uv/). Nenhuma chave é obrigatória: o formulário
+do `make mapa` usa só dados públicos (NASA POWER, MODIS, CONAB e IBGE). Cada chave acrescenta uma parte:
 
-A chave do Gemini é o único segredo obrigatório. O `EARTHDATA_TOKEN` é opcional: sem ele, a chuva vem só do NASA
-POWER, numa grade mais grossa, e ficam de fora a umidade do solo (SMAP), a água subterrânea (GLDAS) e as manchas de
-30 m dentro do talhão (HLS). O relatório aponta nas lacunas o que faltou. O token é gratuito no
-[Earthdata Login](https://urs.earthdata.nasa.gov/users/new).
+| Chave no `.env` | O que acrescenta | Sem ela |
+|---|---|---|
+| nenhuma | Formulário no `make mapa`, relatório montado da análise | - |
+| `GOOGLE_API_KEY` ([Google AI Studio](https://aistudio.google.com/apikey)) | A conversa (`make mapa`, `make chat`, `make demo`, `make web`) e as avaliações (`make eval`) | A aba "Conversa" fica desativada |
+| `EARTHDATA_TOKEN` ([Earthdata Login](https://urs.earthdata.nasa.gov/users/new), gratuito) | Chuva do GPM IMERG (~10 km), umidade do solo (SMAP), água subterrânea (GLDAS) e manchas de 30 m no talhão (HLS) | Chuva só do NASA POWER (~50 km); o resto fica de fora e o relatório aponta nas lacunas |
+
+As chaves são suas: as chamadas saem da sua conta e da sua cota, e nada passa por um servidor do projeto.
 
 ```bash
 git clone https://github.com/carvalhocaio/field-shift.git
 cd field-shift
 make sync
-cp .env.example .env   # preencha GOOGLE_API_KEY
+cp .env.example .env   # as chaves são opcionais
+make mapa              # página com o mapa, o formulário e, com a chave do Gemini, a conversa
 ```
 
-Rode o talhão de exemplo de ponta a ponta:
+Com a chave do Gemini, rode o talhão de exemplo de ponta a ponta:
 
 ```bash
 make demo
@@ -523,7 +547,7 @@ make web
 | `make lint` / `make format` | Ruff |
 | `make demo` | Roda o talhão de exemplo com o Gemini |
 | `make chat` | Conversa com o agente no terminal (vários turnos, guardada como as sessões do `adk web`) |
-| `make mapa` | Abre uma página local com o mapa de satélite para desenhar o talhão e a conversa com o agente |
+| `make mapa` | Abre uma página local com o mapa de satélite para desenhar o talhão, o formulário (sem chave) e a conversa com o agente (com a chave do Gemini) |
 | `make deploy` | Publica a página do mapa e a conversa no Cloud Run, com acesso restrito (veja [Deploy no Cloud Run](#deploy-no-cloud-run)) |
 | `make nuvem` | Abre o serviço do Cloud Run por um túnel autenticado em `http://127.0.0.1:8765` |
 | `make retomar` | Retoma a conversa mais recente, do terminal ou do `adk web` (`--chat --resume ID` para outra) |
@@ -574,7 +598,7 @@ As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
 
 | Variável | Padrão | Descrição |
 |---|---|---|
-| `GOOGLE_API_KEY` | | Chave do Gemini |
+| `GOOGLE_API_KEY` | | Chave do Gemini, para a conversa e as avaliações; o formulário não usa |
 | `FIELD_SHIFT_MODEL` | `gemini-flash-latest` | Modelo dos nós LLM |
 | `FIELD_SHIFT_MODEL_TIMEOUT_SECONDS` | `180` | Tempo limite de cada chamada ao Gemini, nos nós do agente e no juiz das avaliações; passado o limite, a chamada é refeita |
 | `FIELD_SHIFT_MODEL_ATTEMPTS` | `3` | Tentativas por chamada ao Gemini, contando a primeira, para tempo esgotado e erros 429 e 503 |

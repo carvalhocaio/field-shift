@@ -19,12 +19,17 @@ rebuilt outside the competition as an agent workflow with the
 
 ## What it does
 
-The farmer describes a field in plain language, or draws its outline on a map: where it is, what is planted
-today and what matters most. Field Shift fetches 20 years of climate and 3 years of vegetation data for that
+The farmer says where the field is (or draws its outline on a map), what is planted today and what matters most,
+either in a **form** that needs no key at all or in a **conversation** in plain language, with your own Gemini
+key. Field Shift fetches 20 years of climate and 3 years of vegetation data for that
 place, scores every feasible rotation of the Brazilian Cerrado calendar and writes a report comparing the
 **current rotation with three alternatives**. For each one, the report says why it was suggested, what evidence
 supports it, what it gains and loses against the current rotation, and what still has to be checked in the
 field.
+
+The form gets the same analysis as the conversation, with no model: the report is written straight from the
+computed JSON, in the same sections, and a test checks that every number in it is in that JSON. It reads less
+smoothly than Gemini's text, but it cannot cite a number the analysis does not have.
 
 The conversation takes several turns. The agent asks for what is missing, and after the report it can redo the
 scoring for new priorities ("what if income matters most?") without fetching the data again, or answer a short
@@ -37,7 +42,7 @@ The main risk of an "agronomist agent" is plausible but wrong advice, so the wor
 - **Numbers** come only from deterministic, tested code (`src/field_shift/domain/`).
 - **Agronomic knowledge** comes from a curated, versioned catalog
   ([`crops.yaml`](src/field_shift/domain/crops.yaml)), where each value cites its source or is marked as a
-  project estimate. 126 of the 143 values have a published source.
+  project estimate. 134 of the 143 values have a published source.
 - **The LLMs** (Gemini) understand the request, write the report from the computed JSON and review the draft
   against that same JSON.
 
@@ -71,20 +76,21 @@ the rains, and in the tropical northern hemisphere they shift by six more months
 
 ## Getting started
 
-You need Python 3.12+, [uv](https://docs.astral.sh/uv/) and your own Gemini API key from
-[Google AI Studio](https://aistudio.google.com/apikey). Calls to Gemini go through your own account and quota,
-and nothing passes through a project server. The [Earthdata token](https://urs.earthdata.nasa.gov/users/new) is
-optional and free.
+You need Python 3.12+ and [uv](https://docs.astral.sh/uv/). No key is required: the form on the `make mapa`
+page uses public data only (NASA POWER, MODIS, CONAB and IBGE). A Gemini API key from
+[Google AI Studio](https://aistudio.google.com/apikey) adds the conversation and the evaluations, and a free
+[Earthdata token](https://urs.earthdata.nasa.gov/users/new) adds GPM IMERG rain, SMAP, GLDAS and HLS. Keys are
+yours: calls go through your own account and quota, and nothing passes through a project server.
 
 ```bash
 git clone https://github.com/carvalhocaio/field-shift.git
 cd field-shift
 make sync
-cp .env.example .env   # fill in GOOGLE_API_KEY
-make mapa              # local page with a satellite map and the conversation
+cp .env.example .env   # keys are optional
+make mapa              # local page with a satellite map, the form and, with a Gemini key, the conversation
 ```
 
-`make demo` runs the example field end to end, and `make chat` talks to the agent in the terminal. The first query
+With a Gemini key, `make demo` runs the example field end to end, and `make chat` talks to the agent in the terminal. The first query
 for a new place takes about 2 minutes, because the MODIS API is slow; responses are recorded in `fixtures/http`,
 so the next queries for that place are instant.
 
