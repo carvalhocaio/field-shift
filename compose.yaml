@@ -1,0 +1,24 @@
+# docker compose up --build, then open http://127.0.0.1:8765
+# The form needs no key. Keys go in .env (optional): GOOGLE_API_KEY turns on
+# the conversation, EARTHDATA_TOKEN adds GPM IMERG, SMAP, HLS and GLDAS.
+services:
+  field-shift:
+    build: .
+    image: field-shift
+    ports:
+      # Only this machine. There is no login yet: before opening it to other
+      # people, read "Rodar no seu servidor" in the README.
+      - "127.0.0.1:8765:8765"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      FIELD_SHIFT_DATA_MODE: live
+    volumes:
+      - cache:/app/fixtures
+      - data:/app/data
+    restart: unless-stopped
+
+volumes:
+  cache:
+  data:

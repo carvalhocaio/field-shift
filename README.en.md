@@ -90,6 +90,10 @@ cp .env.example .env   # keys are optional
 make mapa              # local page with a satellite map, the form and, with a Gemini key, the conversation
 ```
 
+With Docker, `docker compose up --build -d` serves the same page on `http://127.0.0.1:8765` with no Python
+install; there is no login yet, so read the warning in "Rodar no seu servidor" in the Portuguese README before
+opening it to other people.
+
 With a Gemini key, `make demo` runs the example field end to end, and `make chat` talks to the agent in the terminal. The first query
 for a new place takes about 2 minutes, because the MODIS API is slow; responses are recorded in `fixtures/http`,
 so the next queries for that place are instant.

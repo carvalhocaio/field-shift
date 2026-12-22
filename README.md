@@ -559,6 +559,31 @@ make web
 | `make economia` | Regera `economics.yaml` com os custos e a série de preços da CONAB e os preços do IBGE |
 | `make fronteira` | Regera `brazil_outline.json` e `brazil_states.json`, os contornos do Brasil e dos estados da malha do IBGE |
 
+### Rodar no seu servidor
+
+Com Docker, a página do mapa sobe com um comando, sem instalar Python:
+
+```bash
+git clone https://github.com/carvalhocaio/field-shift.git
+cd field-shift
+docker compose up --build -d   # depois abra http://127.0.0.1:8765
+```
+
+O formulário funciona sem chave. As chaves, se houver, vão no `.env` (veja [Começando](#começando)): a
+`GOOGLE_API_KEY` liga a aba "Conversa" e o `EARTHDATA_TOKEN` acrescenta o GPM IMERG, o SMAP, o HLS e o GLDAS. O
+[`compose.yaml`](compose.yaml) guarda em volumes o cache das respostas da NASA (`/app/fixtures`, que já vem com as
+gravações do repositório) e as conversas (`/app/data`), então nada se perde quando o contêiner é recriado. O
+processo roda como usuário comum, não como root.
+
+> [!WARNING]
+> Ainda não há login. O `compose.yaml` só aceita conexões da própria máquina (`127.0.0.1:8765`). Antes de abrir a
+> página para outras pessoas, ponha um proxy com autenticação na frente (Caddy, nginx ou um túnel com controle de
+> acesso) e lembre que, com a `GOOGLE_API_KEY` no `.env`, quem abre a conversa gasta a cota da sua chave. Sem a
+> chave, a página publicada oferece só o formulário.
+
+Sem o Compose, a mesma imagem roda com `docker build -t field-shift .` e
+`docker run -p 127.0.0.1:8765:8765 --env-file .env field-shift` (o `--env-file` é opcional).
+
 ### Deploy no Cloud Run
 
 Hoje não há nada publicado: o serviço, as imagens, os segredos e as contas de serviço foram removidos em dezembro

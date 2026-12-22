@@ -16,7 +16,8 @@ AI), and the Earthdata token only adds sources (GPM IMERG, SMAP, HLS, GLDAS).
 
 `python -m field_shift.map.server` (or `make mapa`) starts it on localhost. On
 Cloud Run (K_SERVICE set) it listens on every interface, on the port Cloud Run
-gives in PORT, and opens no browser.
+gives in PORT, and opens no browser; FIELD_SHIFT_HOST does the same anywhere
+else (the Docker image sets it to 0.0.0.0, on PORT or 8765).
 """
 
 import asyncio
@@ -288,6 +289,8 @@ def serve(port: int = PORT, open_browser: bool = True, host: str = HOST) -> None
 def main() -> None:
     if os.environ.get("K_SERVICE"):  # Cloud Run
         serve(int(os.environ.get("PORT", "8080")), open_browser=False, host="0.0.0.0")
+    elif host := os.environ.get("FIELD_SHIFT_HOST"):  # a container, or a server
+        serve(int(os.environ.get("PORT", str(PORT))), open_browser=False, host=host)
     else:
         serve()
 
