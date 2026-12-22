@@ -518,7 +518,6 @@ def assess(
         observed = vegetation.low_cover_months
         evidence.append(
             f"NDVI MODIS ({vegetation.first_date:%Y}-{vegetation.last_date:%Y}): "
-            "meses com "
             f"cobertura baixa (NDVI < 0,45) {during(observed)}; pico de verde em "
             f"{month_name(vegetation.peak_month)}."
         )
@@ -808,8 +807,6 @@ def compare(
             else []
         ),
         *lab_gaps(nematodes, soil_test, soil),
-        "Início das chuvas e veranicos vêm do NASA POWER, com grade de ~0,5° "
-        "(~50 km): comparar com o pluviômetro da fazenda.",
         "NDVI MODIS de 250 m mistura talhões vizinhos, estradas e reservas.",
     ]
     # The cropland test expects the Cerrado's bare dry season; where winter
@@ -844,16 +841,24 @@ def compare(
             f"({SAFRINHA_SOIL_CARRYOVER_MM:.0f} mm): a umidade do solo do SMAP não "
             "estava disponível para este ponto."
         )
+    gauge = "comparar com o pluviômetro da fazenda."
     if climate.rain_source == POWER_SOURCE:
         gaps.append(
-            "A chuva mensal veio só do NASA POWER (grade de ~50 km): o GPM IMERG "
-            "(~10 km) não estava disponível para este ponto."
+            "A chuva, o início das chuvas e os veranicos vieram só do NASA POWER "
+            "(grade de ~50 km), porque o GPM IMERG (~10 km) não estava disponível "
+            f"para este ponto: {gauge}"
         )
     elif climate.rain_source == IMERG_SOURCE:
         gaps.append(
             "O início das chuvas e os veranicos vieram do NASA POWER (grade de "
             "~50 km): a série diária do GPM IMERG não estava disponível, só a "
-            "mensal."
+            f"mensal. A chuva por satélite é uma estimativa: {gauge}"
+        )
+    else:
+        gaps.append(
+            "A chuva, o início das chuvas e os veranicos vêm do GPM IMERG diário, "
+            "uma estimativa por satélite numa grade de ~10 km, não a chuva medida "
+            f"no talhão: {gauge}"
         )
     for alternative in chosen:
         if alternative.margin_r_ha is not None and current_assessment.margin_r_ha:

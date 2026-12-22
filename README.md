@@ -790,6 +790,7 @@ Os onze casos de relatório cobrem pedidos e lugares diferentes:
 | 45 | **Relatório 11/11** | Nada com o custo do nabo forrageiro de R$ 300 para R$ 310/ha (ensaio da Embrapa Trigo na Região Sul, 2025). | |
 | 46 | **Relatório 11/11** | Nada com a análise sem modelo separada do workflow (field_shift/analysis.py): a conversa e a análise direta dão o mesmo JSON. | |
 | 47 | **Relatório 11/11** | Nada com as frases de evidência, risco e lacunas no formato brasileiro (vírgula decimal, meses por nome: "de outubro a janeiro"). | |
+| 48 | **Relatório 11/11** | Nada com a lacuna da chuva conforme a fonte: com o GPM IMERG diário ela não diz mais que o início das chuvas e os veranicos vêm do NASA POWER. | |
 
 **Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 

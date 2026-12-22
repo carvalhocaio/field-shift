@@ -400,3 +400,34 @@ async def test_a_late_rainy_season_moves_every_crop_window(
 def test_a_field_abroad_says_why_income_is_not_scored():
     gaps = income_gaps([], priced=False, abroad=True)
     assert gaps[0].startswith("Renda não avaliada: o talhão fica fora do Brasil")
+
+
+@pytest.mark.parametrize(
+    ("source", "says", "never"),
+    [
+        ("NASA POWER (grade de ~50 km)", "vieram só do NASA POWER", "GPM IMERG diário"),
+        (
+            "GPM IMERG mensal (grade de 0,1°, ~10 km)",
+            "a série diária do GPM IMERG não estava disponível",
+            "vieram só do NASA POWER",
+        ),
+        (
+            "GPM IMERG diário (grade de 0,1°, ~10 km)",
+            "vêm do GPM IMERG diário",
+            "NASA POWER",
+        ),
+    ],
+)
+def test_the_rain_gap_names_where_onset_and_dry_spells_came_from(
+    demo_climate, demo_vegetation, source: str, says: str, never: str
+) -> None:
+    climate = demo_climate.model_copy(update={"rain_source": source})
+
+    gaps = compare(
+        CURRENT, climate, demo_vegetation, Priorities(), Constraints()
+    ).data_gaps
+    rain = [g for g in gaps if "veranicos" in g]
+
+    assert len(rain) == 1
+    assert says in rain[0] and "pluviômetro da fazenda" in rain[0]
+    assert not any(never in g for g in gaps)
