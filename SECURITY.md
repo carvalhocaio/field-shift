@@ -48,6 +48,9 @@ pode ser publicado como aviso de segurança do repositório, com crédito a quem
 - As respostas gravadas em `fixtures/` são guardadas pela URL e pelos parâmetros da consulta, sem os cabeçalhos:
   o token do Earthdata, que vai num cabeçalho, nunca entra numa gravação.
 - O CI roda só com as gravações e com LLMs roteirizados, sem nenhum segredo.
+- O GitHub varre segredos e bloqueia o push que traz um. O workflow
+  [Segurança](.github/workflows/security.yml) roda o [Trespass](https://github.com/carvalhocaio/trespass) a cada push,
+  pull request e semana, e os achados aparecem na aba **Security**, em Code scanning.
 - A página do mapa recusa pedidos com mais de 1 MB. Na sua máquina (`make mapa`) ela escuta só em `127.0.0.1`;
   no Cloud Run escuta em todas as interfaces do contêiner, mas o serviço é privado: só contas com permissão de
   invocá-lo chegam a ele.

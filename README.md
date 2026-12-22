@@ -648,7 +648,7 @@ evals/
 make test
 ```
 
-A suíte roda **sem rede e sem chave**. O [CI](.github/workflows/ci.yml) roda o lint, a formatação e os testes a cada push e pull request, só com as respostas gravadas em `fixtures/`: nenhum segredo (Gemini, Earthdata) entra no GitHub Actions. As avaliações com o Gemini (`make eval`) ficam fora do CI porque usam a chave e a cota.
+A suíte roda **sem rede e sem chave**. O [CI](.github/workflows/ci.yml) roda o lint, a formatação e os testes a cada push e pull request, só com as respostas gravadas em `fixtures/`: nenhum segredo (Gemini, Earthdata) entra no GitHub Actions. O workflow [Segurança](.github/workflows/security.yml) roda o [Trespass](https://github.com/carvalhocaio/trespass) (segredos, código inseguro e CVEs das dependências) e manda os achados ao Code Scanning. As avaliações com o Gemini (`make eval`) ficam fora do CI porque usam a chave e a cota.
 
 - **Dados:** gravação e replay do cliente HTTP, parsing do POWER e do MODIS.
 - **Domínio:** ET₀ conferida com a tabela da FAO-56, climatologia do talhão gravado, regras de calendário e de
@@ -817,11 +817,8 @@ no histórico de avaliações; aqui fica só o que falta.
   e a notícia no site da fundação saiu do ar; entra quando houver o PDF
 
 **2. Projeto aberto**
-- [ ] Ligar no GitHub o relato privado de vulnerabilidades, para onde o [SECURITY.md](SECURITY.md) aponta, a
-  varredura de segredos com bloqueio no push e as atualizações de segurança do Dependabot
 - [ ] Ligar no GitHub a denúncia de conteúdo aos mantenedores, para onde o
   [código de conduta](CODE_OF_CONDUCT.md) aponta
-- [ ] Proteger a `main`: pull request com o CI verde para quem colabora
 
 **3. Produto**
 - [ ] Novo nome do projeto

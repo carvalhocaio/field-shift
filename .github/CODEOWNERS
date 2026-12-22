@@ -1,0 +1,7 @@
+# Quem revisa cada parte. Com a main protegida, o pull request precisa da
+# aprovação de um dono antes de entrar.
+*                                   @carvalhocaio
+
+# Catálogo, custos e fontes: a parte que mais pede revisão agronômica.
+/src/field_shift/domain/*.yaml      @carvalhocaio
+/docs/catalogo-fontes.md            @carvalhocaio

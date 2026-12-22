@@ -43,7 +43,11 @@ uv run pre-commit install
 
 ## Mudanças de código
 
-- `make check` (lint e testes) precisa passar. É o que o CI roda em cada pull request.
+- `make check` (lint e testes) precisa passar. É o que o CI roda em cada pull request. A `main` é protegida: o
+  pull request entra com o CI verde e a aprovação de quem mantém o projeto ([CODEOWNERS](.github/CODEOWNERS)).
+- O workflow [Segurança](.github/workflows/security.yml) roda o [Trespass](https://github.com/carvalhocaio/trespass)
+  em cada push e pull request: segredos, padrões de código inseguro e CVEs das dependências. Um achado de
+  severidade alta ou crítica reprova o pull request.
 - Teste novo para comportamento novo. Os testes ficam em `tests/`, organizados como `src/field_shift/`.
 - O LLM não calcula: notas, margens, riscos e alertas vêm do código em `src/field_shift/domain/`. Os nós de LLM
   só extraem o perfil e escrevem o texto a partir do JSON calculado. Mantenha essa divisão.

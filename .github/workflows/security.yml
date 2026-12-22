@@ -1,0 +1,41 @@
+name: Segurança
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # toda segunda: CVEs novos nas mesmas dependências
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seguranca-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trespass:
+    name: Trespass
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write # envia o SARIF para o Code Scanning
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Segredos, padrões de código inseguro (inclusive nos workflows), riscos de
+      # configuração de IA/MCP e CVEs das dependências pelo OSV.dev, que recebe
+      # os nomes e versões do uv.lock (que já é público).
+      - name: Trespass
+        uses: carvalhocaio/trespass@962e5010b886e272447ec90f4c41f66c7f25ca53 # v1.18.3
+        with:
+          path: "."
+          fail-on: high
+          sarif-file: trespass.sarif
+          # Pull request de fork não pode escrever no Code Scanning.
+          upload-sarif: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
