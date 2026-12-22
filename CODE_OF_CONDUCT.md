@@ -33,12 +33,15 @@ fale em nome do Field Shift.
 
 ## Como avisar
 
-Se você sofreu ou viu uma conduta que vai contra este código, avise os mantenedores pela denúncia de conteúdo do
-GitHub: no menu de três pontos do comentário, da issue ou do pull request, escolha **Report content** e depois a
-opção de avisar os mantenedores do repositório. Só eles veem o aviso.
+Se você sofreu ou viu uma conduta que vai contra este código, denuncie ao GitHub: no menu de três pontos do
+comentário, da issue ou do pull request, escolha **Report content** e depois **Report to GitHub**. Para uma conta,
+use **Block or report** no perfil dela. A denúncia vai para a equipe do GitHub, que a analisa pelas
+[Diretrizes da Comunidade do GitHub](https://docs.github.com/en/site-policy/github-terms/github-community-guidelines),
+e o nome de quem denunciou não é mostrado a quem foi denunciado.
 
-O aviso é tratado em sigilo: o nome de quem avisou não é revelado sem a permissão dela. O projeto é mantido no
-tempo livre, então a resposta pode levar alguns dias.
+O repositório é de uma conta pessoal, e o GitHub só oferece a denúncia direto aos mantenedores em repositórios de
+organização. Os mantenedores também agem pelo que veem nas conversas do projeto. O projeto é mantido no tempo
+livre, então a resposta pode levar alguns dias.
 
 ## O que acontece
 

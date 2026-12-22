@@ -816,11 +816,7 @@ no histórico de avaliações; aqui fica só o que falta.
 - [ ] Adiado: fontes da Fundação MT. O ensaio de Rondonópolis saiu na Nematropica, que recusa o acesso automático,
   e a notícia no site da fundação saiu do ar; entra quando houver o PDF
 
-**2. Projeto aberto**
-- [ ] Ligar no GitHub a denúncia de conteúdo aos mantenedores, para onde o
-  [código de conduta](CODE_OF_CONDUCT.md) aponta
-
-**3. Produto**
+**2. Produto**
 - [ ] Novo nome do projeto
 - [ ] Deploy de novo depois da troca de nome: os recursos do Cloud Run foram removidos em dezembro de 2026, e
   `make deploy` recria tudo
