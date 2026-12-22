@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-131 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+133 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -17,7 +17,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 | Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 F | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
 | Tolera seca | 0,3 F | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,7 F | 0,9 F |
-| Forragem | 0 est. | 0,5 F | 0 est. | 0,5 F | 0 est. | 0,5 F | 0,6 F | 0 F | 0,2 F | 0 est. | 0,2 F | 0,3 est. | 1 F |
+| Forragem | 0 est. | 0,5 F | 0 est. | 0,5 F | 0 est. | 0,5 F | 0,6 F | 0 F | 0,2 F | 0 F | 0,2 F | 0,3 F | 1 F |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 F* | 0,9 F* |
 | Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F* | 0,8 F | 0 est. | 0 F | 0,1 F | 0 F |
 | Galhas (Meloidogyne) | 0,8 F | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 F | 0,2 F* | 0,1 F |
@@ -176,6 +176,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Sensível a geada = 0,8: Abaixo de 20 °C atrasa; abaixo de 10 °C o metabolismo para e a planta morre. [embrapa_gergelim_cultivo, p. 4 do PDF]
 - Tolera seca = 0,8: Bom nível de resistência à seca. [embrapa_gergelim_cultivo, p. 3 do PDF]
 - Tolera seca = 0,8: Transpira pouco nos períodos críticos e a raiz pivotante alcança a água do subsolo. [embrapa_gergelim_cultivo, p. 5 do PDF]
+- Forragem = 0: Em policonsórcios para pastejo de bovinos na entressafra em Mato Grosso, o gergelim entra pela biologia do solo: os autores dizem que ele e o níger não são preferidos pelos animais. [wruck_comigo_2020, p. 12 do PDF]
 - Pratylenchus = 0,2: Predominantemente mau hospedeiro de P. brachyurus; BRS Anahí chegou a 10-17% da reprodução na soja. Antes 0,3; ajustado à fonte. [notarantonio_pab_2026, p. 4 do PDF]
 - Galhas (Meloidogyne) = 0,1: Os oito genótipos foram maus hospedeiros de M. javanica, com menos de 10% da reprodução na soja. Antes 0,7; ajustado à fonte. [notarantonio_pab_2026, p. 3 do PDF]
 
@@ -202,6 +203,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 - Sensível a calor = 0,6: Cresce melhor em clima fresco e úmido, como o outono temperado. [usda_oilseed_radish_2012, p. 1 do PDF]
 - Sensível a geada = 0,2: Só morre com geada abaixo de -7 °C (20 °F). [usda_oilseed_radish_2012, p. 1 do PDF]
 - Tolera seca = 0,7: Em Rio Verde (GO), de julho a outubro, com 33% da capacidade de campo: os autores a classificam como tolerante à seca, com a tolerância na fase vegetativa; o enchimento de grãos foi a fase mais sensível, com menos grão e óleo. Antes 0,5; ajustado à fonte. [moura_plants_2024, p. 1 do PDF]
+- Forragem = 0,3: Em consórcio com capim na entressafra, o nabo pode ser usado na alimentação de bovinos; na Vitrine Tecnológica da Embrapa em Sinop (MT), capim-paiaguás com nabo deu em média 3.980 kg/ha de massa de forragem aos 60 dias. O capim deve passar de 50% do pasto. A fonte não dá o valor do nabo sozinho: o 0,3 é escolha do projeto. [wruck_comigo_2020, p. 8 do PDF]
 - Pratylenchus = 0,3: Em sucessão à soja, o nabo reduziu em 46,9% a população de P. brachyurus. [tavares_silva_2017, p. 2 do PDF]
 - Pratylenchus = 0,3 **(diverge)**: O nabo IPR 116 teve FR de 1,0 e 1,5 para P. brachyurus, o limite de suscetível. Mantido 0,3: o FR é baixo perto do da soja, e a sucessão de campo reduziu o nematoide. [lopes_pat_2023, p. 6 do PDF]
 - Cisto (Heterodera) = 0,1: Na lista de más hospedeiras do nematoide de cisto (com aveia, azevém e trigo), indicadas em rotação por dois a três anos. [embrapa_ncs_folder_2023, p. 2 do PDF]
@@ -226,6 +228,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ## Referências
 
+- `wruck_comigo_2020`: WRUCK, F. J.; PEDREIRA, B. C.; OLIVEIRA JÚNIOR, O. L.; BEHLING NETO, A.; DOMICIANO, L. F. Integração lavoura-pecuária: consórcios forrageiros na entressafra. In: Anuário de pesquisas agricultura: resultados 2020. Rio Verde, GO: Instituto de Ciência e Tecnologia COMIGO, 2020. p. 25-34. (Embrapa Agrossilvipastoril e UFMT). <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1129811/1/2020-cpamt-fjw-integracao-lavoura-pecuaria-consorcio-forrageiro-entressafra.pdf>
 - `ageitec_nabo_2021`: BARROS, T. D.; JARDINE, J. G. Nabo-forrageiro. In: Agência Embrapa de Informação Tecnológica (Ageitec), Agroenergia, Biodiesel, Matérias-primas. Brasília, DF: Embrapa, conteúdo migrado em 08/12/2021. Página da web. <https://www.embrapa.br/web/agencia-de-informacao-tecnologica/tematicas/agroenergia/biodiesel/materias-primas/nabo-forrageiro>
 - `embrapa_ct202_2024`: CASTRO, J. M. C.; MEYER, M. C.; SEIXAS, C. D. S. Principais nematoides em áreas produtoras de soja no Brasil. Londrina: Embrapa Soja, 2024. (Circular Técnica, 202). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1164703/1/Circ-Tec-202.pdf>
 - `asmus_2016`: ASMUS, G. L.; INOMOTO, M. M.; BORGES, E. P. Manejo de Pratylenchus brachyurus com crotalária ou milheto em área de produção de soja. Dourados: Embrapa Agropecuária Oeste, 2016. (Boletim de Pesquisa e Desenvolvimento, 73). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1054764/1/BP732016.pdf>

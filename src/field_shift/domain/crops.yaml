@@ -42,6 +42,9 @@ rules:
   - "Vazio sanitário da soja (MT: jun-set): soja só no verão, nunca na safrinha."
 
 sources:
+  wruck_comigo_2020:
+    citation: "WRUCK, F. J.; PEDREIRA, B. C.; OLIVEIRA JÚNIOR, O. L.; BEHLING NETO, A.; DOMICIANO, L. F. Integração lavoura-pecuária: consórcios forrageiros na entressafra. In: Anuário de pesquisas agricultura: resultados 2020. Rio Verde, GO: Instituto de Ciência e Tecnologia COMIGO, 2020. p. 25-34. (Embrapa Agrossilvipastoril e UFMT)."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1129811/1/2020-cpamt-fjw-integracao-lavoura-pecuaria-consorcio-forrageiro-entressafra.pdf
   ageitec_nabo_2021:
     citation: "BARROS, T. D.; JARDINE, J. G. Nabo-forrageiro. In: Agência Embrapa de Informação Tecnológica (Ageitec), Agroenergia, Biodiesel, Matérias-primas. Brasília, DF: Embrapa, conteúdo migrado em 08/12/2021. Página da web."
     url: https://www.embrapa.br/web/agencia-de-informacao-tecnologica/tematicas/agroenergia/biodiesel/materias-primas/nabo-forrageiro
@@ -622,6 +625,8 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.1
     refs:
+      forage:
+        - {source: wruck_comigo_2020, page: 12, stance: apoia, note: "Em policonsórcios para pastejo de bovinos na entressafra em Mato Grosso, o gergelim entra pela biologia do solo: os autores dizem que ele e o níger não são preferidos pelos animais."}
       water_need_mm:
         - {source: rbgf_gergelim_2018, page: 1, stance: apoia, note: "Consumo de 502 mm no ciclo de 82 dias na Chapada do Apodi (RN). Antes 300; ajustado à fonte."}
         - {source: embrapa_gergelim_cultivo, page: 4, stance: apoia, note: "Rendimento máximo com 500 a 650 mm bem distribuídos no ciclo."}
@@ -702,6 +707,8 @@ crops:
     heterodera_host: 0.1
     meloidogyne_host: 0.2
     refs:
+      forage:
+        - {source: wruck_comigo_2020, page: 8, stance: apoia, note: "Em consórcio com capim na entressafra, o nabo pode ser usado na alimentação de bovinos; na Vitrine Tecnológica da Embrapa em Sinop (MT), capim-paiaguás com nabo deu em média 3.980 kg/ha de massa de forragem aos 60 dias. O capim deve passar de 50% do pasto. A fonte não dá o valor do nabo sozinho: o 0,3 é escolha do projeto."}
       heterodera_host:
         - {source: embrapa_ncs_folder_2023, page: 2, stance: apoia, note: "Na lista de más hospedeiras do nematoide de cisto (com aveia, azevém e trigo), indicadas em rotação por dois a três anos."}
       meloidogyne_host:
