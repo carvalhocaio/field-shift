@@ -5,7 +5,8 @@ pixels inside, the text that goes into the conversation) comes from the same
 geometry the agent uses, so the page and the report never disagree. Messages
 go to /api/conversa, which runs one turn of the agent and streams, one JSON
 object per line, each step as it starts and then the reply. The form goes to
-/api/relatorio, which runs the analysis with no model (field_shift.form).
+/api/relatorio, which runs the analysis and writes the report with no model
+(field_shift.form, field_shift.report).
 /references shows every rule, catalog value and source the agent uses
 (field_shift.references).
 
@@ -37,6 +38,7 @@ from field_shift.domain.field import (
 from field_shift.domain.vegetation import MODIS_PIXEL_HA
 from field_shift.form import FormError, form_profile
 from field_shift.map.conversation import AgentBridge, Failure, Reply, Step
+from field_shift.report import render
 from field_shift.settings import REPO_ROOT, Settings
 
 logger = logging.getLogger(__name__)
@@ -202,7 +204,7 @@ class Handler(BaseHTTPRequestHandler):
                 },
             )
             return
-        self._json(HTTPStatus.OK, {"analise": analysis})
+        self._json(HTTPStatus.OK, {"relatorio": render(analysis), "analise": analysis})
 
     def _json(self, status: HTTPStatus, payload: dict) -> None:
         body = json.dumps(payload, ensure_ascii=False).encode()

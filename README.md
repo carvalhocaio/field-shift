@@ -598,6 +598,7 @@ src/field_shift/
 ├── references.py         # página /references: regras, valores e fontes que o agente usa
 ├── analysis.py           # a análise sem modelo: dados da NASA e comparação de um talhão
 ├── form.py               # modo formulário: campos do produtor viram o perfil do talhão
+├── report.py             # relatório do formulário, montado do JSON da análise sem modelo
 ├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
 ├── map/
 │   ├── server.py         # página local com mapa e conversa (make mapa), /api/relatorio e /references

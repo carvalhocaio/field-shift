@@ -146,3 +146,4 @@ def test_the_form_gets_the_analysis_with_no_model(server: str, replay_settings) 
     assert analysis["perfil"]["field_name"] == "Talhão 7"
     assert len(analysis["comparacao"]["alternatives"]) == 3
     assert bad == 400 and "trigo" in error["error"]
+    assert body["relatorio"].startswith("# Relatório de rotação de culturas")
