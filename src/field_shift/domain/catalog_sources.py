@@ -80,7 +80,7 @@ def report() -> str:
                 flag = " **(diverge)**" if ref.stance == "diverge" else ""
                 lines.append(
                     f"- {FIELD_NAMES[field]} = {_fmt(getattr(crop, field))}{flag}: "
-                    f"{ref.note} [{ref.source}, p. {ref.page} do PDF]"
+                    f"{ref.note} [{ref.source}, {ref.where}]"
                 )
         lines.append("")
 

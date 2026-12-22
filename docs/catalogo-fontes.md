@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
 
-130 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+131 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -12,7 +12,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 230 F | 280 F | 500 F | 400 F | 340 F | 300 est. |
 | N deixado | 0,3 F | 0 F | 0 est. | 0 F | 0 est. | 0 F | 0 F | 0,5 F | 0,4 F | 0 est. | 0 F | 0,1 F | 0 F |
-| N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 F | 0 F | 0,3 F | 0,5 F | 0,2 est. | 0,2 est. |
+| N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 F | 0 F | 0,3 F | 0,5 F | 0,2 F | 0,2 est. |
 | Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 1,4 F | 2 est. | 3 F | 2 F | 7 F* |
 | Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 F | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
@@ -197,6 +197,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 - Água no ciclo (mm) = 340: Lisímetro de pesagem em Dourados (MS), semeado em 31 de maio: 108 dias da emergência à maturação, de 2,6 a 4,1 mm/dia, sem déficit. O artigo não dá o total: a soma das fases da tabela dá cerca de 340 mm (a média de 3,05 mm/dia nos 108 dias daria 330). Antes 250; ajustado à fonte. [fietz_cigr_2008, p. 3 do PDF]
 - N deixado = 0,1: Em Dourados, o milho depois do nabo chegou ao máximo com 175 kg/ha de N, contra 205 depois da aveia-preta: recicla algum N, sem fixar. [silva_rbms_2006, p. 1 do PDF]
+- N exigido = 0,2: A semente vai misturada a calcário ou superfosfato simples, na proporção de 1 kg para 50 kg, sem precisar de adubação suplementar, e a planta se desenvolve razoavelmente em solos fracos e ácidos. A página não fala de dose de nitrogênio. [ageitec_nabo_2021, texto da página]
 - Palha (t/ha) = 2: Nabo-forrageiro na entressafra do milho no DF: 1,9 t/ha, com decomposição rápida (96 dias). [carvalho_ct181_2018, p. 3 do PDF]
 - Sensível a calor = 0,6: Cresce melhor em clima fresco e úmido, como o outono temperado. [usda_oilseed_radish_2012, p. 1 do PDF]
 - Sensível a geada = 0,2: Só morre com geada abaixo de -7 °C (20 °F). [usda_oilseed_radish_2012, p. 1 do PDF]
@@ -225,6 +226,7 @@ Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml
 
 ## Referências
 
+- `ageitec_nabo_2021`: BARROS, T. D.; JARDINE, J. G. Nabo-forrageiro. In: Agência Embrapa de Informação Tecnológica (Ageitec), Agroenergia, Biodiesel, Matérias-primas. Brasília, DF: Embrapa, conteúdo migrado em 08/12/2021. Página da web. <https://www.embrapa.br/web/agencia-de-informacao-tecnologica/tematicas/agroenergia/biodiesel/materias-primas/nabo-forrageiro>
 - `embrapa_ct202_2024`: CASTRO, J. M. C.; MEYER, M. C.; SEIXAS, C. D. S. Principais nematoides em áreas produtoras de soja no Brasil. Londrina: Embrapa Soja, 2024. (Circular Técnica, 202). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1164703/1/Circ-Tec-202.pdf>
 - `asmus_2016`: ASMUS, G. L.; INOMOTO, M. M.; BORGES, E. P. Manejo de Pratylenchus brachyurus com crotalária ou milheto em área de produção de soja. Dourados: Embrapa Agropecuária Oeste, 2016. (Boletim de Pesquisa e Desenvolvimento, 73). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1054764/1/BP732016.pdf>
 - `debiasi_2013`: DEBIASI, H. et al. Manejo do solo durante a entressafra para redução da população e danos do nematoide das lesões radiculares em soja. In: CONGRESSO BRASILEIRO DE CIÊNCIA DO SOLO, 34., 2013, Florianópolis. Anais... Florianópolis: SBCS, 2013. 4 p. (Embrapa Soja, experimento em Vera, MT). <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/986687/1/Manejodosoloduranteaentressafraparareducaodapopulacaoedanosdonematoidedaslesoesradicularesemsoja.pdf>

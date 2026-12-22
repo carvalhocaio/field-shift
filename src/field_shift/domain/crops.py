@@ -6,7 +6,7 @@ from importlib.resources import files
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from field_shift.domain.lab import Nematode
 
@@ -29,10 +29,23 @@ class Ref(BaseModel):
     """Where one catalog value comes from."""
 
     source: str
-    page: int
+    page: int | None = None
     """Page of the linked PDF, not the printed page number."""
+    web: bool = False
+    """The source is a web page: the number is in its text, not on a PDF page."""
     stance: Literal["apoia", "diverge"]
     note: str
+
+    @model_validator(mode="after")
+    def _located(self) -> "Ref":
+        if (self.page is None) == (not self.web):
+            raise ValueError("a ref has either a PDF page or web: true")
+        return self
+
+    @property
+    def where(self) -> str:
+        """Where in the source the value is, as the docs print it."""
+        return "texto da página" if self.web else f"p. {self.page} do PDF"
 
 
 SOURCED_FIELDS = (

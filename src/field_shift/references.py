@@ -434,7 +434,7 @@ def _catalog() -> str:
                 lines.append(
                     f'<li class="{kind}">{value}{flag}: {escape(ref.note)} '
                     f'<a href="#ref-{ref.source}">{escape(ref.source)}</a>, '
-                    f"p. {ref.page} do PDF</li>"
+                    f"{ref.where}</li>"
                 )
         notes = "".join(f"<li>{escape(n)}</li>" for n in crop.notes)
         details.append(

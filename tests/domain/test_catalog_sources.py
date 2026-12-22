@@ -10,7 +10,7 @@ def test_every_ref_points_to_a_registered_source_and_a_scored_field():
             assert refs, (crop.id, field)
             for ref in refs:
                 assert ref.source in sources, (crop.id, field, ref.source)
-                assert ref.page >= 1
+                assert ref.web or ref.page >= 1
 
 
 def test_every_registered_source_is_cited():
@@ -41,3 +41,17 @@ def test_committed_report_matches_the_catalog():
     assert DOC.read_text(encoding="utf-8") == report(), (
         "docs/catalogo-fontes.md is stale: run make catalogo-fontes"
     )
+
+
+def test_a_ref_has_either_a_pdf_page_or_a_web_page():
+    import pytest
+    from pydantic import ValidationError
+
+    from field_shift.domain.crops import Ref
+
+    base = {"source": "s", "stance": "apoia", "note": "n"}
+    assert Ref(**base, page=3).where == "p. 3 do PDF"
+    assert Ref(**base, web=True).where == "texto da página"
+    for bad in ({}, {"page": 3, "web": True}):
+        with pytest.raises(ValidationError):
+            Ref(**base, **bad)

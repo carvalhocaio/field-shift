@@ -364,7 +364,7 @@ campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 130 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje 131 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
 e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca, clima, palha e
@@ -385,9 +385,9 @@ Temperado) e na crotalária (Schidlowski, UEL 2016), nitrogênio deixado pelo ca
 do milho, do sorgo, do girassol, do caupi e da crotalária, que é tóxica ao gado (Embrapa Milho e Sorgo, Embrapa
 Soja, Embrapa Meio-Norte e Pesquisa Veterinária Brasileira 2024), galhas no girassol (Embrapa Soja), nitrogênio
 exigido pela crotalária (Embrapa Agrobiologia), nitrogênio deixado pelo girassol (Embrapa Clima Temperado) e água
-no ciclo da crotalária (C. juncea em lisímetro, Irriga 2016). Os 13 valores restantes são estimativas: forragem de
-soja, algodão, gergelim e nabo (5), nitrogênio deixado pelo algodão e pelo gergelim (3), nitrogênio exigido pelo
-nabo e pela braquiária (2), palha do gergelim (1), água no ciclo da braquiária (1) e nematoide de cisto no gergelim
+no ciclo da crotalária (C. juncea em lisímetro, Irriga 2016) e nitrogênio exigido pelo nabo (Ageitec, Embrapa). Os 12
+valores restantes são estimativas: forragem de soja, algodão, gergelim e nabo (5), nitrogênio deixado pelo algodão e
+pelo gergelim (3), nitrogênio exigido pela braquiária (1), palha do gergelim (1), água no ciclo da braquiária (1) e nematoide de cisto no gergelim
 (1). O catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
 margem não entra na nota. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
@@ -777,7 +777,7 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 130 de 143 valores têm fonte publicada. Parte do nitrogênio, da
+- **Catálogo parcialmente sustentado.** 131 de 143 valores têm fonte publicada. Parte do nitrogênio, da
   forragem e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
   clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde
   há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
@@ -806,10 +806,9 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que já foi fe
 no histórico de avaliações; aqui fica só o que falta.
 
 **1. Veracidade dos dados**
-- [ ] Fontes para os 13 valores do catálogo ainda estimados: forragem de soja, algodão de 1ª e de 2ª safra,
+- [ ] Fontes para os 12 valores do catálogo ainda estimados: forragem de soja, algodão de 1ª e de 2ª safra,
   gergelim e nabo forrageiro; nitrogênio deixado pelo algodão de 1ª e de 2ª safra e pelo gergelim; nitrogênio
-  exigido pelo nabo forrageiro e pela braquiária; palha do gergelim; água no ciclo da
-  braquiária; nematoide de cisto no gergelim
+  exigido pela braquiária; palha do gergelim; água no ciclo da braquiária; nematoide de cisto no gergelim
 - [ ] Fonte para o custo do milheto, que é estimativa do projeto
 - [ ] Custos de 2024 em diante para feijão-caupi, crotalária e braquiária: hoje são fontes de 2020 e 2021 levadas a
   2026 pela alta do custo do milho safrinha da CONAB no mesmo painel
