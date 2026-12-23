@@ -1,7 +1,7 @@
 import type { AppConfig } from "~/types/swath";
 
 const DEFAULT_CONFIG: AppConfig = {
-  version: "0.2.0",
+  version: "0.3.0",
   conversa: false,
   earthdata: true,
   culturas: { verao: [], safrinha: [], entressafra: [] },

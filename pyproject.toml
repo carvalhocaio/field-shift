@@ -1,6 +1,6 @@
 [project]
 name = "swath"
-version = "0.2.0"
+version = "0.3.0"
 description = "Google ADK workflow that compares crop rotations using NASA Earth observations"
 readme = "README.md"
 requires-python = ">=3.12"

@@ -20,7 +20,7 @@ const props = withDefaults(
     expanded: boolean;
     version?: string;
   }>(),
-  { version: "0.2.0" }
+  { version: "0.3.0" }
 );
 
 const emit = defineEmits<{

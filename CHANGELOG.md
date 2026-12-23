@@ -6,14 +6,22 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e o 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-23
+
 ### Added
 
 - Aba **Conversa com BYOK multi-provedor** (`Google Gemini`, `OpenAI`, `Anthropic`, `OpenRouter`, `Groq`): o usuário informa provedor, modelo e chave, valida a conexão em `POST /api/conversa/testar` e usa a conversa mesmo em instâncias públicas sem `GOOGLE_API_KEY` (chave mantida apenas no `sessionStorage` do navegador).
-- Arquivo `web/public/llms.txt` e `aria-label` nos controles do Leaflet-Geoman para acessibilidade 100/100.
+- **Renovação automática em runtime do token NASA Earthdata Login** via `EARTHDATA_USERNAME` e `EARTHDATA_PASSWORD` (`src/swath/data/earthdata.py`), com cache em memória, renovação preventiva 2 dias antes do vencimento (respeitando o limite de 2 tokens ativos da NASA) e retry automático em `401`.
+- **Cabeçalho e rodapé institucional do Swath na versão impressa/PDF** (`ReportView.vue`) com paleta clara forçada para impressão e `break-after: avoid` nos títulos.
+- Arquivo `web/public/llms.txt`, `aria-label` nos controles do Leaflet-Geoman para acessibilidade 100/100 no Lighthouse, CD automatizado no Fly.io (`.github/workflows/deploy.yml`) e ampliação da suíte Playwright E2E para 7 cenários reais.
+
+### Changed
+
+- **100% de fontes abertas em `economics_estimates.yaml`:** custo do milheto referenciado a Gerlach et al. (2013, *Pesquisa Agropecuária Tropical*, SciELO) atualizado a 2026 via CONAB (`R$ 360/ha`), e braquiária em consórcio atualizada para medição direta da safrinha 2025 no Cerrado goiano (Faria et al., 2026, *Agrarian Academy*, `R$ 140/ha`).
 
 ### Improved
 
-- Barra de ações do relatório (`ReportView.vue`) redistribuída em duas linhas equilibradas na lateral e uma linha única na leitura expandida.
+- Barra de ações do relatório (`ReportView.vue`) redistribuída em duas linhas equilibradas na lateral e uma linha única na leitura expandida; fonte ampliada no chat e correção de overflow horizontal no header mobile.
 
 ## [0.2.0] - 2026-12-23
 
