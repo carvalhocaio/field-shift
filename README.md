@@ -565,6 +565,7 @@ Uma instância pública gratuita roda em **[swath-agro.fly.dev](https://swath-ag
 - **Modo Conversa via BYOK:** na aba **Conversa**, você pode conectar sua própria chave (**Google Gemini**, **OpenAI**, **Anthropic**, **OpenRouter** ou **Groq**), testar a conexão e conversar com o agente. A chave fica apenas no `sessionStorage` do seu navegador e não é salva no servidor.
 - **Escala a zero:** a máquina desliga quando fica ociosa e religa automaticamente no próximo acesso (o primeiro carregamento após hibernação pode levar alguns segundos).
 - **Proteção contra abuso:** `SWATH_RATE_LIMIT_PER_MIN=20` por IP nos endpoints de análise.
+- **Deploy contínuo (CD):** todo push na `main` passa pelas checagens Python/Web e atualiza `swath-agro` automaticamente via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
 ### Rodar no seu servidor
 
@@ -689,7 +690,7 @@ A avaliação tem duas camadas:
 
 | Métrica | Tipo | O que mede |
 |---|---|---|
-| `profile_extraction_score` | Determinística, customizada ([`evaluation.py`](src/field_shift/evaluation.py)) | Se o intake extraiu certo a rotação atual, as restrições, os pesos das prioridades e a localização. As expectativas de cada caso ficam na invocação de referência do evalset. Passa só com 100%. |
+| `profile_extraction_score` | Determinística, customizada ([`evaluation.py`](src/swath/evaluation.py)) | Se o intake extraiu certo a rotação atual, as restrições, os pesos das prioridades e a localização. As expectativas de cada caso ficam na invocação de referência do evalset. Passa só com 100%. |
 | `rubric_based_final_response_quality_v1` | LLM como juiz (Gemini, 3 amostras por rubrica) | 7 rubricas para todos os casos (entendeu o pedido, 3 alternativas, estrutura de cada rotação, sem promessas, aviso de apoio à decisão, linguagem acessível, lacunas) e 1 a 3 rubricas próprias de cada caso. Passa com 80%. |
 
 São dois conjuntos (`make eval` roda os dois; `make eval-report` e `make eval-conversa` rodam cada um):
@@ -777,7 +778,7 @@ Os onze casos de relatório cobrem pedidos e lugares diferentes:
 | 47 | **Relatório 11/11** | Nada com as frases de evidência, risco e lacunas no formato brasileiro (vírgula decimal, meses por nome: "de outubro a janeiro"). | |
 | 48 | **Relatório 11/11** | Nada com a lacuna da chuva conforme a fonte: com o GPM IMERG diário ela não diz mais que o início das chuvas e os veranicos vêm do NASA POWER. | |
 
-**Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/field_shift/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
+**Variação entre rodadas.** O Gemini não responde igual duas vezes, então uma rodada aprovada pode ser sorte. `make eval-variacao` roda os dois conjuntos três vezes (`RUNS=5 make eval-variacao` para mais) e [`eval_runs.py`](src/swath/eval_runs.py) resume quantas rodadas cada caso passou, a faixa das notas e, por rubrica, em quantas rodadas ela ficou abaixo de 1. Rodadas que travaram por falha de serviço (NASA ou Gemini fora do ar) aparecem à parte, para não serem confundidas com erro do agente.
 
 | Data | Rodadas | Relatório | Conversa | Rubricas abaixo de 1 |
 |---|---|---|---|---|
@@ -800,9 +801,9 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   o NDVI de 250 m mistura talhões vizinhos; abaixo de 5,4 ha o talhão cabe dentro de um pixel.
 - **Laudos opcionais e catálogo indicativo.** Sem análise de solo e laudo, solo e pragas usam valores genéricos do
   catálogo; com eles, a hospedabilidade por espécie ainda precisa de validação local.
-- **Conversas na nuvem duram o quanto dura a instância.** No Cloud Run as conversas ficam num SQLite no disco da
-  instância, que some quando ela desliga depois de um tempo sem uso. A página avisa quando isso acontece (o agente
-  recomeça sem o histórico). Guardar de vez pede um banco externo (Cloud SQL) em `FIELD_SHIFT_SESSION_URI`.
+- **Conversas na nuvem duram o quanto dura a instância.** No Fly.io e no Cloud Run as conversas ficam num SQLite no disco efêmero da
+  instância, que some quando ela reinicia ou desliga depois de um tempo sem uso. A página avisa quando isso acontece (o agente
+  recomeça sem o histórico). Guardar de vez pede um banco externo (Postgres / Cloud SQL) em `SWATH_SESSION_URI`.
 - **Margem de referência, não da fazenda.** Produtividade e custo são os de um painel da CONAB, e o preço de
   referência é a média de um ano no estado, não o da praça do talhão nem o de hoje. O algodão não conta a venda do
   caroço, então a margem dele fica abaixo da real; algodão de 1ª e de 2ª safra recebem a mesma produtividade. O
@@ -813,8 +814,7 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 
 ## Roadmap
 
-O MVP responde à pergunta do desafio para um ponto no Cerrado. O que já foi feito está descrito nas seções acima e
-no histórico de avaliações; aqui fica só o que falta.
+O núcleo agronômico (6 fontes NASA, CONAB/IBGE, 143/143 parâmetros do catálogo com fonte) e o produto web **Swath** (`v0.2.0`) já estão no ar. Abaixo ficam as entregas concluídas e os próximos passos abertos para contribuição:
 
 **1. Veracidade dos dados**
 - [x] Fontes para todos os 143 valores de `crops.yaml` (100% de cobertura publicada)
@@ -829,6 +829,8 @@ no histórico de avaliações; aqui fica só o que falta.
 - [x] Novo nome do projeto (**Swath**)
 - [x] Nova interface web (Nuxt 4 + Vue 3 + Tailwind CSS v4) com busca de municípios e temas Campo/Orbital
 - [x] Deploy público gratuito no Fly.io (`swath-agro.fly.dev`, modo formulário)
+- [x] Conversa multi-provedor via BYOK (`Google Gemini`, `OpenAI`, `Anthropic`, `OpenRouter` e `Groq`)
+- [x] CI/CD automatizado (GitHub Actions: lint/testes/E2E, Trespass, release GHCR e deploy contínuo no Fly.io)
 - [ ] Adiado: conversas guardadas fora da instância para sobreviverem quando ela desliga (Postgres / Cloud SQL)
 - [ ] Login, por último
 

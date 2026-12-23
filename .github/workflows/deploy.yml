@@ -1,0 +1,87 @@
+name: Deploy
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify (Python + Web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SWATH_DATA_MODE: replay
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Instala o uv e o Python de .python-version
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Dependências Python
+        run: uv sync --locked
+
+      - name: Backend (ruff, mypy e pytest)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy src
+          uv run pytest
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Frontend (typecheck e Vitest)
+        run: |
+          pnpm --dir web install --frozen-lockfile
+          pnpm --dir web check-types
+          pnpm --dir web test
+
+  deploy:
+    name: Deploy to Fly.io
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Setup flyctl
+        uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Deploy swath-agro
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+        run: flyctl deploy --remote-only --yes --ha=false
+
+      - name: Verify health and ready endpoints
+        run: |
+          for i in $(seq 1 12); do
+            if curl -sf https://swath-agro.fly.dev/health && curl -sf https://swath-agro.fly.dev/ready; then
+              echo "Health checks passed"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Health check failed after 60s"
+          exit 1
