@@ -4,10 +4,9 @@
 services:
   swath:
     build: .
-    image: swath
+    image: swath:local
     ports:
-      # Only this machine. There is no login yet: before opening it to other
-      # people, read "Rodar no seu servidor" in the README.
+      # Only this machine. Before exposing to a network, configure a reverse proxy with TLS.
       - "127.0.0.1:8765:8765"
     env_file:
       - path: .env
@@ -17,6 +16,12 @@ services:
     volumes:
       - cache:/app/fixtures
       - data:/app/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
     restart: unless-stopped
 
 volumes:

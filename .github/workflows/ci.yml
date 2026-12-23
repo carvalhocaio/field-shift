@@ -13,8 +13,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
-    name: Lint, typecheck e testes offline
+  python:
+    name: Python (lint, mypy e pytest)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -23,6 +23,8 @@ jobs:
       SWATH_DATA_MODE: replay
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Instala o uv e o Python de .python-version
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
@@ -43,3 +45,83 @@ jobs:
 
       - name: Testes com cobertura
         run: uv run pytest --cov=swath --cov-report=term-missing
+
+  web:
+    name: Frontend Nuxt (typecheck, Vitest e build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Dependências do pnpm-lock.yaml
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm --dir web check-types
+
+      - name: Testes unitários (Vitest)
+        run: pnpm --dir web test
+
+      - name: Build estático (nuxt generate)
+        run: pnpm --dir web generate
+
+      - name: Publica artefato estático para E2E
+        uses: actions/upload-artifact@v4
+        with:
+          name: swath-web-dist
+          path: web/.output/public
+          retention-days: 1
+
+  e2e:
+    name: Playwright E2E (FastAPI + Nuxt)
+    needs: [python, web]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Dependências Python
+        run: uv sync --locked --no-dev
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: Dependências Web
+        run: pnpm --dir web install --frozen-lockfile
+
+      - name: Baixa build estático do frontend
+        uses: actions/download-artifact@v4
+        with:
+          name: swath-web-dist
+          path: web/.output/public
+
+      - name: Instala Chromium para Playwright
+        run: pnpm --dir web exec playwright install --with-deps chromium
+
+      - name: Executa testes E2E
+        run: pnpm --dir web test:e2e

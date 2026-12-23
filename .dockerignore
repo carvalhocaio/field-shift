@@ -9,6 +9,16 @@
 **/__pycache__
 .ruff_cache
 .pytest_cache
+.mypy_cache
+.coverage
+htmlcov
 docs
 evals
 tests
+web/node_modules
+web/.nuxt
+web/.output
+web/dist
+web/playwright-report
+web/test-results
+web/coverage
