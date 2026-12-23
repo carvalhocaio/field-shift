@@ -55,11 +55,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -78,7 +78,7 @@ jobs:
         run: pnpm --dir web generate
 
       - name: Publica artefato estático para E2E
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: swath-web-dist
           path: web/.output/public
@@ -101,11 +101,11 @@ jobs:
       - name: Dependências Python
         run: uv sync --locked --no-dev
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
         with:
           version: 12
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm
@@ -115,7 +115,7 @@ jobs:
         run: pnpm --dir web install --frozen-lockfile
 
       - name: Baixa build estático do frontend
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: swath-web-dist
           path: web/.output/public
