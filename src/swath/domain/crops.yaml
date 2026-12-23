@@ -206,6 +206,15 @@ sources:
   patterson_1982:
     citation: "PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448."
     url: https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C
+  fietz_agrometeoros_2020:
+    citation: "FIETZ, C. R.; COMUNELLO, É.; GARCIA, R. A.; FLUMIGNAN, D. L.; CECCON, G. Demanda hídrica e coeficientes de cultivo de milho safrinha consorciado com braquiária. Agrometeoros, Passo Fundo, v. 27, n. 2, p. 325-330, 2020."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1121826/1/37018.pdf
+  borin_cba_2017:
+    citation: "BORIN, A. L. D. C.; SOUZA, G. A. de; FERREIRA, A. C. de B.; SILVA FILHO, J. L. da; BOGIANI, J. C. Exportação de nitrogênio e potássio por cultivares de algodão. In: CONGRESSO BRASILEIRO DO ALGODÃO, 11., 2017, Maceió. Anais... Embrapa Algodão, 2017."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1084593/1/Exportacaodenitrogenio.pdf
+  sofiatti_bpd96_2015:
+    citation: "SOFIATTI, V.; SILVA, O. R. R. F. da; ANDRADE JÚNIOR, E. R. de; FERREIRA, A. C. de B. Destruição dos restos culturais do algodoeiro. Campina Grande: Embrapa Algodão, 2015. (Boletim de Pesquisa e Desenvolvimento, 96)."
+    url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1016743/1/BOLPES96online.pdf
 
 crops:
   soja:
@@ -315,6 +324,10 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.8
     refs:
+      n_supply:
+        - {source: borin_cba_2017, page: 1, stance: apoia, note: "Em Nova Mutum (MT), 13 cultivares exportaram 22,2 kg de N por tonelada de algodão em caroço (caroço + fibra): cultura não leguminosa que exporta N e não deixa crédito líquido."}
+      forage:
+        - {source: sofiatti_bpd96_2015, page: 7, stance: apoia, note: "A destruição dos restos culturais é obrigatória por lei na maioria dos estados produtores, com pelo menos 70 dias sem plantas no campo para conter o bicudo-do-algodoeiro, inviabilizando pastejo na área."}
       residue_t_ha:
         - {source: ferreira_ct377_2016, page: 1, stance: apoia, note: "Os restos do algodoeiro deixam pouca matéria seca, quase só caule, e não protegem bem o solo."}
       n_demand:
@@ -400,6 +413,10 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.8
     refs:
+      n_supply:
+        - {source: borin_cba_2017, page: 1, stance: apoia, note: "Em Nova Mutum (MT), 13 cultivares exportaram 22,2 kg de N por tonelada de algodão em caroço (caroço + fibra): cultura não leguminosa que exporta N e não deixa crédito líquido."}
+      forage:
+        - {source: sofiatti_bpd96_2015, page: 7, stance: apoia, note: "A destruição dos restos culturais é obrigatória por lei na maioria dos estados produtores, com pelo menos 70 dias sem plantas no campo para conter o bicudo-do-algodoeiro, inviabilizando pastejo na área."}
       residue_t_ha:
         - {source: ferreira_ct377_2016, page: 1, stance: apoia, note: "Os restos do algodoeiro deixam pouca matéria seca, quase só caule, e não protegem bem o solo."}
       n_demand:
@@ -628,6 +645,10 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.1
     refs:
+      n_supply:
+        - {source: embrapa_gergelim_cultivo, page: 6, stance: apoia, note: "Para produzir 1.000 kg/ha de sementes precisa de cerca de 50 kg/ha de N; o corte das plantas na colheita remove quase 97% dos nutrientes extraídos (33% a 60% nos frutos), sem deixar crédito de N."}
+      residue_t_ha:
+        - {source: embrapa_gergelim_500p, page: 100, stance: apoia, note: "O índice de colheita (IC) citado é de 21,75% (2.200 kg/ha de sementes sobre 10.112 kg/ha de fitomassa total). Conta do projeto: na safrinha (~650 kg/ha), esse IC corresponde a cerca de 2,3 t/ha de restos culturais após os grãos."}
       forage:
         - {source: wruck_comigo_2020, page: 12, stance: apoia, note: "Em policonsórcios para pastejo de bovinos na entressafra em Mato Grosso, o gergelim entra pela biologia do solo: os autores dizem que ele e o níger não são preferidos pelos animais."}
       water_need_mm:
@@ -756,6 +777,8 @@ crops:
     heterodera_host: 0.0
     meloidogyne_host: 0.1
     refs:
+      water_need_mm:
+        - {source: fietz_agrometeoros_2020, page: 3, stance: apoia, note: "Demanda hídrica total do consórcio milho safrinha com Urochloa ruziziensis em lisímetro em Dourados (MS): 401 mm em 2015 e 373 mm em 2017. Como a fonte mede o consórcio inteiro e o milho safrinha sozinho usa 450 mm no catálogo, o valor de 300 mm para a braquiária na entressafra é estimativa a partir disso."}
       n_demand:
         - {source: ceccon_consorcio_2013, page: 131, stance: apoia, note: "No capítulo sobre adubação do milho safrinha em consórcio, os ensaios citados (SP e MS) não acharam resposta diferente ao N em cobertura no milho consorciado com B. ruziziensis ou B. brizantha, nem perda na absorção de N por nenhuma das duas culturas; o consórcio respondeu mais ao potássio, que a forrageira demanda mais (p. 132). O livro não dá a quantidade de N que a braquiária tira."}
       n_supply:

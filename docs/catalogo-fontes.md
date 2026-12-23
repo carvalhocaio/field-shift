@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Não edite à mão.
 
-134 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+141 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -10,14 +10,14 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 
 | Valor | soja | milho_verao | algodao_1a | milho_safrinha | algodao_2a | sorgo | milheto | crotalaria | feijao_caupi | gergelim | girassol | nabo_forrageiro | braquiaria |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 230 F | 280 F | 500 F | 400 F | 340 F | 300 est. |
-| N deixado | 0,3 F | 0 F | 0 est. | 0 F | 0 est. | 0 F | 0 F | 0,5 F | 0,4 F | 0 est. | 0 F | 0,1 F | 0 F |
+| Água no ciclo (mm) | 550 F | 600 F | 700 F | 450 F | 600 F | 450 F | 250 F | 230 F | 280 F | 500 F | 400 F | 340 F | 300 F |
+| N deixado | 0,3 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0,5 F | 0,4 F | 0 F | 0 F | 0,1 F | 0 F |
 | N exigido | 0 F | 0,7 F | 0,7 F | 0,6 F | 0,7 F | 0,4 F | 0,5 F | 0 F | 0 F | 0,3 F | 0,5 F | 0,2 F | 0,2 F |
-| Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 1,4 F | 2 est. | 3 F | 2 F | 7 F* |
+| Palha (t/ha) | 5 F* | 8 F | 3 F | 6 F | 3 F | 3 F | 6 F | 2 F | 1,4 F | 2 F | 3 F | 2 F | 7 F* |
 | Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 F | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
 | Tolera seca | 0,3 F | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,7 F | 0,9 F |
-| Forragem | 0 est. | 0,5 F | 0 est. | 0,5 F | 0 est. | 0,5 F | 0,6 F | 0 F | 0,2 F | 0 F | 0,2 F | 0,3 F | 1 F |
+| Forragem | 0 est. | 0,5 F | 0 F | 0,5 F | 0 F | 0,5 F | 0,6 F | 0 F | 0,2 F | 0 F | 0,2 F | 0,3 F | 1 F |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 F* | 0,9 F* |
 | Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F* | 0,8 F | 0 est. | 0 F | 0,1 F | 0 F |
 | Galhas (Meloidogyne) | 0,8 F | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 F | 0,2 F* | 0,1 F |
@@ -59,11 +59,13 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 ### Algodão 1ª safra (`algodao_1a`)
 
 - Água no ciclo (mm) = 700: Necessidade de água do algodão de 700 a 1.200 mm conforme ciclo, clima e cultivar. [fao66_2012, p. 69 do PDF]
+- N deixado = 0: Em Nova Mutum (MT), 13 cultivares exportaram 22,2 kg de N por tonelada de algodão em caroço (caroço + fibra): cultura não leguminosa que exporta N e não deixa crédito líquido. [borin_cba_2017, p. 1 do PDF]
 - N exigido = 0,7: Nos ensaios da Embrapa Algodão em Goiás, o algodão recebeu 110 kg/ha de N por safra, mais que a extração do milho safrinha. [ferreira_bol111_2022, p. 13 do PDF]
 - Palha (t/ha) = 3: Os restos do algodoeiro deixam pouca matéria seca, quase só caule, e não protegem bem o solo. [ferreira_ct377_2016, p. 1 do PDF]
 - Sensível a calor = 0,3: Gosta de calor: a floração só é cortada com dias acima de 40 °C e noites acima de 27 °C (ou com frio, abaixo de 20 °C de dia). [fao66_2012, p. 71 do PDF]
 - Sensível a geada = 0,9: Exige um longo período sem geada e temperaturas quentes. [fao66_2012, p. 66 do PDF]
 - Tolera seca = 0,5: Ajusta-se osmoticamente à falta d'água melhor que o milho. [fao66_2012, p. 30 do PDF]
+- Forragem = 0: A destruição dos restos culturais é obrigatória por lei na maioria dos estados produtores, com pelo menos 70 dias sem plantas no campo para conter o bicudo-do-algodoeiro, inviabilizando pastejo na área. [sofiatti_bpd96_2015, p. 7 do PDF]
 - Pratylenchus = 0,7: Algodão está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Pratylenchus = 0,7: Milho e algodoeiro são tidos como boas hospedeiras do nematoide. [asmus_2016, p. 9 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
@@ -88,11 +90,13 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 ### Algodão 2ª safra (`algodao_2a`)
 
 - Água no ciclo (mm) = 600: Uso de água medido de 410 a 780 mm por safra, conforme irrigação e déficit. [fao66_2012, p. 69 do PDF]
+- N deixado = 0: Em Nova Mutum (MT), 13 cultivares exportaram 22,2 kg de N por tonelada de algodão em caroço (caroço + fibra): cultura não leguminosa que exporta N e não deixa crédito líquido. [borin_cba_2017, p. 1 do PDF]
 - N exigido = 0,7: Nos ensaios da Embrapa Algodão em Goiás, o algodão recebeu 110 kg/ha de N por safra, mais que a extração do milho safrinha. [ferreira_bol111_2022, p. 13 do PDF]
 - Palha (t/ha) = 3: Os restos do algodoeiro deixam pouca matéria seca, quase só caule, e não protegem bem o solo. [ferreira_ct377_2016, p. 1 do PDF]
 - Sensível a calor = 0,3: Gosta de calor: a floração só é cortada com dias acima de 40 °C e noites acima de 27 °C (ou com frio, abaixo de 20 °C de dia). [fao66_2012, p. 71 do PDF]
 - Sensível a geada = 0,9: Exige um longo período sem geada e temperaturas quentes. [fao66_2012, p. 66 do PDF]
 - Tolera seca = 0,5: Ajusta-se osmoticamente à falta d'água melhor que o milho. [fao66_2012, p. 30 do PDF]
+- Forragem = 0: A destruição dos restos culturais é obrigatória por lei na maioria dos estados produtores, com pelo menos 70 dias sem plantas no campo para conter o bicudo-do-algodoeiro, inviabilizando pastejo na área. [sofiatti_bpd96_2015, p. 7 do PDF]
 - Pratylenchus = 0,7: Algodão está na lista de hospedeiras de P. brachyurus. [embrapa_ct202_2024, p. 7 do PDF]
 - Pratylenchus = 0,7: Milho e algodoeiro são tidos como boas hospedeiras do nematoide. [asmus_2016, p. 9 do PDF]
 - Cisto (Heterodera) = 0: Amendoim, arroz, algodão, sorgo, mamona, milho, milheto e girassol no verão, por uma safra, reduzem a população do NCS. [embrapa_ct202_2024, p. 2 do PDF]
@@ -171,7 +175,9 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 
 - Água no ciclo (mm) = 500: Consumo de 502 mm no ciclo de 82 dias na Chapada do Apodi (RN). Antes 300; ajustado à fonte. [rbgf_gergelim_2018, p. 1 do PDF]
 - Água no ciclo (mm) = 500: Rendimento máximo com 500 a 650 mm bem distribuídos no ciclo. [embrapa_gergelim_cultivo, p. 4 do PDF]
+- N deixado = 0: Para produzir 1.000 kg/ha de sementes precisa de cerca de 50 kg/ha de N; o corte das plantas na colheita remove quase 97% dos nutrientes extraídos (33% a 60% nos frutos), sem deixar crédito de N. [embrapa_gergelim_cultivo, p. 6 do PDF]
 - N exigido = 0,3: Para 500 kg/ha de sementes precisa de cerca de 25 kg/ha de N: exigência moderada, abaixo da dos cereais. [embrapa_gergelim_500p, p. 79 do PDF]
+- Palha (t/ha) = 2: O índice de colheita (IC) citado é de 21,75% (2.200 kg/ha de sementes sobre 10.112 kg/ha de fitomassa total). Conta do projeto: na safrinha (~650 kg/ha), esse IC corresponde a cerca de 2,3 t/ha de restos culturais após os grãos. [embrapa_gergelim_500p, p. 100 do PDF]
 - Sensível a calor = 0,2: Tolera altas temperaturas na safrinha; acima de 40 °C aborta flores. [embrapa_gergelim_cultivo, p. 4 do PDF]
 - Sensível a geada = 0,8: Abaixo de 20 °C atrasa; abaixo de 10 °C o metabolismo para e a planta morre. [embrapa_gergelim_cultivo, p. 4 do PDF]
 - Tolera seca = 0,8: Bom nível de resistência à seca. [embrapa_gergelim_cultivo, p. 3 do PDF]
@@ -212,6 +218,7 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 
 ### Braquiária ruziziensis (consórcio) (`braquiaria`)
 
+- Água no ciclo (mm) = 300: Demanda hídrica total do consórcio milho safrinha com Urochloa ruziziensis em lisímetro em Dourados (MS): 401 mm em 2015 e 373 mm em 2017. Como a fonte mede o consórcio inteiro e o milho safrinha sozinho usa 450 mm no catálogo, o valor de 300 mm para a braquiária na entressafra é estimativa a partir disso. [fietz_agrometeoros_2020, p. 3 do PDF]
 - N deixado = 0: Gramíneas como braquiária, milheto e sorgo têm palha com alta relação C/N e podem causar falta de N ao imobilizá-lo durante a decomposição. [ferreira_bol111_2022, p. 18 do PDF]
 - N exigido = 0,2: No capítulo sobre adubação do milho safrinha em consórcio, os ensaios citados (SP e MS) não acharam resposta diferente ao N em cobertura no milho consorciado com B. ruziziensis ou B. brizantha, nem perda na absorção de N por nenhuma das duas culturas; o consórcio respondeu mais ao potássio, que a forrageira demanda mais (p. 132). O livro não dá a quantidade de N que a braquiária tira. [ceccon_consorcio_2013, p. 131 do PDF]
 - Palha (t/ha) = 7: Após a soja, U. ruziziensis com 7,0 t/ha ao fim da entressafra em Santo Antônio de Goiás e 6,2 t/ha em Rio Verde; U. brizantha chegou a 11,4 t/ha. [pacheco_2011, p. 5 do PDF]
@@ -283,3 +290,6 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 - `ricci_doc208_2006`: RICCI, M. dos S. F.; ALVES, B. J. R.; COSTA, J. R. Cultivo de Crotalaria spectabilis intercalada ao café arábica plantado em diferentes espaçamentos sob manejo orgânico. Seropédica: Embrapa Agrobiologia, 2006. (Documentos, 208). <https://www.infoteca.cnptia.embrapa.br/bitstream/doc/628847/1/doc208.pdf>
 - `oliveira_guia_girassol_2013`: OLIVEIRA, A. C. B. de; ROSA, A. P. S. A. da (ed.). Guia prático do cultivo do girassol. Brasília, DF: Embrapa, 2013. Embrapa Clima Temperado. <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1002841/1/Guia-pratico-do-cultivo-do-girassol-final-web.pdf>
 - `patterson_1982`: PATTERSON, D. T. Effects of shading and temperature on showy crotalaria (Crotalaria spectabilis). Weed Science, v. 30, n. 6, p. 692-697, 1982. DOI: 10.1017/S0043174500041448. <https://www.cambridge.org/core/journals/weed-science/article/effects-of-shading-and-temperature-on-showy-crotalaria-crotalaria-spectabilis/B76B8AA01088B721B6D63772F9BE6D3C>
+- `fietz_agrometeoros_2020`: FIETZ, C. R.; COMUNELLO, É.; GARCIA, R. A.; FLUMIGNAN, D. L.; CECCON, G. Demanda hídrica e coeficientes de cultivo de milho safrinha consorciado com braquiária. Agrometeoros, Passo Fundo, v. 27, n. 2, p. 325-330, 2020. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1121826/1/37018.pdf>
+- `borin_cba_2017`: BORIN, A. L. D. C.; SOUZA, G. A. de; FERREIRA, A. C. de B.; SILVA FILHO, J. L. da; BOGIANI, J. C. Exportação de nitrogênio e potássio por cultivares de algodão. In: CONGRESSO BRASILEIRO DO ALGODÃO, 11., 2017, Maceió. Anais... Embrapa Algodão, 2017. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1084593/1/Exportacaodenitrogenio.pdf>
+- `sofiatti_bpd96_2015`: SOFIATTI, V.; SILVA, O. R. R. F. da; ANDRADE JÚNIOR, E. R. de; FERREIRA, A. C. de B. Destruição dos restos culturais do algodoeiro. Campina Grande: Embrapa Algodão, 2015. (Boletim de Pesquisa e Desenvolvimento, 96). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1016743/1/BOLPES96online.pdf>
