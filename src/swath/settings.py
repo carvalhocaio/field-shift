@@ -83,6 +83,28 @@ class Settings(BaseSettings):
     )
     """Earthdata Login token for GES DISC (GPM IMERG). Without it, rain comes
     from NASA POWER only; replay mode never needs it."""
+    earthdata_username: str | None = Field(
+        default=None, validation_alias="EARTHDATA_USERNAME"
+    )
+    earthdata_password: SecretStr | None = Field(
+        default=None, validation_alias="EARTHDATA_PASSWORD"
+    )
+
+    @property
+    def has_earthdata_login(self) -> bool:
+        return bool(
+            self.earthdata_username
+            and self.earthdata_username.strip()
+            and self.earthdata_password
+            and self.earthdata_password.get_secret_value().strip()
+        )
+
+    @property
+    def has_earthdata_credentials(self) -> bool:
+        return self.has_earthdata_login or bool(
+            self.earthdata_token and self.earthdata_token.get_secret_value().strip()
+        )
+
     earthdata_workers: int = Field(
         default=6,
         ge=1,

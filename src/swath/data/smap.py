@@ -13,8 +13,16 @@ from dataclasses import dataclass
 from datetime import date
 from urllib.parse import quote
 
+from swath.data.earthdata import EarthdataTokenMissingError, with_earthdata_retry
 from swath.data.http import FixtureMissingError, JsonClient, fixture_path
 from swath.settings import DataMode, Settings
+
+__all__ = [
+    "EarthdataTokenMissingError",
+    "SoilMoistureSample",
+    "SoilMoistureSeries",
+    "fetch_rootzone_moisture",
+]
 
 CMR_GRANULES = "https://cmr.earthdata.nasa.gov/search/granules.json"
 OPENDAP = "https://opendap.earthdata.nasa.gov/collections"
@@ -25,10 +33,6 @@ SAMPLE_MONTHS = range(2, 7)  # February to June: the safrinha window
 SAMPLE_DAYS = (1, 11, 21)
 SAMPLE_TIME = "T103000"
 FILL_VALUE = -9999.0
-
-
-class EarthdataTokenMissingError(RuntimeError):
-    """Live SMAP requests need EARTHDATA_TOKEN."""
 
 
 @dataclass(frozen=True)
@@ -52,56 +56,56 @@ async def fetch_rootzone_moisture(
     start_year: int,
     end_year: int,
 ) -> SoilMoistureSeries:
-    token = settings.earthdata_token
-    if settings.data_mode is DataMode.LIVE and token is None:
-        raise EarthdataTokenMissingError("set EARTHDATA_TOKEN to fetch SMAP")
-    headers = {"Authorization": f"Bearer {token.get_secret_value()}"} if token else {}
+    needs_auth = settings.data_mode is DataMode.LIVE
     years = range(max(start_year, FIRST_FULL_YEAR), end_year + 1)
 
-    async with client.http_client(headers) as http:
-        constants = (await _granules(client, settings, CONSTANTS, None))[0]
-        first = (await _granules(client, settings, GEOPHYSICAL, years[0]))[0]
-        x, y = await _pixel(client, http, first, latitude, longitude)
-        wp, porosity = await _read(
-            client,
-            http,
-            constants,
-            [
-                f"/Land-Model-Constants_Data/clsm_wp[{y}:1:{y}][{x}:1:{x}]",
-                f"/Land-Model-Constants_Data/clsm_poros[{y}:1:{y}][{x}:1:{x}]",
-            ],
+    async def run(headers: dict[str, str]) -> SoilMoistureSeries:
+        async with client.http_client(headers) as http:
+            constants = (await _granules(client, settings, CONSTANTS, None))[0]
+            first = (await _granules(client, settings, GEOPHYSICAL, years[0]))[0]
+            x, y = await _pixel(client, http, first, latitude, longitude)
+            wp, porosity = await _read(
+                client,
+                http,
+                constants,
+                [
+                    f"/Land-Model-Constants_Data/clsm_wp[{y}:1:{y}][{x}:1:{x}]",
+                    f"/Land-Model-Constants_Data/clsm_poros[{y}:1:{y}][{x}:1:{x}]",
+                ],
+            )
+
+            wanted = {
+                f"{d:%Y%m%d}{SAMPLE_TIME}": d
+                for year in years
+                for d in (date(year, m, n) for m in SAMPLE_MONTHS for n in SAMPLE_DAYS)
+            }
+            files = []
+            for year in years:
+                for name_url in await _granules(client, settings, GEOPHYSICAL, year):
+                    stamp = name_url.rsplit("/", 1)[-1].split("_")[4]
+                    if stamp in wanted:
+                        files.append((wanted[stamp], name_url))
+
+            gate = asyncio.Semaphore(settings.earthdata_workers)
+
+            async def one(day: date, url: str) -> SoilMoistureSample | None:
+                async with gate:
+                    (value,) = await _read(
+                        client,
+                        http,
+                        url,
+                        [f"/Geophysical_Data/sm_rootzone[{y}:1:{y}][{x}:1:{x}]"],
+                    )
+                return None if value <= FILL_VALUE else SoilMoistureSample(day, value)
+
+            samples = await asyncio.gather(*(one(d, u) for d, u in files))
+        return SoilMoistureSeries(
+            wilting_point_m3_m3=wp,
+            porosity_m3_m3=porosity,
+            samples=sorted((s for s in samples if s), key=lambda s: s.day),
         )
 
-        wanted = {
-            f"{d:%Y%m%d}{SAMPLE_TIME}": d
-            for year in years
-            for d in (date(year, m, n) for m in SAMPLE_MONTHS for n in SAMPLE_DAYS)
-        }
-        files = []
-        for year in years:
-            for name_url in await _granules(client, settings, GEOPHYSICAL, year):
-                stamp = name_url.rsplit("/", 1)[-1].split("_")[4]
-                if stamp in wanted:
-                    files.append((wanted[stamp], name_url))
-
-        gate = asyncio.Semaphore(settings.earthdata_workers)
-
-        async def one(day: date, url: str) -> SoilMoistureSample | None:
-            async with gate:
-                (value,) = await _read(
-                    client,
-                    http,
-                    url,
-                    [f"/Geophysical_Data/sm_rootzone[{y}:1:{y}][{x}:1:{x}]"],
-                )
-            return None if value <= FILL_VALUE else SoilMoistureSample(day, value)
-
-        samples = await asyncio.gather(*(one(d, u) for d, u in files))
-    return SoilMoistureSeries(
-        wilting_point_m3_m3=wp,
-        porosity_m3_m3=porosity,
-        samples=sorted((s for s in samples if s), key=lambda s: s.day),
-    )
+    return await with_earthdata_retry(client, settings, run, needs_auth=needs_auth)
 
 
 async def _granules(

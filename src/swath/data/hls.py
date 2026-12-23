@@ -21,7 +21,7 @@ from datetime import date, datetime
 import httpx
 
 from swath.data.cog import Grid, read_header, read_window
-from swath.data.giovanni import EarthdataTokenMissingError
+from swath.data.earthdata import EarthdataTokenMissingError, with_earthdata_retry
 from swath.data.http import JsonClient
 from swath.domain.field import LatLon, contains_xy, latlon_to_utm, vertices
 from swath.settings import DataMode, Settings
@@ -213,30 +213,30 @@ async def fetch_field_scenes(
     tile = Counter(g.tile for g in granules).most_common(1)[0][0]
     granules = [g for g in granules if g.tile == tile]
     key = {"field": boundary_key(ring)}
-    token = settings.earthdata_token
     pending = [
         g for g in granules if not client.is_computed(f"{WINDOW_KEY}/{g.base}", key)
     ]
-    if pending and settings.data_mode is DataMode.LIVE and token is None:
-        raise EarthdataTokenMissingError("set EARTHDATA_TOKEN to fetch HLS")
-    headers = {"Authorization": f"Bearer {token.get_secret_value()}"} if token else {}
+    needs_auth = bool(pending) and settings.data_mode is DataMode.LIVE
     gate = asyncio.Semaphore(WORKERS)
 
-    async with client.http_client(headers) as http:
+    async def run(headers: dict[str, str]):
+        async with client.http_client(headers) as http:
 
-        async def one(granule: _Granule) -> dict | None:
-            async with gate:
-                return await client.computed(
-                    f"{WINDOW_KEY}/{granule.base}",
-                    key,
-                    lambda: _scene_window(http, granule, ring),
-                )
+            async def one(granule: _Granule) -> dict | None:
+                async with gate:
+                    return await client.computed(
+                        f"{WINDOW_KEY}/{granule.base}",
+                        key,
+                        lambda: _scene_window(http, granule, ring),
+                    )
 
-        if pending:
-            # LP DAAC takes ~10 s to check a token, then sets a session
-            # cookie that makes every later request ~1 s: one scene first.
-            await one(pending[0])
-        windows = await asyncio.gather(*(one(g) for g in granules))
+            if pending:
+                # LP DAAC takes ~10 s to check a token, then sets a session
+                # cookie that makes every later request ~1 s: one scene first.
+                await one(pending[0])
+            return await asyncio.gather(*(one(g) for g in granules))
+
+    windows = await with_earthdata_retry(client, settings, run, needs_auth=needs_auth)
 
     first = next((w for w in windows if w), None)
     if first is None:

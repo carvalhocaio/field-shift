@@ -149,7 +149,7 @@ def page_config(settings: Settings, conversation: bool) -> dict[str, Any]:
         "version": __version__,
         "conversa": conversation,
         "earthdata": settings.data_mode.value == "replay"
-        or settings.earthdata_token is not None,
+        or settings.has_earthdata_credentials,
         "culturas": {
             slot.value: [{"id": c.id, "nome": c.name} for c in crops_for(slot)]
             for slot in Slot

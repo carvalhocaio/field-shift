@@ -13,8 +13,8 @@ import calendar
 import re
 from datetime import date
 
+from swath.data.earthdata import EarthdataTokenMissingError, with_earthdata_retry
 from swath.data.giovanni import (
-    EarthdataTokenMissingError,
     fetch_timeseries,
     parse_timeseries,
     timeseries_url,
@@ -84,19 +84,19 @@ async def fetch_monthly_rain(
     months = [(y, m) for y in range(start_year, end_year + 1) for m in range(1, 13)]
     urls = {ym: monthly_url(*ym, lon_i, lat_i) for ym in months}
     pending = [u for u in urls.values() if not client.is_recorded(u)]
-    token = settings.earthdata_token
-    if pending and settings.data_mode is DataMode.LIVE and token is None:
-        raise EarthdataTokenMissingError("set EARTHDATA_TOKEN to fetch GPM IMERG")
-
-    headers = {"Authorization": f"Bearer {token.get_secret_value()}"} if token else {}
+    needs_auth = bool(pending) and settings.data_mode is DataMode.LIVE
     gate = _gate(settings.earthdata_workers)
-    async with client.http_client(headers) as http:
 
-        async def one(ym: tuple[int, int]) -> tuple[tuple[int, int], float | None]:
-            async with gate:
-                return ym, parse_rate(await client.get_text(urls[ym], client=http))
+    async def run(headers: dict[str, str]):
+        async with client.http_client(headers) as http:
 
-        results = await asyncio.gather(*(one(ym) for ym in months))
+            async def one(ym: tuple[int, int]) -> tuple[tuple[int, int], float | None]:
+                async with gate:
+                    return ym, parse_rate(await client.get_text(urls[ym], client=http))
+
+            return await asyncio.gather(*(one(ym) for ym in months))
+
+    results = await with_earthdata_retry(client, settings, run, needs_auth=needs_auth)
     return {
         date(y, m, 1): round(month_total_mm(rate, y, m), 1)
         for (y, m), rate in results

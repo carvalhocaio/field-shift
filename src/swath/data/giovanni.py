@@ -10,15 +10,19 @@ import math
 from datetime import date, datetime
 from urllib.parse import urlencode
 
+from swath.data.earthdata import EarthdataTokenMissingError, with_earthdata_retry
 from swath.data.http import JsonClient
 from swath.settings import DataMode, Settings
 
 TIMESERIES = "https://api.giovanni.earthdata.nasa.gov/timeseries"
 HEADER = "Timestamp (UTC),Data"
 
-
-class EarthdataTokenMissingError(RuntimeError):
-    """Live NASA Earthdata requests (IMERG, GLDAS) need EARTHDATA_TOKEN."""
+__all__ = [
+    "EarthdataTokenMissingError",
+    "fetch_timeseries",
+    "parse_timeseries",
+    "timeseries_url",
+]
 
 
 def timeseries_url(
@@ -62,12 +66,11 @@ def parse_timeseries(text: str, unit: str) -> dict[date, float]:
 async def fetch_timeseries(
     client: JsonClient, settings: Settings, url: str, unit: str
 ) -> dict[date, float]:
-    token = settings.earthdata_token
-    if (
-        not client.is_recorded(url)
-        and settings.data_mode is DataMode.LIVE
-        and token is None
-    ):
-        raise EarthdataTokenMissingError("set EARTHDATA_TOKEN to fetch from Giovanni")
-    headers = {"Authorization": f"Bearer {token.get_secret_value()}"} if token else {}
-    return parse_timeseries(await client.get_text(url, headers=headers), unit)
+    needs_auth = not client.is_recorded(url) and settings.data_mode is DataMode.LIVE
+    text = await with_earthdata_retry(
+        client,
+        settings,
+        lambda headers: client.get_text(url, headers=headers),
+        needs_auth=needs_auth,
+    )
+    return parse_timeseries(text, unit)
