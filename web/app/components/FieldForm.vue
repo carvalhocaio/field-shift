@@ -8,11 +8,6 @@ import {
   Trash2,
   XCircle,
 } from "lucide-vue-next";
-import {
-  CollapsibleContent,
-  CollapsibleRoot,
-  CollapsibleTrigger,
-} from "reka-ui";
 import { GOAL_LABELS, STEP_LABELS, formatNumber } from "~/lib/format";
 import { readNdjsonStream } from "~/lib/ndjson";
 import type {
@@ -610,22 +605,22 @@ async function handleSubmit() {
       </div>
     </fieldset>
 
-    <!-- Opcionais (reka-ui Collapsible) -->
-    <CollapsibleRoot
-      v-model:open="advancedOpen"
-      class="rounded-lg border border-border bg-surface"
-    >
-      <CollapsibleTrigger
+    <!-- Opcionais -->
+    <div class="rounded-lg border border-border bg-surface">
+      <button
+        type="button"
         class="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-xs font-semibold text-ink hover:bg-surface-muted/50"
+        :aria-expanded="advancedOpen"
+        @click="advancedOpen = !advancedOpen"
       >
         <span>Preços, análise de solo e laudo de nematoides (opcional)</span>
         <ChevronDown
           class="h-4 w-4 text-muted transition-transform"
           :class="advancedOpen ? 'rotate-180' : ''"
         />
-      </CollapsibleTrigger>
+      </button>
 
-      <CollapsibleContent class="space-y-4 border-t border-border p-3.5 text-xs">
+      <div v-if="advancedOpen" class="space-y-4 border-t border-border p-3.5 text-xs">
         <!-- Preços -->
         <div class="space-y-2">
           <p class="font-semibold text-ink">Preço que você recebe</p>
@@ -786,8 +781,8 @@ async function handleSubmit() {
             />
           </label>
         </div>
-      </CollapsibleContent>
-    </CollapsibleRoot>
+      </div>
+    </div>
 
     <div
       v-if="!config.earthdata"

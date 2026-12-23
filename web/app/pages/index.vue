@@ -14,6 +14,22 @@ const { config, loadConfig } = useSwathConfig();
 
 const activeTab = ref<"form" | "chat">("form");
 const expandedReport = ref(false);
+const panelError = ref<string | null>(null);
+
+onErrorCaptured((err) => {
+  panelError.value = err instanceof Error ? err.message : String(err);
+  return false;
+});
+
+function resetPanelError() {
+  panelError.value = null;
+  report.value = null;
+  try {
+    localStorage.removeItem(REPORT_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 const mapRef = ref<{
   focusPoint: (lat: number, lon: number, zoom?: number, placePin?: boolean) => void;
@@ -236,8 +252,23 @@ function handleBackToForm() {
           role="tabpanel"
           class="min-h-0 flex-1 overflow-y-auto p-4"
         >
+          <div
+            v-if="panelError"
+            role="alert"
+            class="space-y-2 rounded-md border border-danger/40 bg-danger-soft p-3 text-xs text-danger"
+          >
+            <p class="font-semibold">Erro ao renderizar o painel:</p>
+            <p class="font-mono text-[11px]">{{ panelError }}</p>
+            <button
+              type="button"
+              class="rounded border border-border bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:bg-surface-muted"
+              @click="resetPanelError"
+            >
+              Recarregar painel
+            </button>
+          </div>
           <ReportView
-            v-if="report"
+            v-else-if="report"
             :relatorio="report.relatorio"
             :analise="report.analise"
             :expanded="expandedReport"
