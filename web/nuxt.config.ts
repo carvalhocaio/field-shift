@@ -47,6 +47,17 @@ export default defineNuxtConfig({
             "Compara rotações de culturas para o seu talhão usando clima, vegetação, umidade do solo e água subterrânea da NASA, com custos da CONAB e IBGE.",
         },
         { name: "theme-color", content: "#f7f5ef" },
+        {
+          property: "og:title",
+          content: "Swath — Rotação de culturas com dados da NASA",
+        },
+        {
+          property: "og:description",
+          content:
+            "Compara rotações de culturas para o seu talhão usando clima, vegetação, umidade do solo e água subterrânea da NASA, com custos da CONAB e IBGE.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:locale", content: "pt_BR" },
       ],
       link: [
         { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

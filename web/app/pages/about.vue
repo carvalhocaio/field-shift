@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Compass,
   Cpu,
-  Database,
   Droplets,
   Layers,
   Leaf,

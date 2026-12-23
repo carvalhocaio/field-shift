@@ -52,7 +52,7 @@ const catalogRules = [
 
       <div class="flex flex-wrap gap-2.5 pt-2">
         <a
-          href="https://github.com/carvalhocaio/field-shift/issues/new/choose"
+          href="https://github.com/carvalhocaio/swath/issues/new/choose"
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3.5 py-2 text-xs font-medium text-white hover:bg-accent-hover"

@@ -234,3 +234,37 @@ def test_spa_static_dir_serves_routes_and_blocks_traversal(
     assert traversal.status_code == 200
     assert "TOP_SECRET" not in traversal.text
     assert "SWATH_SPA" in traversal.text
+
+
+def test_gzip_compresses_json_but_skips_streaming_and_caches_nuxt_assets(
+    replay_settings, tmp_path
+) -> None:
+    from tests.test_form import FORM
+
+    static = tmp_path / "public"
+    static.mkdir()
+    (static / "index.html").write_text("<html><body>SWATH_SPA</body></html>")
+    (static / "_nuxt").mkdir()
+    (static / "_nuxt" / "app.js").write_text("console.log('swath');" * 80)
+
+    client = TestClient(create_app(settings=replay_settings, static_dir=static))
+
+    refs = client.get("/api/references", headers={"Accept-Encoding": "gzip"})
+    assert refs.status_code == 200
+    assert refs.headers.get("content-encoding") == "gzip"
+
+    stream = client.post(
+        "/api/relatorio?stream=1",
+        json=FORM,
+        headers={"Accept-Encoding": "gzip"},
+    )
+    assert stream.status_code == 200
+    assert "content-encoding" not in stream.headers
+
+    index_res = client.get("/")
+    assert index_res.headers.get("cache-control") == "no-cache"
+
+    asset_res = client.get("/_nuxt/app.js")
+    assert asset_res.headers.get("cache-control") == (
+        "public, max-age=31536000, immutable"
+    )

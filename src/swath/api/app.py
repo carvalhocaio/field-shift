@@ -19,6 +19,8 @@ from fastapi.responses import (
     StreamingResponse,
 )
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.gzip import GZipMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from swath import __version__, references
 from swath.analysis import analyze_field
@@ -43,6 +45,22 @@ MAX_VERTICES = 2_000
 MAX_MESSAGE_CHARS = 200_000
 MAX_HALF_KM = 10
 RATE_WINDOW_SECONDS = 60.0
+_STREAMING_PATHS = frozenset({"/api/relatorio", "/api/conversa"})
+
+
+class _SelectiveGZipMiddleware:
+    """Applies GZip compression except on NDJSON streaming endpoints."""
+
+    def __init__(self, app: ASGIApp, minimum_size: int = 500) -> None:
+        self._app = app
+        self._gzip = GZipMiddleware(app, minimum_size=minimum_size)
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope.get("path") in _STREAMING_PATHS:
+            await self._app(scope, receive, send)
+            return
+        await self._gzip(scope, receive, send)
+
 
 DEMO_FIELD: dict[str, Any] = {
     "nome": "Talhão exemplo — Lucas do Rio Verde (MT)",
@@ -184,6 +202,7 @@ def create_app(
     state_bridge: AgentBridge | None = bridge
 
     app = FastAPI(title="Swath", version=__version__, docs_url=None, redoc_url=None)
+    app.add_middleware(_SelectiveGZipMiddleware, minimum_size=500)
 
     @app.middleware("http")
     async def security_headers(
@@ -198,6 +217,10 @@ def create_app(
         response.headers.setdefault(
             "Permissions-Policy", "geolocation=(), camera=(), microphone=()"
         )
+        if request.url.path.startswith("/_nuxt/") and response.status_code == 200:
+            response.headers.setdefault(
+                "Cache-Control", "public, max-age=31536000, immutable"
+            )
         return response
 
     @app.get("/health")

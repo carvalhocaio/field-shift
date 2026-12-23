@@ -26,7 +26,7 @@ const { config } = useSwathConfig();
         <NuxtLink to="/about" class="hover:text-ink">Sobre</NuxtLink>
         <NuxtLink to="/contributing" class="hover:text-ink">Contribuir</NuxtLink>
         <a
-          href="https://github.com/carvalhocaio/field-shift"
+          href="https://github.com/carvalhocaio/swath"
           target="_blank"
           rel="noopener noreferrer"
           class="hover:text-ink"

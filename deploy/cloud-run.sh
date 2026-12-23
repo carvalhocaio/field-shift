@@ -8,7 +8,7 @@
 #
 # Settings (environment or .env): GOOGLE_CLOUD_PROJECT (else the gcloud
 # project), SWATH_REGION (southamerica-east1), SWATH_SERVICE
-# (field-shift), SWATH_MODEL.
+# (swath), SWATH_MODEL.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -21,7 +21,7 @@ env_value() {  # the value of a key in .env, without printing it to the terminal
 project="${GOOGLE_CLOUD_PROJECT:-$(env_value GOOGLE_CLOUD_PROJECT)}"
 project="${project:-$(gcloud config get-value project 2>/dev/null)}"
 region="${SWATH_REGION:-southamerica-east1}"
-service="${SWATH_SERVICE:-field-shift}"
+service="${SWATH_SERVICE:-swath}"
 model="${SWATH_MODEL:-$(env_value SWATH_MODEL)}"
 account="${service}-run@${project}.iam.gserviceaccount.com"
 builder="${service}-build@${project}.iam.gserviceaccount.com"
@@ -42,14 +42,14 @@ gcloud services enable --project "$project" \
 
 if ! gcloud iam service-accounts describe "$account" --project "$project" >/dev/null 2>&1; then
   gcloud iam service-accounts create "${service}-run" --project "$project" \
-    --display-name "Field Shift no Cloud Run"
+    --display-name "Swath no Cloud Run"
 fi
 
 # Cloud Build's default account has no permissions in new projects: the image
 # is built by an account of its own, with only the builder role.
 if ! gcloud iam service-accounts describe "$builder" --project "$project" >/dev/null 2>&1; then
   gcloud iam service-accounts create "${service}-build" --project "$project" \
-    --display-name "Field Shift: build no Cloud Build"
+    --display-name "Swath: build no Cloud Build"
 fi
 gcloud projects add-iam-policy-binding "$project" \
   --member "serviceAccount:$builder" --role roles/cloudbuild.builds.builder \
