@@ -11,6 +11,14 @@ export interface DemoField {
   excluidas: string[];
 }
 
+export interface ByokProviderMeta {
+  id: string;
+  label: string;
+  default_model: string;
+  models: string[];
+  key_placeholder: string;
+}
+
 export interface AppConfig {
   version: string;
   conversa: boolean;
@@ -21,6 +29,7 @@ export interface AppConfig {
     entressafra: CropOption[];
   };
   demo_field: DemoField;
+  byok_providers?: ByokProviderMeta[];
 }
 
 export interface MunicipalityItem {

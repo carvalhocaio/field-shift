@@ -242,7 +242,7 @@ function handleBackToForm() {
               v-if="!config.conversa"
               class="ml-1 rounded bg-surface-muted px-1 py-0.5 font-mono text-[9px] text-muted"
             >
-              API key
+              BYOK
             </span>
           </button>
         </div>

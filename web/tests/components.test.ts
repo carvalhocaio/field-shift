@@ -1,8 +1,9 @@
 import { mount } from "@vue/test-utils";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import ChatPanel from "../app/components/ChatPanel.vue";
 import MarkdownContent from "../app/components/MarkdownContent.vue";
 import ReportView from "../app/components/ReportView.vue";
-import type { AnalysisPayload } from "../app/types/swath";
+import type { AnalysisPayload, AppConfig } from "../app/types/swath";
 
 const SAMPLE_ANALYSIS: AnalysisPayload = {
   perfil: {
@@ -141,5 +142,59 @@ describe("ReportView", () => {
     expect(
       wrapper.find('[data-testid="markdown-report-container"]').classes()
     ).not.toContain("hidden");
+  });
+});
+
+describe("ChatPanel BYOK", () => {
+  const BASE_CONFIG: AppConfig = {
+    version: "0.2.0",
+    conversa: false,
+    earthdata: true,
+    culturas: { verao: [], safrinha: [], entressafra: [] },
+    demo_field: {
+      nome: "Demo",
+      contorno: [],
+      rotacao: { verao: "soja", safrinha: null, entressafra: null },
+      prioridades: {},
+      excluidas: [],
+    },
+    byok_providers: [
+      {
+        id: "openai",
+        label: "OpenAI",
+        default_model: "gpt-4o-mini",
+        models: ["gpt-4o-mini"],
+        key_placeholder: "sk-...",
+      },
+    ],
+  };
+
+  it("validates BYOK connection and unlocks chat input", async () => {
+    sessionStorage.clear();
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ ok: true, latency_ms: 120 }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const wrapper = mount(ChatPanel, {
+      props: { config: BASE_CONFIG, outlineMessage: null },
+    });
+
+    expect(wrapper.find('[data-testid="byok-setup"]').exists()).toBe(true);
+    await wrapper.find('[data-testid="byok-api-key"]').setValue("sk-demo-key");
+    await wrapper.find("form").trigger("submit.prevent");
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/conversa/testar",
+      expect.objectContaining({ method: "POST" })
+    );
+    expect(wrapper.find('[data-testid="chat-panel"]').exists()).toBe(true);
+    expect(wrapper.text()).toContain("OpenAI · gpt-4o-mini");
+
+    await wrapper.find('[data-testid="byok-disconnect-btn"]').trigger("click");
+    expect(wrapper.find('[data-testid="byok-setup"]').exists()).toBe(true);
+    vi.unstubAllGlobals();
   });
 });

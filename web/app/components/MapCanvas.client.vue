@@ -194,6 +194,15 @@ onMounted(() => {
     removalMode: true,
   });
 
+  // Leaflet-Geoman renders <a role="button" href="#"> without aria-label.
+  const buttons = containerEl.value.querySelectorAll<HTMLAnchorElement>(
+    ".leaflet-buttons-control-button"
+  );
+  buttons.forEach((btn, idx) => {
+    const label = btn.getAttribute("title")?.trim() || `Ferramenta do mapa ${idx + 1}`;
+    btn.setAttribute("aria-label", label);
+  });
+
   map.on("pm:create", (event: { layer: L.Layer }) => {
     const polygon = event.layer as L.Polygon;
     if (fieldLayer && map) {

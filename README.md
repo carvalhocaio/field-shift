@@ -561,7 +561,8 @@ make web
 
 Uma instância pública gratuita roda em **[swath-agro.fly.dev](https://swath-agro.fly.dev)** na região `iad` (Ashburn, EUA), usando o [`fly.toml`](fly.toml) e o [`Dockerfile`](Dockerfile) multi-stage (sem Node.js em runtime):
 
-- **Modo Formulário aberto:** não há `GOOGLE_API_KEY` configurada nessa instância, então a aba "Conversa" fica desativada e toda a análise roda de forma 100% determinística, sem custo de LLM.
+- **Modo Formulário aberto:** não há `GOOGLE_API_KEY` configurada nessa instância, então toda a análise padrão roda de forma 100% determinística, sem custo de LLM.
+- **Modo Conversa via BYOK:** na aba **Conversa**, você pode conectar sua própria chave (**Google Gemini**, **OpenAI**, **Anthropic**, **OpenRouter** ou **Groq**), testar a conexão e conversar com o agente. A chave fica apenas no `sessionStorage` do seu navegador e não é salva no servidor.
 - **Escala a zero:** a máquina desliga quando fica ociosa e religa automaticamente no próximo acesso (o primeiro carregamento após hibernação pode levar alguns segundos).
 - **Proteção contra abuso:** `SWATH_RATE_LIMIT_PER_MIN=20` por IP nos endpoints de análise.
 

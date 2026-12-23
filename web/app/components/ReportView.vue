@@ -115,9 +115,10 @@ function printReport() {
   <div class="space-y-4" data-testid="report-view">
     <!-- Toolbar -->
     <div
-      class="no-print flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-surface p-2.5"
+      class="no-print flex flex-col gap-2 rounded-lg border border-border bg-surface p-2.5"
+      :class="expanded ? 'lg:flex-row lg:items-center lg:justify-between' : ''"
     >
-      <div class="flex flex-wrap items-center gap-1.5">
+      <div class="flex items-center justify-between gap-2">
         <button
           type="button"
           class="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
@@ -138,27 +139,33 @@ function printReport() {
         </button>
       </div>
 
-      <div class="flex flex-wrap items-center gap-1.5">
+      <div
+        class="flex items-center justify-between gap-2 border-t border-border/60 pt-2"
+        :class="expanded ? 'lg:border-t-0 lg:pt-0' : ''"
+      >
+        <div class="flex items-center gap-1.5">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
+            @click="downloadMd"
+          >
+            <Download class="h-3.5 w-3.5" />
+            .md
+          </button>
+          <button
+            v-if="analise"
+            type="button"
+            class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
+            @click="downloadJson"
+          >
+            <Download class="h-3.5 w-3.5" />
+            .json
+          </button>
+        </div>
+
         <button
           type="button"
-          class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
-          @click="downloadMd"
-        >
-          <Download class="h-3.5 w-3.5" />
-          .md
-        </button>
-        <button
-          v-if="analise"
-          type="button"
-          class="inline-flex items-center gap-1 rounded-md border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-surface-muted"
-          @click="downloadJson"
-        >
-          <Download class="h-3.5 w-3.5" />
-          .json
-        </button>
-        <button
-          type="button"
-          class="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"
+          class="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-xs font-medium text-white hover:bg-accent-hover"
           @click="printReport"
         >
           <Printer class="h-3.5 w-3.5" />

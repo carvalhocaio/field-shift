@@ -19,10 +19,18 @@ from fastapi.responses import (
     StreamingResponse,
 )
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from swath import __version__, references
+from swath.agents.providers import (
+    ByokConfig,
+    ProviderCallError,
+    build_llm,
+    public_providers_metadata,
+    test_llm_connection,
+)
 from swath.analysis import analyze_field
 from swath.domain.crops import Slot, crops_for, load_catalog
 from swath.domain.field import (
@@ -147,6 +155,7 @@ def page_config(settings: Settings, conversation: bool) -> dict[str, Any]:
             for slot in Slot
         },
         "demo_field": DEMO_FIELD,
+        "byok_providers": public_providers_metadata(),
     }
 
 
@@ -361,6 +370,30 @@ def create_app(
             headers={"Cache-Control": "no-store"},
         )
 
+    @app.post("/api/conversa/testar", response_model=None)
+    async def api_conversa_testar(request: Request) -> JSONResponse:
+        if not limiter.allow(_client_ip(request)):
+            return JSONResponse(
+                {"error": "muitos pedidos em sequência; aguarde um minuto"},
+                status_code=429,
+            )
+
+        body, err = await _read_json_body(request, "o pedido não é JSON")
+        if err is not None:
+            return err
+
+        try:
+            cfg = ByokConfig.model_validate(body)
+        except ValidationError as error:
+            first = error.errors()[0]["msg"] if error.errors() else "dados inválidos"
+            return JSONResponse({"error": first}, status_code=400)
+
+        try:
+            result = await test_llm_connection(cfg)
+            return JSONResponse(result)
+        except ProviderCallError as error:
+            return JSONResponse({"error": str(error)}, status_code=error.status_code)
+
     @app.post("/api/conversa", response_model=None)
     async def api_conversa(request: Request) -> Response:
         nonlocal state_bridge
@@ -376,17 +409,34 @@ def create_app(
 
         message = body.get("mensagem") if isinstance(body, dict) else None
         session_id = body.get("sessao") if isinstance(body, dict) else None
+        llm_payload = body.get("llm") if isinstance(body, dict) else None
         if not isinstance(message, str) or not message.strip():
             return JSONResponse({"error": "mensagem vazia"}, status_code=400)
         if len(message) > MAX_MESSAGE_CHARS:
             return JSONResponse({"error": "mensagem longa demais"}, status_code=400)
         if session_id is not None and not isinstance(session_id, str):
             return JSONResponse({"error": "sessão inválida"}, status_code=400)
-        if state_bridge is None and not conversation_available():
+
+        custom_llm = None
+        custom_secret: str | None = None
+        if llm_payload is not None:
+            try:
+                cfg = ByokConfig.model_validate(llm_payload)
+            except ValidationError as error:
+                first = (
+                    error.errors()[0]["msg"]
+                    if error.errors()
+                    else "configuração inválida"
+                )
+                return JSONResponse({"error": first}, status_code=400)
+            custom_llm = build_llm(cfg)
+            custom_secret = cfg.api_key.get_secret_value()
+        elif state_bridge is None and not conversation_available():
             return JSONResponse(
                 {
-                    "error": "a conversa precisa de uma chave do Gemini no servidor "
-                    "(GOOGLE_API_KEY); o formulário funciona sem ela"
+                    "error": "a conversa precisa de uma chave configurada "
+                    "(BYOK ou GOOGLE_API_KEY no servidor); "
+                    "o formulário funciona sem ela"
                 },
                 status_code=503,
             )
@@ -401,7 +451,12 @@ def create_app(
 
             def produce() -> None:
                 try:
-                    for event in active_bridge.turn(cleaned_message, cleaned_session):
+                    for event in active_bridge.turn(
+                        cleaned_message,
+                        cleaned_session,
+                        llm=custom_llm,
+                        secret=custom_secret,
+                    ):
                         if isinstance(event, Step):
                             line: dict[str, Any] = {"etapa": event.name}
                         elif isinstance(event, Reply):

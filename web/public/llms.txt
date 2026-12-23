@@ -1,0 +1,18 @@
+# Swath
+
+> Comparação agronômica determinística de rotações de culturas no Brasil usando dados climáticos e de satélite da NASA (POWER, GPM IMERG, SMAP L4, GLDAS/GRACE-FO, MODIS MOD13Q1, HLS 30 m) e economia agrícola (CONAB e IBGE PAM).
+
+## Páginas e rotas principais
+- [Análise e Mapa](https://swath-agro.fly.dev/): desenho do talhão em mapa orbital, busca offline de 3.226 municípios, formulário determinístico sem chave de IA e aba de conversa BYOK (Gemini, OpenAI, Anthropic, OpenRouter, Groq).
+- [Referências Científicas](https://swath-agro.fly.dev/references): regras de pontuação, constantes e 143/143 (100%) parâmetros agronômicos com fonte aberta citada página a página.
+- [Sobre o Projeto](https://swath-agro.fly.dev/about): arquitetura ("o LLM não calcula"), critérios avaliados e limitações.
+- [Como Contribuir](https://swath-agro.fly.dev/contributing): guia de contribuição científica e de código.
+
+## Endpoints JSON públicos
+- `GET /api/config`: versão, disponibilidade do chat no servidor, status Earthdata e provedores BYOK suportados.
+- `GET /api/municipios?q=<nome>`: busca offline entre 3.226 municípios brasileiros.
+- `GET /api/references`: catálogo completo, fontes, divergências e bibliografia em JSON.
+- `GET /health` e `GET /ready`: liveness e readiness.
+
+## Código-fonte
+- [Repositório GitHub](https://github.com/carvalhocaio/swath)

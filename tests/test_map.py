@@ -268,3 +268,78 @@ def test_gzip_compresses_json_but_skips_streaming_and_caches_nuxt_assets(
     assert asset_res.headers.get("cache-control") == (
         "public, max-age=31536000, immutable"
     )
+
+
+def test_byok_test_endpoint_and_conversation_without_server_key(
+    replay_settings, monkeypatch
+) -> None:
+    from google.adk.sessions import InMemorySessionService
+
+    from swath.api import app as api_app
+    from swath.map.conversation import AgentBridge
+    from tests.scripted import ScriptedLlm
+    from tests.workflow.test_workflow import PROFILE, READY
+
+    for name in ("GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.delenv("GOOGLE_GENAI_USE_ENTERPRISE", raising=False)
+    monkeypatch.setenv("SWATH_DATA_MODE", "replay")
+
+    async def fake_test(cfg):
+        return {
+            "ok": True,
+            "provider": cfg.provider,
+            "model": cfg.model,
+            "latency_ms": 42,
+        }
+
+    monkeypatch.setattr(api_app, "test_llm_connection", fake_test)
+
+    def fake_build_llm(cfg):
+        return ScriptedLlm(
+            model=cfg.model,
+            replies=[READY, json.dumps(PROFILE), "rascunho", "ok"],
+        )
+
+    monkeypatch.setattr(api_app, "build_llm", fake_build_llm)
+
+    # Pre-seed an AgentBridge with InMemorySessionService so no disk SQLite is touched.
+    bridge = AgentBridge(InMemorySessionService())
+    client = TestClient(create_app(settings=replay_settings, bridge=bridge))
+
+    cfg = client.get("/api/config").json()
+    assert {p["id"] for p in cfg["byok_providers"]} == {
+        "gemini",
+        "openai",
+        "anthropic",
+        "openrouter",
+        "groq",
+    }
+
+    bad_test = client.post(
+        "/api/conversa/testar",
+        json={"provider": "unknown", "model": "x", "api_key": "k"},
+    )
+    assert bad_test.status_code == 400
+
+    ok_test = client.post(
+        "/api/conversa/testar",
+        json={"provider": "openai", "model": "gpt-4o-mini", "api_key": "sk-test"},
+    )
+    assert ok_test.status_code == 200
+    assert ok_test.json()["ok"] is True
+
+    conversa = client.post(
+        "/api/conversa",
+        json={
+            "mensagem": "Planto soja e milho em Lucas do Rio Verde.",
+            "llm": {
+                "provider": "openai",
+                "model": "gpt-4o-mini",
+                "api_key": "sk-test",
+            },
+        },
+    )
+    assert conversa.status_code == 200
+    events = [json.loads(line) for line in conversa.text.splitlines()]
+    assert events[-1]["resposta"] == "ok"

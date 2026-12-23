@@ -57,6 +57,36 @@ test.describe("Swath E2E", () => {
       "Lucas do Rio Verde"
     );
 
+    // Leaflet-Geoman toolbar buttons must carry accessible labels
+    const geomanCount = await page.locator(".leaflet-buttons-control-button").count();
+    expect(geomanCount).toBeGreaterThan(0);
+    const firstAria = await page
+      .locator(".leaflet-buttons-control-button")
+      .first()
+      .getAttribute("aria-label");
+    expect(firstAria).toBeTruthy();
+
+    // Conversa tab offers BYOK setup and unlocks chat after test succeeds
+    await page.route("**/api/conversa/testar", async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          ok: true,
+          provider: "openai",
+          model: "gpt-4o-mini",
+          latency_ms: 85,
+        }),
+      });
+    });
+    await page.getByTestId("tab-chat").click();
+    await expect(page.getByTestId("byok-setup")).toBeVisible();
+    await page.getByTestId("byok-provider").selectOption("openai");
+    await page.getByTestId("byok-api-key").fill("sk-e2e-test");
+    await page.getByTestId("byok-test-btn").click();
+    await expect(page.getByTestId("chat-panel")).toBeVisible();
+    await expect(page.getByTestId("chat-input")).toBeVisible();
+
     expect(errors).toEqual([]);
   });
 

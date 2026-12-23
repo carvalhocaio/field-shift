@@ -22,8 +22,7 @@ rebuilt outside the competition as a deterministic FastAPI + Nuxt 4 web applicat
 ## What it does
 
 The farmer says where the field is (draws its outline on a map or searches among 3,226 Brazilian municipalities), what is planted today and what matters most,
-either in a **form** that needs no key at all or in a **conversation** in plain language, with your own Gemini
-key. Swath fetches 20 years of climate and 3 years of vegetation data for that
+either in a **form** that needs no key at all or in a **conversation** in plain language, using a server Gemini key or your own **BYOK** key (Google Gemini, OpenAI, Anthropic, OpenRouter or Groq, tested in the browser and stored only in `sessionStorage`). Swath fetches 20 years of climate and 3 years of vegetation data for that
 place, scores every feasible rotation of the Brazilian Cerrado calendar and writes a report comparing the
 **current rotation with three alternatives**. For each one, the report says why it was suggested, what evidence
 supports it, what it gains and loses against the current rotation, and what still has to be checked in the
