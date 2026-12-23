@@ -206,3 +206,31 @@ def test_the_page_has_the_form_and_the_conversation(replay_settings) -> None:
 
     for needed in ('id="farm"', 'id="tab-chat"', "/api/relatorio", "/api/config"):
         assert needed in page
+
+
+def test_spa_static_dir_serves_routes_and_blocks_traversal(
+    replay_settings, tmp_path
+) -> None:
+    static = tmp_path / "public"
+    static.mkdir()
+    (static / "index.html").write_text("<html><body>SWATH_SPA</body></html>")
+    (static / "_nuxt").mkdir()
+    (static / "_nuxt" / "app.js").write_text("console.log('swath');")
+    secret = tmp_path / "secret.txt"
+    secret.write_text("TOP_SECRET")
+
+    client = TestClient(create_app(settings=replay_settings, static_dir=static))
+
+    for route in ("/", "/references", "/about", "/contributing"):
+        res = client.get(route)
+        assert res.status_code == 200
+        assert "SWATH_SPA" in res.text
+
+    asset = client.get("/_nuxt/app.js")
+    assert asset.status_code == 200
+    assert "console.log('swath')" in asset.text
+
+    traversal = client.get("/../secret.txt")
+    assert traversal.status_code == 200
+    assert "TOP_SECRET" not in traversal.text
+    assert "SWATH_SPA" in traversal.text

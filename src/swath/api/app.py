@@ -236,6 +236,9 @@ def create_app(
             candidate = resolved_static / "references" / "index.html"
             if candidate.is_file():
                 return FileResponse(candidate, media_type="text/html; charset=utf-8")
+            spa_index = resolved_static / "index.html"
+            if spa_index.is_file():
+                return FileResponse(spa_index, media_type="text/html; charset=utf-8")
         return HTMLResponse(references.page())
 
     @app.post("/api/talhao")
@@ -412,7 +415,7 @@ def create_app(
         def static_fallback(full_path: str) -> Response:
             candidate = (resolved_static / full_path).resolve()
             root = resolved_static.resolve()
-            if str(candidate).startswith(str(root)):
+            if candidate.is_relative_to(root):
                 if candidate.is_file():
                     return FileResponse(candidate)
                 nested = candidate / "index.html"

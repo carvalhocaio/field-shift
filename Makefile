@@ -1,4 +1,4 @@
-.PHONY: mapa deploy nuvem retomar sessoes help sync test lint typecheck format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes economia fronteira clean
+.PHONY: mapa deploy nuvem retomar sessoes help sync test lint typecheck format check web demo chat eval eval-report eval-conversa eval-variacao catalogo-fontes economia fronteira clean web-install web-dev web-build web-test web-e2e
 
 help: ## Lists all available Makefile commands
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -69,6 +69,21 @@ economia: ## Rebuilds domain/economics.yaml and municipal_prices.yaml from CONAB
 
 fronteira: ## Rebuilds Brazil's border and states' outlines (domain/brazil_*.json) from IBGE
 	uv run python -m swath.data.brazil_build
+
+web-install: ## Installs Nuxt frontend dependencies
+	pnpm --dir web install
+
+web-dev: ## Starts Nuxt dev server on :3000 proxying /api to :8765
+	pnpm --dir web dev
+
+web-build: ## Generates static Nuxt SPA in web/.output/public
+	pnpm --dir web generate
+
+web-test: ## Runs Nuxt typecheck and Vitest unit tests
+	pnpm --dir web check-types && pnpm --dir web test
+
+web-e2e: ## Runs Playwright E2E tests against FastAPI serving web/.output/public
+	pnpm --dir web test:e2e
 
 clean: ## Cleans caches
 	rm -rf .ruff_cache .pytest_cache .mypy_cache

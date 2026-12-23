@@ -37,3 +37,11 @@ htmlcov/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Frontend (Nuxt / Playwright)
+web/node_modules/
+web/.nuxt/
+web/.output/
+web/playwright-report/
+web/test-results/
+web/coverage/

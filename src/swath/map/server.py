@@ -19,7 +19,7 @@ from swath.api.app import (
     page_config,
 )
 from swath.map.conversation import AgentBridge
-from swath.settings import REPO_ROOT
+from swath.settings import REPO_ROOT, get_settings
 
 HOST = "127.0.0.1"
 PORT = 8765
@@ -34,11 +34,19 @@ __all__ = [
 ]
 
 
+def _default_static_dir():
+    settings = get_settings()
+    if settings.static_dir is not None:
+        return settings.static_dir
+    candidate = REPO_ROOT / "web" / ".output" / "public"
+    return candidate if (candidate / "index.html").is_file() else None
+
+
 def serve(port: int = PORT, open_browser: bool = True, host: str = HOST) -> None:
     """Starts the FastAPI server via Uvicorn."""
     load_dotenv(REPO_ROOT / ".env")
     bridge = AgentBridge() if conversation_available() else None
-    app = create_app(bridge=bridge)
+    app = create_app(bridge=bridge, static_dir=_default_static_dir())
     url = f"http://{host}:{port}/"
     print(
         f"Mapa do talhão e conversa com o agente em {url} (Ctrl-C para sair)",
