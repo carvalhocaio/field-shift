@@ -2,12 +2,12 @@ from datetime import date
 
 import pytest
 
-from field_shift.data.http import JsonClient
-from field_shift.data.modis import fetch_ndvi
-from field_shift.data.power import fetch_daily_weather
-from field_shift.domain.climate import ClimateSummary, summarize_climate
-from field_shift.domain.vegetation import VegetationSummary, summarize_vegetation
-from field_shift.settings import DataMode, Settings
+from swath.data.http import JsonClient
+from swath.data.modis import fetch_ndvi
+from swath.data.power import fetch_daily_weather
+from swath.domain.climate import ClimateSummary, summarize_climate
+from swath.domain.vegetation import VegetationSummary, summarize_vegetation
+from swath.settings import DataMode, Settings
 
 DEMO_LAT, DEMO_LON = -12.8, -56.2
 """A soy / second-crop corn field near Lucas do Rio Verde (MT), recorded in fixtures."""
@@ -15,7 +15,7 @@ DEMO_LAT, DEMO_LON = -12.8, -56.2
 
 @pytest.fixture
 def replay_settings() -> Settings:
-    return Settings(FIELD_SHIFT_DATA_MODE=DataMode.REPLAY, FIELD_SHIFT_MODEL="unused")
+    return Settings(SWATH_DATA_MODE=DataMode.REPLAY, SWATH_MODEL="unused")
 
 
 @pytest.fixture

@@ -1,5 +1,5 @@
-from field_shift.domain.catalog_sources import DOC, coverage, report
-from field_shift.domain.crops import SOURCED_FIELDS, load_catalog, load_sources
+from swath.domain.catalog_sources import DOC, coverage, report
+from swath.domain.crops import SOURCED_FIELDS, load_catalog, load_sources
 
 
 def test_every_ref_points_to_a_registered_source_and_a_scored_field():
@@ -47,7 +47,7 @@ def test_a_ref_has_either_a_pdf_page_or_a_web_page():
     import pytest
     from pydantic import ValidationError
 
-    from field_shift.domain.crops import Ref
+    from swath.domain.crops import Ref
 
     base = {"source": "s", "stance": "apoia", "note": "n"}
     assert Ref(**base, page=3).where == "p. 3 do PDF"

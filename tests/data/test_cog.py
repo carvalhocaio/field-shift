@@ -5,7 +5,7 @@ from itertools import pairwise
 
 import httpx
 
-from field_shift.data.cog import read_header, read_window
+from swath.data.cog import read_header, read_window
 
 TILE = 4
 WIDTH = HEIGHT = 8

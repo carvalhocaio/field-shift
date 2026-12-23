@@ -1,13 +1,12 @@
 import json
-import threading
-import urllib.error
-import urllib.request
-from http.server import ThreadingHTTPServer
 
 import pytest
+from fastapi.testclient import TestClient
 
-from field_shift.map.server import Handler, describe_boundary
-from field_shift.profile import FieldProfile
+from swath import __version__
+from swath.api.app import create_app
+from swath.map.server import describe_boundary
+from swath.profile import FieldProfile
 
 # The square of tests/domain/test_field.py, as GeoJSON [lon, lat].
 RING = [
@@ -62,117 +61,148 @@ def test_the_whole_farm_is_flagged() -> None:
     assert "10 km" in describe_boundary(farm)["warnings"][0]
 
 
-@pytest.fixture
-def server():
-    httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    thread = threading.Thread(target=httpd.serve_forever, daemon=True)
-    thread.start()
-    yield f"http://127.0.0.1:{httpd.server_address[1]}"
-    httpd.shutdown()
-    httpd.server_close()
+def test_health_ready_and_security_headers(replay_settings) -> None:
+    client = TestClient(create_app(settings=replay_settings))
+
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.json() == {"ok": True, "version": __version__}
+    assert health.headers["x-content-type-options"] == "nosniff"
+    assert health.headers["x-frame-options"] == "DENY"
+    assert "referrer-policy" in health.headers
+
+    ready = client.get("/ready")
+    assert ready.status_code == 200
+    payload = ready.json()
+    assert payload["ok"] is True
+    assert payload["catalog_crops"] >= 13
+    assert payload["municipalities"] > 100
 
 
-def _post(url: str, body: bytes) -> tuple[int, dict]:
-    request = urllib.request.Request(url, data=body, method="POST")
-    try:
-        with urllib.request.urlopen(request) as response:
-            return response.status, json.loads(response.read())
-    except urllib.error.HTTPError as error:
-        return error.code, json.loads(error.read())
+def test_the_server_serves_the_page_and_measures_the_field(replay_settings) -> None:
+    client = TestClient(create_app(settings=replay_settings))
 
+    page_res = client.get("/")
+    assert page_res.status_code == 200
+    assert "leaflet-geoman" in page_res.text and 'integrity="sha256-' in page_res.text
+    assert 'href="/references"' in page_res.text
 
-def test_the_server_serves_the_page_and_measures_the_field(server: str) -> None:
-    with urllib.request.urlopen(server) as response:
-        page = response.read().decode()
-    assert "leaflet-geoman" in page and 'integrity="sha256-' in page
-    assert 'href="/references"' in page
-    with urllib.request.urlopen(f"{server}/references#catalogo") as response:
-        assert response.headers["Content-Type"].startswith("text/html")
-        assert "Catálogo de culturas" in response.read().decode()
+    refs_html = client.get("/references")
+    assert refs_html.status_code == 200
+    assert refs_html.headers["content-type"].startswith("text/html")
+    assert "Catálogo de culturas" in refs_html.text
 
-    status, field = _post(
-        f"{server}/api/talhao",
-        json.dumps({"type": "Polygon", "coordinates": [RING]}).encode(),
+    refs_json = client.get("/api/references")
+    assert refs_json.status_code == 200
+    refs_data = refs_json.json()
+    assert refs_data["coverage"]["total"] >= 140
+    assert len(refs_data["crops"]) >= 13
+    assert len(refs_data["products"]) == 6
+
+    muni = client.get("/api/municipios?q=Lucas")
+    assert muni.status_code == 200
+    items = muni.json()["items"]
+    assert any(
+        item["nome"] == "Lucas do Rio Verde" and item["uf"] == "MT" for item in items
     )
-    assert (status, field["pixels"]) == (200, 39)
 
-    assert _post(f"{server}/api/talhao", b"nao json") == (
+    talhao = client.post("/api/talhao", json={"type": "Polygon", "coordinates": [RING]})
+    assert (talhao.status_code, talhao.json()["pixels"]) == (200, 39)
+
+    bad_json = client.post("/api/talhao", content=b"nao json")
+    assert (bad_json.status_code, bad_json.json()) == (
         400,
         {"error": "o contorno não é GeoJSON"},
     )
-    assert _post(f"{server}/api/talhao", b'{"coordinates": [[[1, 2]]]}')[0] == 400
+    bad_ring = client.post("/api/talhao", json={"coordinates": [[[1, 2]]]})
+    assert bad_ring.status_code == 400
 
 
-def test_the_conversation_streams_the_steps_and_the_reply(
-    server: str, replay_settings
-) -> None:
+def test_the_conversation_streams_the_steps_and_the_reply(replay_settings) -> None:
     from google.adk.sessions import InMemorySessionService
 
-    from field_shift.agents.workflow import build_workflow
-    from field_shift.map.conversation import AgentBridge
+    from swath.agents.workflow import build_workflow
+    from swath.map.conversation import AgentBridge
     from tests.workflow.test_workflow import PROFILE, READY, _models
 
     workflow = build_workflow(replay_settings, _models([READY], [PROFILE]))
-    Handler.bridge = AgentBridge(InMemorySessionService(), workflow)
-    try:
-        body = json.dumps({"mensagem": "Planto soja e milho..."}).encode()
-        request = urllib.request.Request(f"{server}/api/conversa", data=body)
-        with urllib.request.urlopen(request) as response:
-            lines = [json.loads(line) for line in response.read().splitlines()]
-    finally:
-        Handler.bridge = None
+    bridge = AgentBridge(InMemorySessionService(), workflow)
+    client = TestClient(create_app(settings=replay_settings, bridge=bridge))
+
+    response = client.post("/api/conversa", json={"mensagem": "Planto soja e milho..."})
+    assert response.status_code == 200
+    lines = [json.loads(line) for line in response.text.splitlines()]
 
     steps = [line["etapa"] for line in lines if "etapa" in line]
     assert "climate" in steps and "reviewer" in steps
     assert lines[-1]["resposta"] == "relatório 1" and lines[-1]["sessao"]
-    assert _post(f"{server}/api/conversa", b'{"mensagem": " "}')[0] == 400
+
+    empty = client.post("/api/conversa", json={"mensagem": " "})
+    assert empty.status_code == 400
 
 
-def test_the_form_gets_the_analysis_with_no_model(server: str, replay_settings) -> None:
+def test_the_form_gets_the_analysis_with_no_model_and_streams(replay_settings) -> None:
     from tests.test_form import FORM
 
-    Handler.settings = replay_settings
-    try:
-        status, body = _post(f"{server}/api/relatorio", json.dumps(FORM).encode())
-        bad, error = _post(
-            f"{server}/api/relatorio",
-            json.dumps(FORM | {"rotacao": {"verao": "trigo"}}).encode(),
-        )
-    finally:
-        Handler.settings = None
+    client = TestClient(create_app(settings=replay_settings))
 
-    assert status == 200
+    res = client.post("/api/relatorio", json=FORM)
+    bad = client.post("/api/relatorio", json=FORM | {"rotacao": {"verao": "trigo"}})
+
+    assert res.status_code == 200
+    body = res.json()
     analysis = body["analise"]
     assert analysis["perfil"]["field_name"] == "Talhão 7"
     assert len(analysis["comparacao"]["alternatives"]) == 3
-    assert bad == 400 and "trigo" in error["error"]
+    assert bad.status_code == 400 and "trigo" in bad.json()["error"]
     assert body["relatorio"].startswith("# Relatório de rotação de culturas")
+
+    streamed = client.post("/api/relatorio?stream=1", json=FORM)
+    assert streamed.status_code == 200
+    events = [json.loads(line) for line in streamed.text.splitlines()]
+    steps = [e["etapa"] for e in events if "etapa" in e]
+    assert {"climate", "vegetation", "soil", "rotations"} <= set(steps)
+    assert events[-1]["analise"]["perfil"]["field_name"] == "Talhão 7"
+
+
+def test_rate_limit_blocks_excessive_requests(replay_settings) -> None:
+    from tests.test_form import FORM
+
+    limited = replay_settings.model_copy(update={"rate_limit_per_min": 2})
+    client = TestClient(create_app(settings=limited))
+
+    assert client.post("/api/relatorio", json=FORM).status_code == 200
+    assert client.post("/api/relatorio", json=FORM).status_code == 200
+    blocked = client.post("/api/relatorio", json=FORM)
+    assert blocked.status_code == 429
+    assert "aguarde" in blocked.json()["error"]
 
 
 def test_without_a_gemini_key_only_the_form_is_offered(
-    server: str, replay_settings, monkeypatch
+    replay_settings, monkeypatch
 ) -> None:
     for name in ("GOOGLE_API_KEY", "GOOGLE_GENAI_USE_VERTEXAI"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.delenv("GOOGLE_GENAI_USE_ENTERPRISE", raising=False)
-    Handler.settings = replay_settings
-    try:
-        with urllib.request.urlopen(f"{server}/api/config") as response:
-            config = json.loads(response.read())
-        chat = _post(f"{server}/api/conversa", b'{"mensagem": "Planto soja"}')
-    finally:
-        Handler.settings = None
 
+    client = TestClient(create_app(settings=replay_settings))
+    config_res = client.get("/api/config")
+    chat_res = client.post("/api/conversa", json={"mensagem": "Planto soja"})
+
+    config = config_res.json()
+    assert config["version"] == __version__
     assert config["conversa"] is False
     assert config["earthdata"] is True  # replay needs no token
     assert {"id": "soja", "nome": "Soja"} in config["culturas"]["verao"]
     assert {c["id"] for c in config["culturas"]["entressafra"]} == {"braquiaria"}
-    assert chat[0] == 503 and "formulário funciona sem ela" in chat[1]["error"]
+    assert config["demo_field"]["rotacao"]["verao"] == "soja"
+    assert chat_res.status_code == 503
+    assert "formulário funciona sem ela" in chat_res.json()["error"]
 
 
-def test_the_page_has_the_form_and_the_conversation(server: str) -> None:
-    with urllib.request.urlopen(server) as response:
-        page = response.read().decode()
+def test_the_page_has_the_form_and_the_conversation(replay_settings) -> None:
+    client = TestClient(create_app(settings=replay_settings))
+    page = client.get("/").text
 
     for needed in ('id="farm"', 'id="tab-chat"', "/api/relatorio", "/api/config"):
         assert needed in page

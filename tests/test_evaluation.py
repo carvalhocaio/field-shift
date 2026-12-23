@@ -10,7 +10,7 @@ from google.adk.evaluation.eval_case import (
 from google.adk.evaluation.eval_metrics import EvalMetric, EvalStatus
 from google.genai import types
 
-from field_shift.evaluation import check_profile, profile_extraction_score
+from swath.evaluation import check_profile, profile_extraction_score
 
 PROFILE = {
     "latitude": -12.8,
@@ -109,14 +109,14 @@ def test_messages_name_what_the_intake_got_wrong() -> None:
 
 
 def test_a_case_that_expects_a_question_fails_when_the_intake_goes_ahead() -> None:
-    from field_shift.evaluation import check_turn
+    from swath.evaluation import check_turn
 
     assert check_turn("perguntar", None, {"status": "perguntar"}) == []
     assert check_turn("pronto", PROFILE, {"status": "perguntar"})
 
 
 def test_crops_outside_the_catalog_and_the_reply_are_checked() -> None:
-    from field_shift.evaluation import check_turn
+    from swath.evaluation import check_turn
 
     wheat = PROFILE | {"unknown_crops": ["Trigo de sequeiro"]}
 
@@ -129,7 +129,7 @@ def test_crops_outside_the_catalog_and_the_reply_are_checked() -> None:
 
 
 def test_lab_reports_are_checked() -> None:
-    from field_shift.evaluation import check_profile
+    from swath.evaluation import check_profile
 
     lab = PROFILE | {
         "nematodes": [{"species": "heterodera_glycines"}],

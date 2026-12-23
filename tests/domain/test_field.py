@@ -1,6 +1,6 @@
 import pytest
 
-from field_shift.domain.field import (
+from swath.domain.field import (
     area_ha,
     centroid,
     contains,
@@ -8,7 +8,7 @@ from field_shift.domain.field import (
     latlon_to_utm,
     sinusoidal_to_latlon,
 )
-from field_shift.profile import FieldProfile
+from swath.profile import FieldProfile
 
 # ~1.55 x 1.52 km around the demo point
 SQUARE = [
@@ -91,9 +91,9 @@ def test_the_closing_vertex_of_a_geojson_ring_is_dropped() -> None:
 def test_the_offline_pixel_grid_is_the_one_the_modis_service_returns() -> None:
     import json
 
-    from field_shift.data.modis import pixel_centers
-    from field_shift.domain.field import modis_pixels_inside
-    from field_shift.settings import REPO_ROOT
+    from swath.data.modis import pixel_centers
+    from swath.domain.field import modis_pixels_inside
+    from swath.settings import REPO_ROOT
 
     recorded = json.loads(
         (

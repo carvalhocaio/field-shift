@@ -7,7 +7,7 @@ unsupported type (a tuple becomes prefixItems) only fails against Gemini.
 import pytest
 from google.genai import _transformers, client
 
-from field_shift.profile import FieldProfile, IntakeTurn
+from swath.profile import FieldProfile, IntakeTurn
 
 
 @pytest.mark.parametrize("schema", [FieldProfile, IntakeTurn])

@@ -1,6 +1,6 @@
 from datetime import date
 
-from field_shift.data.economics_build import WEEKS, _week_end, weekly_prices
+from swath.data.economics_build import WEEKS, _week_end, weekly_prices
 
 HEADER = (
     "produto;classificao_produto;id_produto;uf;regiao;ano;mes;"
@@ -69,7 +69,7 @@ def test_weekly_prices_keep_the_producer_price_of_the_last_year():
 
 
 def test_municipal_factors_are_the_local_price_over_the_state_price():
-    from field_shift.data.economics_build import MIN_MUNICIPAL_T, municipal_factors
+    from swath.data.economics_build import MIN_MUNICIPAL_T, municipal_factors
 
     def series(code, value):
         return {"localidade": {"id": code}, "serie": {"2025": value}}

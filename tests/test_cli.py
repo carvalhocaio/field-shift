@@ -3,9 +3,9 @@ from pathlib import Path
 from google.adk.sessions import InMemorySessionService
 from google.adk.sessions.sqlite_session_service import SqliteSessionService
 
-from field_shift.agents.workflow import build_workflow
-from field_shift.cli import Chat, describe, resume, session_service, stored_sessions
-from field_shift.settings import Settings
+from swath.agents.workflow import build_workflow
+from swath.cli import Chat, describe, resume, session_service, stored_sessions
+from swath.settings import Settings
 from tests.workflow.test_workflow import PROFILE, READY, _models
 
 
@@ -36,8 +36,8 @@ async def test_a_conversation_is_picked_up_after_the_process_ends(
 async def test_resuming_by_id_and_the_store_uris(tmp_path: Path) -> None:
     uri = f"sqlite:///{tmp_path / 'sessions.db'}"
     service = session_service(uri)
-    older = await service.create_session(app_name="field_shift", user_id="cli")
-    await service.create_session(app_name="field_shift", user_id="user")
+    older = await service.create_session(app_name="swath", user_id="cli")
+    await service.create_session(app_name="swath", user_id="user")
 
     assert (await resume(service, older.id)).id == older.id
     assert (await resume(service, None)).user_id == "user"

@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "Se usar o Field Shift em um trabalho, cite-o assim."
-title: "Field Shift"
+title: "Swath"
 abstract: >-
   Agente Google ADK que compara rotações de culturas no Cerrado com dados da
   NASA (POWER, IMERG, SMAP, GLDAS, MODIS e HLS), custos da CONAB e fontes
@@ -9,9 +9,9 @@ type: software
 authors:
   - family-names: Carvalho
     given-names: Caio
-repository-code: "https://github.com/carvalhocaio/field-shift"
+repository-code: "https://github.com/carvalhocaio/swath"
 license: Apache-2.0
-version: 0.1.0
+version: 0.2.0
 date-released: 2026-12-21
 keywords:
   - agronomia

@@ -1,6 +1,6 @@
 # Catálogo de culturas: fontes de cada valor
 
-Gerado por `make catalogo-fontes` a partir de `src/field_shift/domain/crops.yaml`. Não edite à mão.
+Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Não edite à mão.
 
 134 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 

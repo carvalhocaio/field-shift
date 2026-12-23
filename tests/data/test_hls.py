@@ -1,5 +1,5 @@
-from field_shift.data.hls import fetch_field_scenes, ndvi_x1000, parse_granules
-from field_shift.data.http import JsonClient
+from swath.data.hls import fetch_field_scenes, ndvi_x1000, parse_granules
+from swath.data.http import JsonClient
 from tests.domain.test_field import SQUARE
 
 BASE = "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/HLSS30.020/X/"

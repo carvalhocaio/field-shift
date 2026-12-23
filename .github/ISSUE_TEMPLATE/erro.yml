@@ -28,4 +28,4 @@ body:
     id: versao
     attributes:
       label: Versão
-      description: O commit (`git rev-parse --short HEAD`) e o modelo do Gemini (`FIELD_SHIFT_MODEL`).
+      description: O commit (`git rev-parse --short HEAD`) e o modelo do Gemini (`SWATH_MODEL`).

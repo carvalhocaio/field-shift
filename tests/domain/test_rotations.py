@@ -2,10 +2,10 @@ from datetime import date
 
 import pytest
 
-from field_shift.domain.crops import load_catalog
-from field_shift.domain.economics import crop_economics
-from field_shift.domain.lab import Nematode, NematodeCount
-from field_shift.domain.rotations import (
+from swath.domain.crops import load_catalog
+from swath.domain.economics import crop_economics
+from swath.domain.lab import Nematode, NematodeCount
+from swath.domain.rotations import (
     BEST_BREAK_WEIGHT,
     Constraints,
     Priorities,
@@ -18,7 +18,7 @@ from field_shift.domain.rotations import (
     income_gaps,
     looks_like_cropland,
 )
-from field_shift.domain.vegetation import VegetationSummary
+from swath.domain.vegetation import VegetationSummary
 from tests.conftest import DEMO_LAT, DEMO_LON
 
 CURRENT = RotationSystem(verao="soja", safrinha="milho_safrinha")
@@ -333,7 +333,7 @@ def _fake(system: RotationSystem, total: float) -> RotationAssessment:
 async def test_income_is_the_share_of_the_best_margin_on_the_field(
     demo_climate,
 ) -> None:
-    from field_shift.domain.economics import crop_economics
+    from swath.domain.economics import crop_economics
     from tests.conftest import DEMO_LAT, DEMO_LON
 
     economics = crop_economics(DEMO_LAT, DEMO_LON)
@@ -382,7 +382,7 @@ async def test_without_margins_income_is_not_scored(demo_climate) -> None:
 async def test_a_late_rainy_season_moves_every_crop_window(
     demo_climate, demo_vegetation
 ) -> None:
-    from field_shift.domain.rotations import occupied_months, shifted
+    from swath.domain.rotations import occupied_months, shifted
 
     assert shifted([11, 12, 1], 2) == [1, 2, 3]
     season = demo_climate.rainy_season.model_copy(update={"mean_offset_days": 72})

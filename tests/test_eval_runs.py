@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from field_shift.eval_runs import collect, report, results_since
+from swath.eval_runs import collect, report, results_since
 
 
 def _case(eval_id: str, status: int, score: float | None, rubric: float = 1.0):

@@ -7,8 +7,8 @@ from google.adk.models import Gemini, LlmRequest, LlmResponse
 from google.adk.models.registry import LLMRegistry
 from google.genai import _api_client, types
 
-from field_shift.agents import model as model_module
-from field_shift.agents.model import TimedGemini
+from swath.agents import model as model_module
+from swath.agents.model import TimedGemini
 
 
 def _request() -> LlmRequest:

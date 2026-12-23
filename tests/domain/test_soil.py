@@ -2,9 +2,9 @@ from datetime import date
 
 import pytest
 
-from field_shift.data.smap import SoilMoistureSample, SoilMoistureSeries
-from field_shift.domain.climate import ClimateSummary
-from field_shift.domain.rotations import (
+from swath.data.smap import SoilMoistureSample, SoilMoistureSeries
+from swath.domain.climate import ClimateSummary
+from swath.domain.rotations import (
     SAFRINHA_SOIL_CARRYOVER_MM,
     Constraints,
     Priorities,
@@ -12,7 +12,7 @@ from field_shift.domain.rotations import (
     compare,
     soil_carryover,
 )
-from field_shift.domain.soil import readily_available_mm, summarize_soil
+from swath.domain.soil import readily_available_mm, summarize_soil
 
 WILTING = 0.165
 

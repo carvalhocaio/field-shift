@@ -2,9 +2,9 @@ from datetime import date
 
 import pytest
 
-from field_shift.data.giovanni import parse_timeseries
-from field_shift.data.gldas import cell_center, fetch_groundwater, groundwater_url
-from field_shift.data.http import JsonClient
+from swath.data.giovanni import parse_timeseries
+from swath.data.gldas import cell_center, fetch_groundwater, groundwater_url
+from swath.data.http import JsonClient
 
 SERIES = (
     "param_short_name,GWS_tavg\n"

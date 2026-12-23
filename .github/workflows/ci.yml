@@ -14,13 +14,13 @@ concurrency:
 
 jobs:
   check:
-    name: Lint e testes offline
+    name: Lint, typecheck e testes offline
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       # Os testes leem só as respostas gravadas em fixtures/ e usam LLMs
       # roteirizados: nenhum segredo (Gemini, Earthdata) entra no CI.
-      FIELD_SHIFT_DATA_MODE: replay
+      SWATH_DATA_MODE: replay
     steps:
       - uses: actions/checkout@v7
 
@@ -38,5 +38,8 @@ jobs:
       - name: Formatação
         run: uv run ruff format --check .
 
-      - name: Testes
-        run: uv run pytest
+      - name: Typecheck
+        run: uv run mypy src
+
+      - name: Testes com cobertura
+        run: uv run pytest --cov=swath --cov-report=term-missing

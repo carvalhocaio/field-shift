@@ -7,8 +7,8 @@
 # the service as environment variables.
 #
 # Settings (environment or .env): GOOGLE_CLOUD_PROJECT (else the gcloud
-# project), FIELD_SHIFT_REGION (southamerica-east1), FIELD_SHIFT_SERVICE
-# (field-shift), FIELD_SHIFT_MODEL.
+# project), SWATH_REGION (southamerica-east1), SWATH_SERVICE
+# (field-shift), SWATH_MODEL.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -20,9 +20,9 @@ env_value() {  # the value of a key in .env, without printing it to the terminal
 
 project="${GOOGLE_CLOUD_PROJECT:-$(env_value GOOGLE_CLOUD_PROJECT)}"
 project="${project:-$(gcloud config get-value project 2>/dev/null)}"
-region="${FIELD_SHIFT_REGION:-southamerica-east1}"
-service="${FIELD_SHIFT_SERVICE:-field-shift}"
-model="${FIELD_SHIFT_MODEL:-$(env_value FIELD_SHIFT_MODEL)}"
+region="${SWATH_REGION:-southamerica-east1}"
+service="${SWATH_SERVICE:-field-shift}"
+model="${SWATH_MODEL:-$(env_value SWATH_MODEL)}"
 account="${service}-run@${project}.iam.gserviceaccount.com"
 builder="${service}-build@${project}.iam.gserviceaccount.com"
 
@@ -78,8 +78,8 @@ store_secret() {  # store_secret ENV_KEY SECRET_NAME: a new version only when it
 store_secret GOOGLE_API_KEY "${service}-google-api-key"
 store_secret EARTHDATA_TOKEN "${service}-earthdata-token"
 
-env_vars="FIELD_SHIFT_DATA_MODE=live"
-[[ -n "$model" ]] && env_vars+=",FIELD_SHIFT_MODEL=$model"
+env_vars="SWATH_DATA_MODE=live"
+[[ -n "$model" ]] && env_vars+=",SWATH_MODEL=$model"
 
 # One instance: conversations live in that instance's SQLite and the NASA
 # cache on its disk, so a second instance would not see them.

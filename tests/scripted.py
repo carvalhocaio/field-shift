@@ -10,7 +10,7 @@ from google.adk.sessions import BaseSessionService, InMemorySessionService
 from google.genai import types
 from pydantic import Field
 
-APP_NAME = "field_shift_probe"
+APP_NAME = "swath_probe"
 USER_ID = "caio"
 
 

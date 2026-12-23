@@ -3,10 +3,10 @@ import re
 
 import pytest
 
-from field_shift.agents.prompts import DISCLAIMER
-from field_shift.analysis import analyze_field
-from field_shift.form import form_profile
-from field_shift.report import render
+from swath.agents.prompts import DISCLAIMER
+from swath.analysis import analyze_field
+from swath.form import form_profile
+from swath.report import render
 from tests.test_form import FORM
 
 TEMPLATE_NUMBERS = {0.0, 0.1, 0.45, 1.0, 10.0, 28.0, 30.0, 50.0, 250.0}

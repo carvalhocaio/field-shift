@@ -1,7 +1,7 @@
 import pytest
 
-from field_shift.form import FormError, form_profile
-from field_shift.profile import FieldProfile
+from swath.form import FormError, form_profile
+from swath.profile import FieldProfile
 from tests.conftest import DEMO_LAT, DEMO_LON
 from tests.test_map import RING
 from tests.workflow.test_workflow import PROFILE

@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from field_shift.domain.groundwater import summarize_groundwater
+from swath.domain.groundwater import summarize_groundwater
 
 
 def _series(level, years=range(2005, 2025), swing=300.0) -> dict[date, float]:

@@ -2,7 +2,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from field_shift.domain.climate import (
+from swath.domain.climate import (
     DailyWeather,
     extraterrestrial_radiation_mm,
     summarize_climate,
@@ -53,7 +53,7 @@ def test_imerg_replaces_monthly_rain_and_keeps_power_for_comparison(
 ) -> None:
     from datetime import date
 
-    from field_shift.domain.climate import IMERG_SOURCE, with_satellite_rain
+    from swath.domain.climate import IMERG_SOURCE, with_satellite_rain
 
     years = range(demo_climate.first_year, demo_climate.last_year + 1)
     monthly = {
@@ -75,7 +75,7 @@ def test_imerg_replaces_monthly_rain_and_keeps_power_for_comparison(
 def test_too_few_imerg_years_leave_the_power_climatology(demo_climate) -> None:
     from datetime import date
 
-    from field_shift.domain.climate import POWER_SOURCE, with_satellite_rain
+    from swath.domain.climate import POWER_SOURCE, with_satellite_rain
 
     one_year = {date(2020, m, 1): 100.0 for m in range(1, 13)}
 
@@ -83,7 +83,7 @@ def test_too_few_imerg_years_leave_the_power_climatology(demo_climate) -> None:
 
 
 async def test_the_cerrado_calendar_holds_only_with_a_dry_winter(demo_climate) -> None:
-    from field_shift.domain.climate import calendar_warning
+    from swath.domain.climate import calendar_warning
 
     assert calendar_warning(demo_climate) is None
     north = demo_climate.model_copy(update={"latitude": 42.0})
@@ -98,7 +98,7 @@ def _onset_moved(climate, days: float):
 async def test_the_catalog_windows_follow_the_mean_start_of_the_rains(
     demo_climate,
 ) -> None:
-    from field_shift.domain.climate import crop_calendar
+    from swath.domain.climate import crop_calendar
 
     assert demo_climate.rainy_season.mean_offset_days < 60
     assert crop_calendar(demo_climate).shift_months == 0
@@ -110,7 +110,7 @@ async def test_the_catalog_windows_follow_the_mean_start_of_the_rains(
 
 
 async def test_a_wet_winter_keeps_the_catalog_windows(demo_climate) -> None:
-    from field_shift.domain.climate import crop_calendar
+    from swath.domain.climate import crop_calendar
 
     wet = _onset_moved(demo_climate, 72).model_copy(
         update={
@@ -126,7 +126,7 @@ async def test_a_wet_winter_keeps_the_catalog_windows(demo_climate) -> None:
 async def test_the_northern_hemisphere_moves_the_windows_six_months(
     demo_climate,
 ) -> None:
-    from field_shift.domain.climate import calendar_warning, crop_calendar
+    from swath.domain.climate import calendar_warning, crop_calendar
 
     mirrored = demo_climate.model_copy(
         update={
@@ -142,10 +142,10 @@ async def test_the_northern_hemisphere_moves_the_windows_six_months(
 
 
 async def test_daily_imerg_moves_the_daily_indicators_too(replay_settings) -> None:
-    from field_shift.data.http import JsonClient
-    from field_shift.data.imerg import fetch_daily_rain
-    from field_shift.data.power import fetch_daily_weather
-    from field_shift.domain.climate import with_daily_rain
+    from swath.data.http import JsonClient
+    from swath.data.imerg import fetch_daily_rain
+    from swath.data.power import fetch_daily_weather
+    from swath.domain.climate import with_daily_rain
     from tests.conftest import DEMO_LAT, DEMO_LON
 
     client = JsonClient(replay_settings)

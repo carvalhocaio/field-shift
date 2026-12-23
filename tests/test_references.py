@@ -1,12 +1,12 @@
 import re
 from html.parser import HTMLParser
 
-from field_shift.domain import climate
-from field_shift.domain import rotations as rot
-from field_shift.domain.catalog_sources import coverage
-from field_shift.domain.crops import SOURCED_FIELDS, load_catalog, load_sources
-from field_shift.domain.economics import load_estimate_sources
-from field_shift.references import num, page, pct
+from swath.domain import climate
+from swath.domain import rotations as rot
+from swath.domain.catalog_sources import coverage
+from swath.domain.crops import SOURCED_FIELDS, load_catalog, load_sources
+from swath.domain.economics import load_estimate_sources
+from swath.references import num, page, pct
 
 
 class _Checker(HTMLParser):

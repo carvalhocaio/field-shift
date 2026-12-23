@@ -27,8 +27,8 @@ RUN uv sync --locked --no-dev
 # the NASA cache) to keep them when the container is replaced.
 RUN mkdir /app/data
 ENV PATH="/app/.venv/bin:$PATH" \
-    FIELD_SHIFT_HOST=0.0.0.0 \
+    SWATH_HOST=0.0.0.0 \
     PORT=8765 \
-    FIELD_SHIFT_SESSION_URI=sqlite:////app/data/session.db
+    SWATH_SESSION_URI=sqlite:////app/data/session.db
 EXPOSE 8765
-CMD ["python", "-m", "field_shift.map.server"]
+CMD ["python", "-m", "swath.map.server"]

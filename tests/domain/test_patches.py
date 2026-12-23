@@ -1,7 +1,7 @@
 from datetime import date
 
-from field_shift.data.hls import FieldScenes, Scene
-from field_shift.domain.patches import summarize_patches
+from swath.data.hls import FieldScenes, Scene
+from swath.domain.patches import summarize_patches
 
 SIDE = 10
 PIXELS = [(c * 30.0 + 15, -(r * 30.0 + 15)) for r in range(SIDE) for c in range(SIDE)]

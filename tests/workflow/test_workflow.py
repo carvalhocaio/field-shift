@@ -1,7 +1,7 @@
 import json
 
-from field_shift.agents.workflow import build_workflow
-from field_shift.settings import Settings
+from swath.agents.workflow import build_workflow
+from swath.settings import Settings
 from tests.conftest import DEMO_LAT, DEMO_LON
 from tests.scripted import Conversation, ScriptedLlm, reply_text, run_workflow
 
@@ -228,7 +228,7 @@ async def test_a_northern_hemisphere_field_stops_before_the_nasa_data(
 
 
 def test_the_northern_tropics_are_analysed() -> None:
-    from field_shift.profile import FieldProfile, profile_problem
+    from swath.profile import FieldProfile, profile_problem
 
     roraima = FieldProfile.model_validate(
         PROFILE | {"latitude": 2.8, "longitude": -60.7}
@@ -243,7 +243,7 @@ async def test_without_daily_imerg_the_monthly_series_is_used(
 ) -> None:
     import httpx
 
-    from field_shift import analysis
+    from swath import analysis
 
     async def down(*args, **kwargs):
         raise httpx.ConnectError("Giovanni down")
@@ -265,7 +265,7 @@ async def test_without_gldas_there_is_no_groundwater_and_the_report_goes_on(
 ) -> None:
     import httpx
 
-    from field_shift import analysis
+    from swath import analysis
 
     async def down(*args, **kwargs):
         raise httpx.ConnectError("Giovanni down")
@@ -285,8 +285,8 @@ async def test_the_form_analysis_is_the_one_the_conversation_hands_the_llm(
     replay_settings: Settings,
 ) -> None:
     """Same profile, same analysis: the form needs no model to get it."""
-    from field_shift.analysis import analyze_field
-    from field_shift.profile import FieldProfile
+    from swath.analysis import analyze_field
+    from swath.profile import FieldProfile
 
     run = await run_workflow(
         build_workflow(replay_settings, _models([READY], [PROFILE])), message="..."

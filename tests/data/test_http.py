@@ -1,15 +1,13 @@
 import httpx
 import pytest
 
-from field_shift.data.http import FixtureMissingError, JsonClient
-from field_shift.data.modis import parse_subset
-from field_shift.settings import DataMode, Settings
+from swath.data.http import FixtureMissingError, JsonClient
+from swath.data.modis import parse_subset
+from swath.settings import DataMode, Settings
 
 
 async def test_replay_never_reaches_the_network(tmp_path) -> None:
-    settings = Settings(
-        FIELD_SHIFT_DATA_MODE=DataMode.REPLAY, FIELD_SHIFT_FIXTURES_DIR=tmp_path
-    )
+    settings = Settings(SWATH_DATA_MODE=DataMode.REPLAY, SWATH_FIXTURES_DIR=tmp_path)
     with pytest.raises(FixtureMissingError):
         await JsonClient(settings).get("https://example.org/x", {"a": 1})
 
@@ -21,9 +19,7 @@ async def test_live_records_then_serves_the_recording(tmp_path) -> None:
         calls.append(str(request.url))
         return httpx.Response(200, json={"ok": True})
 
-    settings = Settings(
-        FIELD_SHIFT_DATA_MODE=DataMode.LIVE, FIELD_SHIFT_FIXTURES_DIR=tmp_path
-    )
+    settings = Settings(SWATH_DATA_MODE=DataMode.LIVE, SWATH_FIXTURES_DIR=tmp_path)
     client = JsonClient(settings, transport=httpx.MockTransport(handler))
 
     first = await client.get("https://example.org/x", {"b": 2, "a": 1})
@@ -50,7 +46,7 @@ def test_a_modis_grid_keeps_only_the_pixels_inside_the_field() -> None:
     import asyncio
     from datetime import date
 
-    from field_shift.data import modis
+    from swath.data import modis
 
     # 3 x 3 grid whose middle column is a field; values encode the pixel index.
     size = 231.656358264
@@ -91,18 +87,16 @@ def test_a_modis_grid_keeps_only_the_pixels_inside_the_field() -> None:
 async def test_json_requests_retry_a_proxy_error(tmp_path, monkeypatch) -> None:
     import httpx
 
-    from field_shift.data import http as http_module
-    from field_shift.data.http import JsonClient
-    from field_shift.settings import DataMode, Settings
+    from swath.data import http as http_module
+    from swath.data.http import JsonClient
+    from swath.settings import DataMode, Settings
 
     async def no_wait(_: float) -> None:
         return None
 
     monkeypatch.setattr(http_module.asyncio, "sleep", no_wait)
     answers = iter([httpx.Response(502), httpx.Response(200, json={"ok": True})])
-    settings = Settings(
-        FIELD_SHIFT_FIXTURES_DIR=tmp_path, FIELD_SHIFT_DATA_MODE=DataMode.LIVE
-    )
+    settings = Settings(SWATH_FIXTURES_DIR=tmp_path, SWATH_DATA_MODE=DataMode.LIVE)
     client = JsonClient(
         settings, transport=httpx.MockTransport(lambda request: next(answers))
     )

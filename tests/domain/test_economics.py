@@ -1,7 +1,7 @@
 import pytest
 
-from field_shift.domain.crops import load_catalog
-from field_shift.domain.economics import (
+from swath.domain.crops import load_catalog
+from swath.domain.economics import (
     MAX_PANEL_KM,
     PRICE_GROUP,
     FarmerPrice,

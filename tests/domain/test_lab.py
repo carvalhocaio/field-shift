@@ -1,12 +1,12 @@
-from field_shift.domain.economics import crop_economics
-from field_shift.domain.lab import Nematode, NematodeCount, SoilTest
-from field_shift.domain.rotations import (
+from swath.domain.economics import crop_economics
+from swath.domain.lab import Nematode, NematodeCount, SoilTest
+from swath.domain.rotations import (
     Constraints,
     Priorities,
     RotationSystem,
     compare,
 )
-from field_shift.domain.soil import SoilWater
+from swath.domain.soil import SoilWater
 from tests.conftest import DEMO_LAT, DEMO_LON
 
 CURRENT = RotationSystem(verao="soja", safrinha="milho_safrinha")

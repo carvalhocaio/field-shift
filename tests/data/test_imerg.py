@@ -3,8 +3,8 @@ from datetime import date
 import httpx
 import pytest
 
-from field_shift.data.http import JsonClient
-from field_shift.data.imerg import (
+from swath.data.http import JsonClient
+from swath.data.imerg import (
     EarthdataTokenMissingError,
     cell_center,
     daily_url,
@@ -16,7 +16,7 @@ from field_shift.data.imerg import (
     parse_rate,
     pixel,
 )
-from field_shift.settings import DataMode, Settings
+from swath.settings import DataMode, Settings
 
 ANSWER = (
     "Dataset: 3B-MO.MS.MRG.3IMERG.20200101-S000000-E235959.01.V07B.HDF5\n"
@@ -49,8 +49,8 @@ def test_live_requests_send_the_token_and_recordings_never_keep_it(
         return httpx.Response(200, text=ANSWER)
 
     settings = Settings(
-        FIELD_SHIFT_FIXTURES_DIR=tmp_path,
-        FIELD_SHIFT_DATA_MODE=DataMode.LIVE,
+        SWATH_FIXTURES_DIR=tmp_path,
+        SWATH_DATA_MODE=DataMode.LIVE,
         EARTHDATA_TOKEN="secret-token",
     )
     client = JsonClient(settings, transport=httpx.MockTransport(handler))
@@ -67,8 +67,8 @@ def test_live_requests_send_the_token_and_recordings_never_keep_it(
 
 def test_live_mode_without_a_token_says_so(tmp_path) -> None:
     settings = Settings(
-        FIELD_SHIFT_FIXTURES_DIR=tmp_path,
-        FIELD_SHIFT_DATA_MODE=DataMode.LIVE,
+        SWATH_FIXTURES_DIR=tmp_path,
+        SWATH_DATA_MODE=DataMode.LIVE,
         EARTHDATA_TOKEN=None,
     )
 
@@ -120,8 +120,8 @@ def test_the_daily_series_is_one_request_with_the_token(tmp_path) -> None:
         return httpx.Response(200, text=DAILY)
 
     settings = Settings(
-        FIELD_SHIFT_FIXTURES_DIR=tmp_path,
-        FIELD_SHIFT_DATA_MODE=DataMode.LIVE,
+        SWATH_FIXTURES_DIR=tmp_path,
+        SWATH_DATA_MODE=DataMode.LIVE,
         EARTHDATA_TOKEN="secret-token",
     )
     client = JsonClient(settings, transport=httpx.MockTransport(handler))
