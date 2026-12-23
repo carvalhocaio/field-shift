@@ -40,8 +40,12 @@ def test_every_catalog_crop_has_a_cost_from_conab_or_an_estimate():
 
 def test_estimate_refs_point_to_known_sources_and_pages():
     sources = load_estimate_sources()
-    for spec in load_estimates().values():
-        for field, refs in spec.get("refs", {}).items():
+    for cid, spec in load_estimates().items():
+        refs_by_field = spec.get("refs", {})
+        assert refs_by_field.get("variable_cost_r_ha"), cid
+        if "yield_kg_ha" in spec:
+            assert refs_by_field.get("yield_kg_ha"), cid
+        for field, refs in refs_by_field.items():
             assert field in spec, field
             for ref in refs:
                 assert ref["source"] in sources
@@ -59,7 +63,12 @@ def test_a_sourced_estimate_names_its_source_and_stops_being_an_estimate():
     # says what it was computed from.
     assert cowpea.cost_source.startswith("estimativa do projeto a partir de CONAB")
     assert cowpea.estimate
-    assert economics["milheto"].cost_source == "estimativa do projeto"
+    assert economics["milheto"].cost_source.startswith(
+        "estimativa do projeto a partir de Pesquisa Agropecuária Tropical"
+    )
+    assert economics["milheto"].estimate
+    assert economics["braquiaria"].cost_source.startswith("Agrarian Academy")
+    assert not economics["braquiaria"].estimate
 
 
 def test_a_field_in_mato_grosso_uses_the_nearest_panel_and_local_prices():

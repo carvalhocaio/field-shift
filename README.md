@@ -306,7 +306,7 @@ ficam de fora porque não mudam com a rotação escolhida.
 |---|---|
 | Produtividade esperada e custo variável | Planilhas de custo de produção da [CONAB](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/planilhas-de-custos-de-producao), do painel mais próximo do talhão que tem a cultura (Sorriso, Rio Verde, Barreiras, Primavera do Leste...), safra 2024 em diante; a mais de 1.500 km, a cultura fica sem margem |
 | Preço | O que o produtor informar na conversa; se não informar, a média das últimas 52 semanas do preço recebido pelo produtor no estado do talhão (ou, se ele não tem cotação da cultura, no do painel da CONAB mais próximo, com aviso no relatório), da série semanal de [Preços Agropecuários da CONAB](https://portaldeinformacoes.conab.gov.br/precos-agropecuarios.html), com a semana mais barata e a mais cara; para girassol e gergelim, que a CONAB não cota, o preço médio do último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade). Os dois são levados ao município do talhão pela diferença entre o preço do município e o do estado na mesma tabela do IBGE |
-| Culturas sem planilha da CONAB | Gergelim: custo da Embrapa Amazônia Oriental (Paragominas, PA, 2023) e produtividade conferida com a CONAB. Feijão-caupi: produtividade de 1.080 kg/ha do painel de feijão de 2ª safra da CONAB em Sorriso (2021) e custo desse painel levado a 2026 pela alta do milho safrinha da CONAB em Sorriso. Crotalária e braquiária: custo da Embrapa Agropecuária Oeste (Dourados, 2020), levado a 2026 do mesmo jeito pelo painel de Dourados. Nabo forrageiro: custo de um ensaio da Embrapa Trigo na Região Sul (notícia de 2025). Milheto: custo estimado pelo projeto. Os custos levados a 2026 e os estimados ficam marcados no relatório ([`economics_estimates.yaml`](src/swath/domain/economics_estimates.yaml)) |
+| Culturas sem planilha da CONAB | Gergelim: custo da Embrapa Amazônia Oriental (Paragominas, PA, 2023) e produtividade conferida com a CONAB. Feijão-caupi: produtividade de 1.080 kg/ha do painel de feijão de 2ª safra da CONAB em Sorriso (2021) e custo desse painel levado a 2026 pela alta do milho safrinha da CONAB em Sorriso. Crotalária: custo da Embrapa Agropecuária Oeste (Dourados, 2020), levado a 2026 do mesmo jeito pelo painel de Dourados. Braquiária em consórcio: diferença líquida de R$ 142,77/ha medida na safrinha de 2025 em Ipameri, GO (*Agrarian Academy*, 2026). Nabo forrageiro: custo de um ensaio da Embrapa Trigo na Região Sul (notícia de 2025). Milheto: diferença de custo sobre o pousio em Selvíria, MS (Gerlach et al., *Pesquisa Agropecuária Tropical*, 2013), levada a 2026 pelo milho safrinha da CONAB em Sorriso. Os custos levados a 2026 ficam marcados no relatório ([`economics_estimates.yaml`](src/swath/domain/economics_estimates.yaml)) |
 
 Custos e preços são do Brasil, então um talhão fora do país fica sem margem, e a renda não entra na nota. O contorno
 é a [malha territorial do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) de qualidade máxima
@@ -498,7 +498,7 @@ do `make mapa` usa só dados públicos (NASA POWER, MODIS, CONAB e IBGE). Cada c
 |---|---|---|
 | nenhuma | Formulário no `make mapa`, relatório montado da análise | - |
 | `GOOGLE_API_KEY` ([Google AI Studio](https://aistudio.google.com/apikey)) | A conversa (`make mapa`, `make chat`, `make demo`, `make web`) e as avaliações (`make eval`) | A aba "Conversa" fica desativada |
-| `EARTHDATA_TOKEN` ([Earthdata Login](https://urs.earthdata.nasa.gov/users/new), gratuito) | Chuva do GPM IMERG (~10 km), umidade do solo (SMAP), água subterrânea (GLDAS) e manchas de 30 m no talhão (HLS) | Chuva só do NASA POWER (~50 km); o resto fica de fora e o relatório aponta nas lacunas |
+| `EARTHDATA_USERNAME` + `EARTHDATA_PASSWORD` ou `EARTHDATA_TOKEN` ([Earthdata Login](https://urs.earthdata.nasa.gov/users/new), gratuito) | Chuva do GPM IMERG (~10 km), umidade do solo (SMAP), água subterrânea (GLDAS) e manchas de 30 m no talhão (HLS); com usuário e senha, o token de 60 dias é renovado automaticamente | Chuva só do NASA POWER (~50 km); o resto fica de fora e o relatório aponta nas lacunas |
 
 As chaves são suas: as chamadas saem da sua conta e da sua cota, e nada passa por um servidor do projeto.
 
@@ -808,18 +808,18 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   referência é a média de um ano no estado, não o da praça do talhão nem o de hoje. O algodão não conta a venda do
   caroço, então a margem dele fica abaixo da real; algodão de 1ª e de 2ª safra recebem a mesma produtividade. O
   custo do gergelim vem de lavouras no Pará, não no Mato Grosso, e inclui 20% da adubação da soja, que a soja da
-  CONAB já conta. Os custos do feijão-caupi, da crotalária e da braquiária são de 2020 e 2021, levados a 2026 pela
-  alta do custo do milho safrinha da CONAB no mesmo painel. O do nabo forrageiro é de um ensaio da Embrapa Trigo na
-  Região Sul, e o do milheto é estimativa do projeto.
+  CONAB já conta. Os custos do feijão-caupi (2021), da crotalária (2020) e do milheto (2010–2011) são anteriores a 2024 e levados a 2026 pela
+  alta do custo do milho safrinha da CONAB no mesmo painel. O da braquiária em consórcio vem da safrinha de 2025 em Ipameri (GO), e o do nabo forrageiro de um ensaio da Embrapa Trigo na
+  Região Sul (2025).
 
 ## Roadmap
 
-O núcleo agronômico (6 fontes NASA, CONAB/IBGE, 143/143 parâmetros do catálogo com fonte) e o produto web **Swath** (`v0.2.0`) já estão no ar. Abaixo ficam as entregas concluídas e os próximos passos abertos para contribuição:
+O núcleo agronômico (6 fontes NASA, CONAB/IBGE, 143/143 parâmetros do catálogo com fonte) e o produto web **Swath** (`v0.3.0`) já estão no ar. Abaixo ficam as entregas concluídas e os próximos passos abertos para contribuição:
 
 **1. Veracidade dos dados**
 - [x] Fontes para todos os 143 valores de `crops.yaml` (100% de cobertura publicada)
-- [ ] Fonte para o custo do milheto em `economics_estimates.yaml`, que é estimativa do projeto
-- [ ] Custos de 2024 em diante para feijão-caupi, crotalária e braquiária: hoje são fontes de 2020 e 2021 levadas a
+- [x] Fonte para o custo do milheto em `economics_estimates.yaml` (Gerlach et al., *Pesquisa Agropecuária Tropical*, 2013, atualizado a 2026 via CONAB) e braquiária atualizada para medição direta da safrinha 2025 (*Agrarian Academy*, 2026)
+- [ ] Custos de 2024 em diante para feijão-caupi e crotalária: hoje são fontes de 2020 e 2021 levadas a
   2026 pela alta do custo do milho safrinha da CONAB no mesmo painel
 - [ ] Revisão por um agrônomo: onde há fonte, vale a fonte, mas nenhum valor passou por um
 - [ ] Adiado: fontes da Fundação MT. O ensaio de Rondonópolis saiu na Nematropica, que recusa o acesso automático,
