@@ -29,15 +29,15 @@ function toggleTheme() {
     class="no-print sticky top-0 z-30 h-14 border-b border-border bg-surface/95 backdrop-blur-sm"
   >
     <div
-      class="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-6"
+      class="flex h-full w-full items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6"
     >
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2 sm:gap-3">
         <NuxtLink
           to="/"
-          class="flex items-center gap-2.5 text-ink transition-opacity hover:opacity-85"
+          class="flex shrink-0 items-center gap-1.5 text-ink transition-opacity hover:opacity-85 sm:gap-2.5"
         >
-          <img src="/favicon.svg" alt="" class="h-7 w-7 rounded-md" />
-          <span class="font-display text-lg font-semibold tracking-tight"
+          <img src="/favicon.svg" alt="" class="h-6 w-6 rounded-md sm:h-7 sm:w-7" />
+          <span class="font-display text-base font-semibold tracking-tight sm:text-lg"
             >Swath</span
           >
         </NuxtLink>
@@ -48,12 +48,12 @@ function toggleTheme() {
         </span>
       </div>
 
-      <nav class="flex items-center gap-1 sm:gap-2" aria-label="Principal">
+      <nav class="flex min-w-0 items-center gap-0.5 sm:gap-2" aria-label="Principal">
         <NuxtLink
           v-for="item in navLinks"
           :key="item.to"
           :to="item.to"
-          class="rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
+          class="whitespace-nowrap rounded-md px-1.5 py-1 text-xs font-medium transition-colors sm:px-2.5 sm:py-1.5 sm:text-sm"
           :class="
             route.path === item.to
               ? 'bg-accent-soft text-accent'
@@ -65,7 +65,7 @@ function toggleTheme() {
 
         <button
           type="button"
-          class="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-surface text-muted transition-colors hover:bg-surface-muted hover:text-ink"
+          class="ml-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-muted transition-colors hover:bg-surface-muted hover:text-ink sm:ml-1 sm:h-8 sm:w-8"
           :aria-label="
             isDark ? 'Mudar para tema claro (Campo)' : 'Mudar para tema escuro (Orbital)'
           "
