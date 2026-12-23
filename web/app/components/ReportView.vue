@@ -10,14 +10,18 @@ import {
 } from "lucide-vue-next";
 import MarkdownContent from "~/components/MarkdownContent.vue";
 import RotationCard from "~/components/RotationCard.vue";
-import { formatNumber, monthName } from "~/lib/format";
+import { formatCoord, formatNumber, monthName } from "~/lib/format";
 import type { AnalysisPayload } from "~/types/swath";
 
-const props = defineProps<{
-  relatorio: string;
-  analise: AnalysisPayload | null;
-  expanded: boolean;
-}>();
+const props = withDefaults(
+  defineProps<{
+    relatorio: string;
+    analise: AnalysisPayload | null;
+    expanded: boolean;
+    version?: string;
+  }>(),
+  { version: "0.2.0" }
+);
 
 const emit = defineEmits<{
   back: [];
@@ -106,7 +110,15 @@ function downloadJson() {
   );
 }
 
+const printedAt = ref(
+  new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })
+);
+
 function printReport() {
+  printedAt.value = new Date().toLocaleString("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  });
   window.print();
 }
 </script>
@@ -422,7 +434,55 @@ function printReport() {
       :class="analise && viewMode === 'visual' ? 'hidden print:block' : 'block'"
       data-testid="markdown-report-container"
     >
+      <header
+        class="hidden print:block mb-5 border-b-2 border-[#2e6f40] pb-3"
+        data-testid="print-header"
+      >
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex items-center gap-2.5">
+            <img src="/favicon.svg" alt="" class="h-9 w-9 rounded-md" />
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display text-xl font-bold tracking-tight text-[#1a211b]">
+                  Swath
+                </span>
+                <span class="rounded border border-gray-300 bg-gray-100 px-1.5 py-0.5 font-mono text-[10px] text-gray-700">
+                  v{{ version }}
+                </span>
+              </div>
+              <p class="text-[11px] text-[#526055]">
+                Relatório Técnico de Rotação de Culturas · Dados da NASA &amp; CONAB/IBGE
+              </p>
+            </div>
+          </div>
+
+          <div class="text-right font-mono text-[10px] leading-snug text-[#526055]">
+            <div>Emitido em {{ printedAt }}</div>
+            <div v-if="analise" class="font-semibold text-[#1a211b]">
+              {{ analise.perfil.field_name }}
+            </div>
+            <div v-if="analise">
+              {{ formatCoord(analise.perfil.latitude) }},
+              {{ formatCoord(analise.perfil.longitude) }}
+              <template v-if="analise.vegetacao.area_ha">
+                · {{ formatNumber(analise.vegetacao.area_ha, 1) }} ha
+              </template>
+            </div>
+            <div>swath-agro.fly.dev</div>
+          </div>
+        </div>
+      </header>
+
       <MarkdownContent :content="relatorio" />
+
+      <footer
+        class="hidden print:flex mt-8 items-center justify-between gap-4 border-t border-gray-300 pt-3 text-[10px] text-gray-600"
+      >
+        <span>
+          Swath v{{ version }} (Apache 2.0) · swath-agro.fly.dev · github.com/carvalhocaio/swath
+        </span>
+        <span>Apoio à decisão — não substitui o produtor nem o agrônomo local.</span>
+      </footer>
     </div>
   </div>
 </template>

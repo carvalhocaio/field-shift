@@ -122,13 +122,41 @@ h3,
   filter: invert(0.9) hue-rotate(180deg);
 }
 
+@page {
+  margin: 14mm 14mm 16mm 14mm;
+}
+
 @media print {
+  :root,
+  .dark {
+    --sw-bg: #ffffff;
+    --sw-surface: #ffffff;
+    --sw-surface-muted: #f3f4f6;
+    --sw-border: #d1d5db;
+    --sw-ink: #111827;
+    --sw-muted: #4b5563;
+    --sw-accent: #2e6f40;
+    --sw-accent-soft: #e6f2ea;
+  }
+
   html,
   body {
     background: #ffffff !important;
     color: #111827 !important;
     height: auto !important;
     overflow: visible !important;
+  }
+
+  main,
+  aside,
+  [role="tabpanel"] {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 
   .no-print {
@@ -145,5 +173,20 @@ h3,
     box-shadow: none !important;
     background: #ffffff !important;
     color: #111827 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .print-report h1,
+  .print-report h2,
+  .print-report h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .print-report tr,
+  .print-report blockquote {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
 }

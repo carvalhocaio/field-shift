@@ -138,6 +138,9 @@ describe("ReportView", () => {
     expect(wrapper.findAll('[data-testid="rotation-card-alt"]')).toHaveLength(1);
     expect(wrapper.text()).toContain("Soja → Milho safrinha → Braquiária");
 
+    expect(wrapper.find('[data-testid="print-header"]').text()).toContain("Swath");
+    expect(wrapper.find('[data-testid="print-header"]').text()).toContain("Talhão Teste");
+
     await wrapper.find('[data-testid="view-markdown-btn"]').trigger("click");
     expect(
       wrapper.find('[data-testid="markdown-report-container"]').classes()
