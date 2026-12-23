@@ -1,2 +1,6 @@
 allowBuilds:
   esbuild: true
+overrides:
+  "tar@^7.0.0": ">=8.0.2"
+  "glob@^13.0.0": "^14.0.9"
+  "minimatch@^10.0.0": "^11.0.21"

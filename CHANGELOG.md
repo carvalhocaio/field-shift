@@ -19,7 +19,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e o 
 - Sistema de design cartográfico **Campo** (claro) e **Orbital** (escuro), mapa Leaflet + Geoman empacotados localmente, busca offline de **3.226 municípios** brasileiros (`/api/municipios`), renderização segura de Markdown via AST (sem `v-html`) e exportação em PDF/Markdown/JSON.
 - Páginas dedicadas `/references`, `/about` e `/contributing` padronizadas no mesmo layout editorial com rodapé versionado.
 - **143 de 143 (100%)** valores agronômicos em `src/swath/domain/crops.yaml` com fonte científica aberta citada página a página e `docs/catalogo-fontes.md` regenerado.
-- `Dockerfile` multi-stage (`node:22-slim` + `pnpm@12` → `python:3.12-slim` + `uv`, usuário não-root UID `10001`, `HEALTHCHECK`), `compose.yaml`, `fly.toml` para instância pública gratuita (`swath-agro` em `gru`), CI unificado (`python` + `web` + `e2e` com Playwright) e workflow de release (`GHCR` + GitHub Release).
+- `Dockerfile` multi-stage (`node:22-slim` + `pnpm@12` → `python:3.12-slim` + `uv`, usuário não-root UID `10001`, `HEALTHCHECK`), `compose.yaml`, `fly.toml` para instância pública gratuita (`swath-agro` em `iad`), CI unificado (`python` + `web` + `e2e` com Playwright) e workflow de release (`GHCR` + GitHub Release).
 - Suíte de testes ampliada com `mypy` estrito, `pytest-cov`, `Vitest` e `Playwright` E2E.
 
 ## [0.1.0] - 2026-12-17

@@ -559,7 +559,7 @@ make web
 
 ### Demo pública (Fly.io)
 
-Uma instância pública gratuita roda em **[swath-agro.fly.dev](https://swath-agro.fly.dev)** na região `gru` (São Paulo), usando o [`fly.toml`](fly.toml) e o [`Dockerfile`](Dockerfile) multi-stage (sem Node.js em runtime):
+Uma instância pública gratuita roda em **[swath-agro.fly.dev](https://swath-agro.fly.dev)** na região `iad` (Ashburn, EUA), usando o [`fly.toml`](fly.toml) e o [`Dockerfile`](Dockerfile) multi-stage (sem Node.js em runtime):
 
 - **Modo Formulário aberto:** não há `GOOGLE_API_KEY` configurada nessa instância, então a aba "Conversa" fica desativada e toda a análise roda de forma 100% determinística, sem custo de LLM.
 - **Escala a zero:** a máquina desliga quando fica ociosa e religa automaticamente no próximo acesso (o primeiro carregamento após hibernação pode levar alguns segundos).
