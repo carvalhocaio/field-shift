@@ -22,4 +22,13 @@ describe("format helpers", () => {
     expect(monthName(1)).toBe("jan");
     expect(monthName(12)).toBe("dez");
   });
+
+  it("returns em-dash safely for null, undefined, or NaN", () => {
+    expect(formatNumber(undefined, 2)).toBe("—");
+    expect(formatNumber(null, 1)).toBe("—");
+    expect(formatNumber(Number.NaN, 1)).toBe("—");
+    expect(formatSigned(undefined)).toBe("—");
+    expect(formatReais(undefined)).toBe("—");
+    expect(formatSignedReais(null)).toBe("—");
+  });
 });

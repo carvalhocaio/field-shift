@@ -33,9 +33,28 @@ const SAMPLE_ANALYSIS: AnalysisPayload = {
     ],
   },
   vegetacao: {
-    source: "MODIS",
-    mean_ndvi: 0.58,
+    first_date: "2022-01-01",
+    last_date: "2026-11-01",
+    observations: 112,
+    monthly_ndvi: { "1": 0.83, "4": 0.88, "8": 0.34 },
+    low_cover_months: [8],
+    peak_month: 4,
+    pixels: 39,
+    pixels_not_cropland: 0,
     area_ha: 210.5,
+  },
+  solo: {
+    source: "SMAP L4",
+    first_year: 2016,
+    last_year: 2024,
+    wilting_point_m3_m3: 0.165,
+    readily_available_mm: { "5": 91 },
+    driest_year_mm: { "5": 67 },
+  },
+  agua_subterranea: {
+    source: "GLDAS 2.2",
+    trend_mm_per_year: -5.3,
+    direction: "queda",
   },
   comparacao: {
     candidates_evaluated: 12,
@@ -111,6 +130,9 @@ describe("ReportView", () => {
     });
 
     expect(wrapper.text()).toContain("1.915 mm");
+    expect(wrapper.text()).toContain("0,68");
+    expect(wrapper.text()).toContain("91 mm");
+    expect(wrapper.text()).toContain("-5,3 mm/ano");
     expect(wrapper.find('[data-testid="rotation-card-current"]').exists()).toBe(true);
     expect(wrapper.findAll('[data-testid="rotation-card-alt"]')).toHaveLength(1);
     expect(wrapper.text()).toContain("Soja → Milho safrinha → Braquiária");

@@ -119,13 +119,15 @@ export interface ClimateSummary {
 }
 
 export interface VegetationSummary {
-  source: string;
-  mean_ndvi: number;
-  min_ndvi?: number;
-  max_ndvi?: number;
+  first_date: string;
+  last_date: string;
+  observations: number;
+  monthly_ndvi: Record<string, number>;
+  low_cover_months: number[];
+  peak_month: number;
+  pixels: number;
+  pixels_not_cropland: number;
   area_ha?: number | null;
-  green_months?: number[];
-  bare_months?: number[];
 }
 
 export interface FieldPatches {
@@ -140,14 +142,28 @@ export interface FieldPatches {
 
 export interface SoilWater {
   source: string;
-  carryover_mm?: number | null;
-  wilting_point_mm?: number | null;
+  first_year: number;
+  last_year: number;
+  wilting_point_m3_m3: number;
+  readily_available_mm: Record<string, number>;
+  driest_year_mm: Record<string, number>;
 }
 
 export interface GroundwaterTrend {
   source: string;
-  trend_mm_year?: number | null;
+  first_year?: number;
+  last_year?: number;
+  trend_mm_per_year?: number | null;
+  change_mm?: number | null;
   direction?: string | null;
+  seasonal_range_mm?: number | null;
+  lowest_year?: number | null;
+}
+
+export interface CropWaterSummary {
+  crop: string;
+  soil_carryover_mm?: number | null;
+  soil_carryover_driest_year_mm?: number | null;
 }
 
 export interface RotationAssessment {
@@ -159,6 +175,7 @@ export interface RotationAssessment {
   viability: number;
   covered_months: number[];
   bare_months: number[];
+  water?: CropWaterSummary[];
   evidence: string[];
   risks: string[];
   versus_current?: Record<string, number> | null;

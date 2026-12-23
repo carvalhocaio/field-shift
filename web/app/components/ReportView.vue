@@ -43,6 +43,46 @@ const worstMonth = computed(() => {
   );
 });
 
+const ndviStats = computed(() => {
+  const monthly = props.analise?.vegetacao?.monthly_ndvi;
+  const peakMonth = props.analise?.vegetacao?.peak_month ?? null;
+  if (!monthly) return { mean: null, peakMonth, peakValue: null };
+  const values = Object.values(monthly).filter(
+    (v): v is number => typeof v === "number" && Number.isFinite(v)
+  );
+  const mean = values.length
+    ? values.reduce((acc, v) => acc + v, 0) / values.length
+    : null;
+  const peakValue =
+    peakMonth !== null ? (monthly[String(peakMonth)] ?? null) : null;
+  return { mean, peakMonth, peakValue };
+});
+
+const soilCarryover = computed(() => {
+  const water = props.analise?.comparacao?.current?.water ?? [];
+  const withCarryover = water.find(
+    (item) =>
+      typeof item.soil_carryover_mm === "number" && item.soil_carryover_mm > 0
+  );
+  if (withCarryover && typeof withCarryover.soil_carryover_mm === "number") {
+    return {
+      mm: withCarryover.soil_carryover_mm,
+      driest: withCarryover.soil_carryover_driest_year_mm ?? null,
+    };
+  }
+  const available = props.analise?.solo?.readily_available_mm;
+  if (!available) return null;
+  const keys = Object.keys(available);
+  if (!keys.length) return null;
+  const key = "5" in available ? "5" : keys[0]!;
+  const mm = available[key];
+  if (typeof mm !== "number") return null;
+  return {
+    mm,
+    driest: props.analise?.solo?.driest_year_mm?.[key] ?? null,
+  };
+});
+
 function downloadFile(filename: string, content: string, mime: string) {
   const blob = new Blob([content], { type: mime });
   const url = URL.createObjectURL(blob);
@@ -200,19 +240,23 @@ function printReport() {
             NDVI médio (MODIS)
           </div>
           <div class="mt-0.5 font-mono text-base font-semibold text-ink tabular-nums">
-            {{ formatNumber(analise.vegetacao.mean_ndvi, 2) }}
+            {{ formatNumber(ndviStats.mean, 2) }}
           </div>
-          <div class="text-[10px] text-muted">
-            {{
-              analise.vegetacao.area_ha
-                ? `${formatNumber(analise.vegetacao.area_ha, 1)} ha`
-                : "ponto central"
-            }}
+          <div class="truncate text-[10px] text-muted">
+            <template v-if="ndviStats.peakMonth !== null && ndviStats.peakValue !== null">
+              pico {{ monthName(ndviStats.peakMonth) }} ({{ formatNumber(ndviStats.peakValue, 2) }})
+            </template>
+            <template v-if="analise.vegetacao.area_ha">
+              · {{ formatNumber(analise.vegetacao.area_ha, 1) }} ha
+            </template>
+            <template v-else-if="ndviStats.peakMonth === null">
+              ponto central
+            </template>
           </div>
         </div>
 
         <div
-          v-if="analise.manchas"
+          v-if="analise.manchas && analise.manchas.weak_ha !== undefined && analise.manchas.weak_ha !== null"
           class="rounded-lg border border-border bg-surface p-2.5"
         >
           <div class="text-[10px] uppercase tracking-wider text-muted">
@@ -227,29 +271,44 @@ function printReport() {
         </div>
 
         <div
-          v-if="analise.solo?.carryover_mm !== undefined && analise.solo?.carryover_mm !== null"
+          v-if="soilCarryover !== null"
           class="rounded-lg border border-border bg-surface p-2.5"
         >
           <div class="text-[10px] uppercase tracking-wider text-muted">
             Reserva solo (SMAP)
           </div>
           <div class="mt-0.5 font-mono text-base font-semibold text-ink tabular-nums">
-            {{ formatNumber(analise.solo.carryover_mm, 0) }} mm
+            {{ formatNumber(soilCarryover.mm, 0) }} mm
           </div>
-          <div class="text-[10px] text-muted">início da safrinha</div>
+          <div class="text-[10px] text-muted">
+            {{
+              soilCarryover.driest !== null
+                ? `ano seco ${formatNumber(soilCarryover.driest, 0)} mm`
+                : "início da safrinha"
+            }}
+          </div>
         </div>
 
         <div
-          v-if="analise.agua_subterranea?.trend_mm_year !== undefined && analise.agua_subterranea?.trend_mm_year !== null"
+          v-if="
+            analise.agua_subterranea?.trend_mm_per_year !== undefined &&
+            analise.agua_subterranea?.trend_mm_per_year !== null
+          "
           class="rounded-lg border border-border bg-surface p-2.5"
         >
           <div class="text-[10px] uppercase tracking-wider text-muted">
             Água subterrânea
           </div>
           <div class="mt-0.5 font-mono text-base font-semibold text-ink tabular-nums">
-            {{ formatNumber(analise.agua_subterranea.trend_mm_year, 1) }} mm/ano
+            {{ formatNumber(analise.agua_subterranea.trend_mm_per_year, 1) }} mm/ano
           </div>
-          <div class="text-[10px] text-muted">GRACE-FO / GLDAS</div>
+          <div class="truncate text-[10px] text-muted">
+            {{
+              analise.agua_subterranea.direction
+                ? `${analise.agua_subterranea.direction} · GRACE-FO / GLDAS`
+                : "GRACE-FO / GLDAS"
+            }}
+          </div>
         </div>
       </section>
 
