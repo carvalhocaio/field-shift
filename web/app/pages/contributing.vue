@@ -119,8 +119,8 @@ const catalogRules = [
     </section>
 
     <!-- Regras do catálogo + exemplo YAML -->
-    <section class="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-      <div class="space-y-3">
+    <section class="grid gap-4 lg:grid-cols-2">
+      <div class="min-w-0 space-y-3">
         <h2 class="font-display text-xl font-semibold text-ink">
           Regras para fontes do catálogo
         </h2>
@@ -141,7 +141,7 @@ const catalogRules = [
         </div>
       </div>
 
-      <div class="space-y-3">
+      <div class="min-w-0 space-y-3">
         <h2 class="font-display text-xl font-semibold text-ink">
           Exemplo de citação em <code>crops.yaml</code>
         </h2>
@@ -166,7 +166,7 @@ crops:
 
     <!-- Setup e CI -->
     <section class="grid gap-4 lg:grid-cols-2">
-      <article class="space-y-3 rounded-lg border border-border bg-surface p-5">
+      <article class="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-5">
         <div class="flex items-center gap-2">
           <Terminal class="h-5 w-5 text-accent" />
           <h2 class="font-display text-base font-semibold text-ink">
@@ -189,7 +189,7 @@ pnpm --dir web test:e2e
 uv run swath --serve</code></pre>
       </article>
 
-      <article class="space-y-3 rounded-lg border border-border bg-surface p-5">
+      <article class="min-w-0 space-y-3 rounded-lg border border-border bg-surface p-5">
         <div class="flex items-center gap-2">
           <GitPullRequest class="h-5 w-5 text-accent" />
           <h2 class="font-display text-base font-semibold text-ink">
