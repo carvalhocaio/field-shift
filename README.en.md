@@ -79,7 +79,7 @@ the rains, and in the tropical northern hemisphere they shift by six more months
 You need Python 3.12+ and [uv](https://docs.astral.sh/uv/). No key is required: the form on the `make mapa`
 page uses public data only (NASA POWER, MODIS, CONAB and IBGE). A Gemini API key from
 [Google AI Studio](https://aistudio.google.com/apikey) adds the conversation and the evaluations, and a free
-[Earthdata token](https://urs.earthdata.nasa.gov/users/new) adds GPM IMERG rain, SMAP, GLDAS and HLS. Keys are
+[Earthdata token](https://urs.earthdata.nasa.gov/users/new) (or `EARTHDATA_USERNAME`/`EARTHDATA_PASSWORD` for automatic 60-day renewal in runtime) adds GPM IMERG rain, SMAP, GLDAS and HLS. Keys are
 yours: calls go through your own account and quota, and nothing passes through a project server.
 
 ```bash
@@ -91,7 +91,7 @@ make mapa              # FastAPI + Nuxt 4 page on http://127.0.0.1:8765
 ```
 
 With Docker, `docker compose up --build -d` serves the same single-port app on `http://127.0.0.1:8765` with no Python
-or Node.js install in runtime; there is no login yet, so read the warning in "Rodar no seu servidor" in the Portuguese README before
+or Node.js install in runtime; Swath is intentionally stateless (no user accounts or login), so read the warning in "Rodar no seu servidor" in the Portuguese README before
 opening it to other people.
 
 With a Gemini key, `make demo` runs the example field end to end, and `make chat` talks to the agent in the terminal. The first query
@@ -108,7 +108,7 @@ make test
 
 - The planting calendar is the Cerrado's, shifted by the onset of the rains; cycle lengths are not recomputed, and
   there are no winter crops (wheat, oats).
-- **143 of 143 (100%)** agronomic catalog values in `crops.yaml` have a published open source, though none has been reviewed by an agronomist yet. In `economics_estimates.yaml`, the variable cost of millet remains a project estimate, and the costs of cowpea, sunn hemp and brachiaria come from 2020 and 2021 sources brought to 2026 by CONAB's cost rise in the same region. All of them are marked in the report and on the `/references` page.
+- **143 of 143 (100%)** agronomic catalog values in `crops.yaml` have a published open source, though none has been reviewed by an agronomist yet. In `economics_estimates.yaml`, **100% of crops** also cite open published sources: brachiaria uses direct 2025 Cerrado data (*Agrarian Academy* 2026), while cowpea, sunn hemp, and millet come from pre-2024 sources indexed to 2026 via CONAB. All of them are marked in the report and on the `/references` page.
 - The margin uses reference yields and costs, not the farm's own.
 - Rain and soil data come from the center of the field, at 9 to 50 km resolution; the 250 m NDVI mixes in
   neighboring fields.

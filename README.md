@@ -814,25 +814,23 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
 
 ## Roadmap
 
-O núcleo agronômico (6 fontes NASA, CONAB/IBGE, 143/143 parâmetros do catálogo com fonte) e o produto web **Swath** (`v0.3.0`) já estão no ar. Abaixo ficam as entregas concluídas e os próximos passos abertos para contribuição:
+O núcleo agronômico (6 fontes NASA, CONAB/IBGE, 143/143 parâmetros do catálogo com fonte e 100% de `economics_estimates.yaml` com fonte aberta publicada) e o produto web **Swath** (`v0.3.0`) estão concluídos e no ar. Por decisão de arquitetura, a aplicação é intencionalmente **stateless** (sem contas de usuário/login nem banco de conversas persistido no servidor).
 
-**1. Veracidade dos dados**
-- [x] Fontes para todos os 143 valores de `crops.yaml` (100% de cobertura publicada)
+**Entregas concluídas**
+- [x] Fontes abertas para todos os 143 valores de `crops.yaml` (100% de cobertura publicada)
 - [x] Fonte para o custo do milheto em `economics_estimates.yaml` (Gerlach et al., *Pesquisa Agropecuária Tropical*, 2013, atualizado a 2026 via CONAB) e braquiária atualizada para medição direta da safrinha 2025 (*Agrarian Academy*, 2026)
-- [ ] Custos de 2024 em diante para feijão-caupi e crotalária: hoje são fontes de 2020 e 2021 levadas a
-  2026 pela alta do custo do milho safrinha da CONAB no mesmo painel
-- [ ] Revisão por um agrônomo: onde há fonte, vale a fonte, mas nenhum valor passou por um
-- [ ] Adiado: fontes da Fundação MT. O ensaio de Rondonópolis saiu na Nematropica, que recusa o acesso automático,
-  e a notícia no site da fundação saiu do ar; entra quando houver o PDF
-
-**2. Produto**
-- [x] Novo nome do projeto (**Swath**)
-- [x] Nova interface web (Nuxt 4 + Vue 3 + Tailwind CSS v4) com busca de municípios e temas Campo/Orbital
+- [x] Novo nome do projeto (**Swath**) e interface web Nuxt 4 + Vue 3 + Tailwind CSS v4 com busca de municípios e temas Campo/Orbital
 - [x] Deploy público gratuito no Fly.io (`swath-agro.fly.dev`, modo formulário)
 - [x] Conversa multi-provedor via BYOK (`Google Gemini`, `OpenAI`, `Anthropic`, `OpenRouter` e `Groq`)
+- [x] Exportação em PDF/impressão com cabeçalho e rodapé institucional do Swath
+- [x] Renovação automática em runtime do token NASA Earthdata Login via `EARTHDATA_USERNAME` e `EARTHDATA_PASSWORD`
 - [x] CI/CD automatizado (GitHub Actions: lint/testes/E2E, Trespass, release GHCR e deploy contínuo no Fly.io)
-- [ ] Adiado: conversas guardadas fora da instância para sobreviverem quando ela desliga (Postgres / Cloud SQL)
-- [ ] Login, por último
+
+**Veracidade dos dados (contribuições abertas)**
+- [ ] Custos de 2024 em diante para feijão-caupi e crotalária: hoje são fontes de 2020 e 2021 levadas a
+  2026 pela alta do custo do milho safrinha da CONAB no mesmo painel
+- [ ] Revisão do catálogo por um agrônomo: onde há fonte, vale a fonte, mas nenhum valor passou por um
+- [ ] Fontes da Fundação MT (*Nematropica*), quando houver acesso ao PDF aberto
 
 ## Contribuindo
 
