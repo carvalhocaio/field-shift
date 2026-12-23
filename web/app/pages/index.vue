@@ -167,7 +167,7 @@ function handleBackToForm() {
   <main class="lg:flex lg:h-[calc(100vh-3.5rem)] lg:overflow-hidden">
     <!-- Map Column -->
     <section
-      class="no-print relative h-[44vh] w-full border-b border-border lg:h-full lg:border-b-0 lg:border-r"
+      class="no-print relative h-[44vh] w-full overflow-hidden border-b border-border lg:h-full lg:border-b-0 lg:border-r"
       :class="expandedReport ? 'lg:hidden' : 'lg:flex-1'"
     >
       <ClientOnly>

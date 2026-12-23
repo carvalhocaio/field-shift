@@ -29,7 +29,7 @@ function toggleTheme() {
     class="no-print sticky top-0 z-30 h-14 border-b border-border bg-surface/95 backdrop-blur-sm"
   >
     <div
-      class="flex h-full w-full items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6"
+      class="flex h-full w-full items-center justify-between gap-1.5 px-2.5 sm:gap-4 sm:px-6"
     >
       <div class="flex items-center gap-2 sm:gap-3">
         <NuxtLink
@@ -48,12 +48,12 @@ function toggleTheme() {
         </span>
       </div>
 
-      <nav class="flex min-w-0 items-center gap-0.5 sm:gap-2" aria-label="Principal">
+      <nav class="flex min-w-0 items-center gap-0.5 overflow-x-auto sm:gap-2" aria-label="Principal">
         <NuxtLink
           v-for="item in navLinks"
           :key="item.to"
           :to="item.to"
-          class="whitespace-nowrap rounded-md px-1.5 py-1 text-xs font-medium transition-colors sm:px-2.5 sm:py-1.5 sm:text-sm"
+          class="whitespace-nowrap rounded-md px-1.5 py-1 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1.5 sm:text-sm"
           :class="
             route.path === item.to
               ? 'bg-accent-soft text-accent'

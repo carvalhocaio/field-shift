@@ -578,7 +578,7 @@ async function sendMessage() {
       class="flex-1 space-y-3 overflow-y-auto rounded-lg border border-border bg-surface p-3"
       aria-live="polite"
     >
-      <p v-if="!messages.length" class="text-xs leading-relaxed text-muted">
+      <p v-if="!messages.length" class="text-sm leading-relaxed text-muted">
         Conte o que planta hoje no talhão, onde fica e o que mais importa
         (por exemplo: <em>"Planto soja e milho safrinha em Sorriso-MT, quero
         reduzir nematoides"</em>).
@@ -587,7 +587,7 @@ async function sendMessage() {
       <div
         v-for="(msg, idx) in messages"
         :key="idx"
-        class="text-xs"
+        class="text-sm leading-relaxed"
         :class="
           msg.role === 'user'
             ? 'ml-auto max-w-[85%] rounded-lg bg-accent-soft px-3 py-2 text-ink'
@@ -602,7 +602,7 @@ async function sendMessage() {
           <p class="whitespace-pre-wrap">{{ splitUserMessage(msg.text).main }}</p>
           <p
             v-if="splitUserMessage(msg.text).hasOutline"
-            class="mt-1 text-[11px] text-muted"
+            class="mt-1 text-xs text-muted"
           >
             + contorno do talhão desenhado no mapa
           </p>
@@ -637,7 +637,7 @@ async function sendMessage() {
         :disabled="sending"
         placeholder="Mensagem sobre o talhão..."
         data-testid="chat-input"
-        class="min-w-0 flex-1 resize-y rounded-md border border-border bg-surface px-2.5 py-2 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+        class="min-w-0 flex-1 resize-y rounded-md border border-border bg-surface px-3 py-2.5 text-sm leading-relaxed text-ink placeholder:text-muted focus:border-accent focus:outline-none"
         @keydown.enter.exact.prevent="sendMessage"
       />
       <button
