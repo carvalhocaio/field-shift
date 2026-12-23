@@ -4,7 +4,8 @@
 
 ## Como foi conferido
 
-- [ ] `make check` passa (lint e testes offline)
+- [ ] `make check` passa (`ruff`, `mypy` e `pytest` offline)
+- [ ] Se alterou `web/`: `make web-test && make web-build && make web-e2e` passam
 - [ ] Teste novo para o comportamento novo
 - [ ] Nenhuma gravação em `fixtures/http` contém token, senha ou chave
 - [ ] Mudança no catálogo: cada nota diz só o que a página citada diz, e `make catalogo-fontes` foi rodado

@@ -1,6 +1,6 @@
 # Código de conduta
 
-O Field Shift junta gente de áreas diferentes: quem programa, quem pesquisa, quem trabalha no campo. Cada uma
+O Swath junta gente de áreas diferentes: quem programa, quem pesquisa, quem trabalha no campo. Cada uma
 sabe coisas que as outras não sabem, e o projeto só fica confiável se todas se sentirem à vontade para corrigir
 um número, discordar de uma fonte ou perguntar o óbvio. Este código diz o que se espera de quem participa e o que
 acontece quando isso não é cumprido.
@@ -29,7 +29,7 @@ acontece quando isso não é cumprido.
 ## Onde vale
 
 Em todos os espaços do projeto: issues, pull requests, comentários, discussões e qualquer conversa em que alguém
-fale em nome do Field Shift.
+fale em nome do Swath.
 
 ## Como avisar
 
@@ -57,5 +57,5 @@ removidos.
 
 ## Origem
 
-Este código foi escrito para o Field Shift a partir do [Contributor Covenant](https://www.contributor-covenant.org/),
+Este código foi escrito para o Swath a partir do [Contributor Covenant](https://www.contributor-covenant.org/),
 versão 2.1, que é distribuído sob a licença CC BY 4.0.

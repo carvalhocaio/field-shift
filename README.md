@@ -1,17 +1,19 @@
-# Field Shift
+# Swath
 
-[![CI](https://github.com/carvalhocaio/field-shift/actions/workflows/ci.yml/badge.svg)](https://github.com/carvalhocaio/field-shift/actions/workflows/ci.yml)
+[![CI](https://github.com/carvalhocaio/swath/actions/workflows/ci.yml/badge.svg)](https://github.com/carvalhocaio/swath/actions/workflows/ci.yml)
 
-**Um agente que compara rotações de culturas usando dados de satélite e clima da NASA.**
+**Um agente e aplicação web determinística que compara rotações de culturas usando dados de satélite e clima da NASA.**
+
+Demo pública gratuita (modo formulário, sem chave de IA): **[swath-agro.fly.dev](https://swath-agro.fly.dev)**
 
 *In English: [short summary](README.en.md).*
 
 Exploração do desafio [*Field Shift: Adapting Farms with NASA Data*](https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/)
-(NASA Space Apps Challenge 2026), refeito fora da competição como um workflow de agentes com o
+(NASA Space Apps Challenge 2026), refeito fora da competição como uma aplicação web **FastAPI + Nuxt 4** e um workflow de agentes com o
 [Google Agent Development Kit (ADK)](https://github.com/google/adk-python).
 
-O produtor diz onde fica o talhão, o que planta hoje e o que mais importa para ele: num **formulário**, que não
-precisa de chave nenhuma, ou numa **conversa** em linguagem natural, com a sua chave do Gemini. O Field Shift busca 20 anos de clima e 3 anos de NDVI daquele ponto, avalia todas as rotações viáveis do
+O produtor diz onde fica o talhão (desenhando no mapa ou buscando entre 3.226 municípios), o que planta hoje e o que mais importa para ele: num **formulário**, que não
+precisa de chave nenhuma, ou numa **conversa** em linguagem natural, com a sua chave do Gemini. O Swath busca 20 anos de clima e 3 anos de NDVI daquele ponto, avalia todas as rotações viáveis do
 calendário do Cerrado e entrega um relatório que compara a **rotação atual com três alternativas**. Para cada uma,
 o relatório explica por que ela foi sugerida, que evidência a sustenta, quais benefícios e riscos ela tem e o que
 ainda precisa ser validado em campo.
@@ -19,8 +21,7 @@ ainda precisa ser validado em campo.
 > [!IMPORTANT]
 > É uma ferramenta de **apoio à decisão**, feita para explorar a ideia. Ela não substitui o produtor nem o
 > agrônomo local. Os valores agronômicos do catálogo são indicativos: a página `/references` do `make mapa` e
-> [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md) mostram quais têm fonte publicada e quais são estimativas
-> do projeto.
+> [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md) mostram as fontes publicadas de todos os **143 parâmetros** do catálogo e quais custos econômicos ainda são estimativas do projeto.
 
 ---
 
@@ -95,12 +96,12 @@ flowchart LR
 A página do `make mapa` abre num formulário: o talhão desenhado no mapa (ou um ponto), o que se planta no verão,
 na safrinha e na entressafra, os pesos de cada objetivo e as restrições. Preços, análise de solo, laudo
 nematológico e observações são opcionais. O formulário monta o mesmo `FieldProfile` que o `extract` tira da
-conversa ([`form.py`](src/field_shift/form.py)) e passa pelas mesmas checagens do `check`, então os erros são as
+conversa ([`form.py`](src/swath/form.py)) e passa pelas mesmas checagens do `check`, então os erros são as
 mesmas perguntas da conversa. A análise roda os mesmos passos dos nós `climate`, `vegetation`, `soil`,
-`groundwater` e `rotations`, sem o grafo e sem modelo ([`analysis.py`](src/field_shift/analysis.py)); um teste
+`groundwater` e `rotations`, sem o grafo e sem modelo ([`analysis.py`](src/swath/analysis.py)); um teste
 confere que, para o mesmo perfil, ela dá o mesmo JSON que a conversa entrega ao `strategist`.
 
-O relatório é montado direto desse JSON ([`report.py`](src/field_shift/report.py)), nas mesmas seções que o
+O relatório é montado direto desse JSON ([`report.py`](src/swath/report.py)), nas mesmas seções que o
 `strategist` escreve, com frases fixas em volta dos números. Um teste faz a conferência do `reviewer`: todo número
 do texto precisa existir no JSON. O texto é menos fluido que o do Gemini (as frases de evidência e de risco vêm do
 domínio como estão, e "por que foi sugerida" só lista as prioridades que a alternativa melhora), mas não tem como
@@ -129,7 +130,7 @@ você> Por que a crotalária ficou à frente?
 agente> (resposta curta, com os números da análise)
 ```
 
-A conversa fica guardada num SQLite local, o mesmo do `adk web` (`src/field_shift/.adk/session.db`), e pode ser
+A conversa fica guardada num SQLite local, o mesmo do `adk web` (`src/swath/.adk/session.db`), e pode ser
 retomada em outro dia, no terminal ou na Dev UI. `make sessoes` lista as conversas com a data e o talhão, e
 `make retomar` continua a mais recente, com o perfil e os dados da NASA já buscados:
 
@@ -139,17 +140,17 @@ Retomando a conversa 94da2616-...  17/12/2026 09:17  Lucas do Rio Verde.
 você> E se renda for o que mais importa?
 ```
 
-Para guardar em outro banco, `FIELD_SHIFT_SESSION_URI` aceita os mesmos endereços que `adk web
+Para guardar em outro banco, `SWATH_SESSION_URI` (ou o alias `FIELD_SHIFT_SESSION_URI`) aceita os mesmos endereços que `adk web
 --session_service_uri` (`sqlite:///caminho.db`, `memory://` ou, instalando o SQLAlchemy e o driver, outro banco); `make web` repassa a
 variável quando ela está no ambiente.
 
 ## O princípio: o LLM não calcula
 
-O maior risco de um "agente agrônomo" é ele gerar conselhos plausíveis e errados. Por isso o Field Shift separa
+O maior risco de um "agente agrônomo" é ele gerar conselhos plausíveis e errados. Por isso o Swath separa
 as responsabilidades:
 
 - **Números** vêm só dos nós determinísticos (`domain/`), que são testados e reproduzíveis.
-- **Conhecimento agronômico** vem de um catálogo curado e versionado ([`crops.yaml`](src/field_shift/domain/crops.yaml)),
+- **Conhecimento agronômico** vem de um catálogo curado e versionado ([`crops.yaml`](src/swath/domain/crops.yaml)),
   nunca da memória do modelo.
 - **Os LLMs** fazem o que fazem bem: entendem o pedido, explicam com clareza e revisam o texto. O estrategista
   tem uma regra inegociável: *usar apenas números que estão no JSON*. O revisor recebe o mesmo JSON e confere o
@@ -231,15 +232,9 @@ que planta: o contorno em GeoJSON vai junto com a mensagem, sem copiar e colar. 
 contorno. Assim dá para ver, antes da análise, se o desenho pegou reserva, sede ou estrada. Ela também avisa quando
 o talhão é menor que um pixel ou passa de 10 km do centro. A conta é feita pelo mesmo código do agente: a grade
 global do MODIS é calculada localmente, sem chamar a NASA, e um teste confere que ela é a mesma que o serviço da
-ORNL devolve. A página usa Leaflet e Leaflet-Geoman (jsDelivr, com hash de integridade) e imagens da Esri.
+ORNL devolve. A página usa Leaflet e Leaflet-Geoman empacotados localmente no frontend Nuxt 4 e imagens de satélite da Esri.
 
-**Referências.** O link "Referências" da página abre `/references`, com todo o conhecimento agronômico que o
-agente usa, escrito para o produtor e o agrônomo, não para o programador: o que cada produto de satélite mede e
-para que serve, como cada nota é calculada (água, solo, nitrogênio, pragas, renda, forragem, viabilidade e o plano
-de dois anos), cada valor do catálogo com a sua fonte ou marcado como estimativa, as divergências registradas e a
-bibliografia completa. A página é gerada das mesmas constantes, do mesmo catálogo e dos mesmos arquivos de preço
-que o agente usa ([`references.py`](src/field_shift/references.py)): quando uma regra ou um valor muda, ela muda
-junto, e um teste confere que cada valor e cada fonte do catálogo aparece nela.
+**Referências, Sobre e Contribuir.** Os links da barra superior levam para `/references` (todo o conhecimento agronômico que o agente usa, gerado de [`references.py`](src/swath/references.py) e `/api/references`), `/about` (resumo da arquitetura e critérios) e `/contributing` (guia rápido para colaborar no catálogo ou no código). Um teste confere que cada valor e cada fonte do catálogo aparece na página de referências.
 
 Enquanto o agente trabalha, a página mostra cada etapa assim que ela começa (clima, vegetação, solo, água
 subterrânea, comparação, relatório, revisão). O servidor roda um turno do agente por mensagem e devolve uma linha
@@ -311,20 +306,20 @@ ficam de fora porque não mudam com a rotação escolhida.
 |---|---|
 | Produtividade esperada e custo variável | Planilhas de custo de produção da [CONAB](https://www.gov.br/conab/pt-br/atuacao/informacoes-agropecuarias/custos-de-producao/planilhas-de-custos-de-producao), do painel mais próximo do talhão que tem a cultura (Sorriso, Rio Verde, Barreiras, Primavera do Leste...), safra 2024 em diante; a mais de 1.500 km, a cultura fica sem margem |
 | Preço | O que o produtor informar na conversa; se não informar, a média das últimas 52 semanas do preço recebido pelo produtor no estado do talhão (ou, se ele não tem cotação da cultura, no do painel da CONAB mais próximo, com aviso no relatório), da série semanal de [Preços Agropecuários da CONAB](https://portaldeinformacoes.conab.gov.br/precos-agropecuarios.html), com a semana mais barata e a mais cara; para girassol e gergelim, que a CONAB não cota, o preço médio do último ano da [Produção Agrícola Municipal do IBGE](https://sidra.ibge.gov.br/tabela/5457) (valor da produção dividido pela quantidade). Os dois são levados ao município do talhão pela diferença entre o preço do município e o do estado na mesma tabela do IBGE |
-| Culturas sem planilha da CONAB | Gergelim: custo da Embrapa Amazônia Oriental (Paragominas, PA, 2023) e produtividade conferida com a CONAB. Feijão-caupi: produtividade de 1.080 kg/ha do painel de feijão de 2ª safra da CONAB em Sorriso (2021) e custo desse painel levado a 2026 pela alta do milho safrinha da CONAB em Sorriso. Crotalária e braquiária: custo da Embrapa Agropecuária Oeste (Dourados, 2020), levado a 2026 do mesmo jeito pelo painel de Dourados. Nabo forrageiro: custo de um ensaio da Embrapa Trigo na Região Sul (notícia de 2025). Milheto: custo estimado pelo projeto. Os custos levados a 2026 e os estimados ficam marcados no relatório ([`economics_estimates.yaml`](src/field_shift/domain/economics_estimates.yaml)) |
+| Culturas sem planilha da CONAB | Gergelim: custo da Embrapa Amazônia Oriental (Paragominas, PA, 2023) e produtividade conferida com a CONAB. Feijão-caupi: produtividade de 1.080 kg/ha do painel de feijão de 2ª safra da CONAB em Sorriso (2021) e custo desse painel levado a 2026 pela alta do milho safrinha da CONAB em Sorriso. Crotalária e braquiária: custo da Embrapa Agropecuária Oeste (Dourados, 2020), levado a 2026 do mesmo jeito pelo painel de Dourados. Nabo forrageiro: custo de um ensaio da Embrapa Trigo na Região Sul (notícia de 2025). Milheto: custo estimado pelo projeto. Os custos levados a 2026 e os estimados ficam marcados no relatório ([`economics_estimates.yaml`](src/swath/domain/economics_estimates.yaml)) |
 
 Custos e preços são do Brasil, então um talhão fora do país fica sem margem, e a renda não entra na nota. O contorno
 é a [malha territorial do IBGE](https://servicodados.ibge.gov.br/api/docs/malhas?versao=3) de qualidade máxima
-([`brazil_outline.json`](src/field_shift/domain/brazil_outline.json), gerado por `make fronteira`): as malhas mais
+([`brazil_outline.json`](src/swath/domain/brazil_outline.json), gerado por `make fronteira`): as malhas mais
 simples põem cidades gêmeas da fronteira, como Santana do Livramento e Rivera, do lado errado. Sem isso, um talhão
 na Bolívia a 360 km de Campo Novo do Parecis recebia preços e custos de Mato Grosso. O estado do talhão vem da
 malha dos estados do IBGE, de qualidade intermediária
-([`brazil_states.json`](src/field_shift/domain/brazil_states.json)): antes o preço era o do estado do painel mais
+([`brazil_states.json`](src/swath/domain/brazil_states.json)): antes o preço era o do estado do painel mais
 próximo, e um talhão em Vilhena (RO) recebia o preço de Mato Grosso. A malha intermediária tem um quarto do tamanho
 da máxima, então um talhão a cerca de um quilômetro da divisa pode receber o preço do vizinho.
 
 `make economia` baixa as planilhas e a série de preços da CONAB, consulta o IBGE e grava
-[`economics.yaml`](src/field_shift/domain/economics.yaml), com o painel, a safra e o mês de referência de cada
+[`economics.yaml`](src/swath/domain/economics.yaml), com o painel, a safra e o mês de referência de cada
 custo e o período de cada preço. O agente só lê esse arquivo, então uma análise não depende de a CONAB ou o IBGE
 estarem no ar. Com o preço da CONAB vem também a margem na semana mais barata e na mais cara do ano: em MT, a soja
 foi de R$ 102 a R$ 142 a saca nas 52 semanas até 11/12/2026, e a margem da soja de R$ 1,8 mil a R$ 4,2 mil por
@@ -334,7 +329,7 @@ O preço vai do estado para o município. A CONAB tem série semanal só por est
 município só tem dezembro de 2025), e os preços regionais do IMEA para Mato Grosso não são publicados para
 download. Mas o IBGE publica todo ano, para cada município, quanto se colheu de cada cultura e quanto isso valeu,
 e a divisão dá o preço médio recebido ali. `make economia` grava em
-[`municipal_prices.yaml`](src/field_shift/domain/municipal_prices.yaml) a razão entre esse preço e o do estado,
+[`municipal_prices.yaml`](src/swath/domain/municipal_prices.yaml) a razão entre esse preço e o do estado,
 para os municípios que colheram ao menos 500 t da cultura, e descarta razões mais de 30% longe de 1, que são
 erro de dado. A análise aplica a razão do município mais próximo do talhão (até 40 km do centro dele, no mesmo
 estado) à média de 52 semanas da CONAB, que guarda a semana mais recente e ganha a diferença local. Em MT, a soja
@@ -379,13 +374,13 @@ cultivar (há soja resistente a raças do nematoide de cisto e milheto, como o A
 
 ### Fontes do catálogo
 
-Cada valor que pontua uma rotação tem fonte publicada ou fica marcado como estimativa do projeto. As fontes ficam
-registradas uma vez no topo do [`crops.yaml`](src/field_shift/domain/crops.yaml), e cada cultura diz, campo a
+Cada valor que pontua uma rotação tem fonte publicada. As fontes ficam
+registradas uma vez no topo do [`crops.yaml`](src/swath/domain/crops.yaml), e cada cultura diz, campo a
 campo, qual publicação sustenta o valor, em que página do PDF e se a fonte **apoia** ou **diverge**. Quando
 diverge, a nota explica por que o valor foi mantido. `make catalogo-fontes` gera
 [`docs/catalogo-fontes.md`](docs/catalogo-fontes.md), e um teste falha se o documento ficar defasado.
 
-Hoje 134 de 143 valores têm fonte: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
+Hoje **143 de 143 valores (100%)** do catálogo têm fonte publicada: hospedabilidade a nematoides (Embrapa Soja, Embrapa Agropecuária Oeste, Embrapa
 Gado de Corte), água no ciclo das culturas de grão e sensibilidade à seca, ao calor e à geada de milho, soja,
 algodão, sorgo e girassol (FAO Irrigation and Drainage Paper 66), palha das plantas de cobertura (Embrapa Cerrados
 e o ensaio de Pacheco et al. em Goiás), palha e nitrogênio do milho (Embrapa Milho e Sorgo), água, seca, clima, palha e
@@ -408,9 +403,7 @@ Soja, Embrapa Meio-Norte e Pesquisa Veterinária Brasileira 2024), galhas no gir
 exigido pela crotalária (Embrapa Agrobiologia), nitrogênio deixado pelo girassol (Embrapa Clima Temperado) e água
 no ciclo da crotalária (C. juncea em lisímetro, Irriga 2016), nitrogênio exigido pelo nabo (Ageitec, Embrapa) e
 forragem do gergelim e do nabo (Embrapa Agrossilvipastoril, anuário COMIGO 2020) e nitrogênio exigido pela
-braquiária (Consórcio milho-braquiária, Embrapa Agropecuária Oeste 2013). Os 9 valores restantes são estimativas:
-forragem de soja e algodão (3), nitrogênio deixado pelo algodão e pelo gergelim (3), palha do gergelim (1), água no
-ciclo da braquiária (1) e nematoide de cisto no gergelim (1). O catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
+braquiária (Consórcio milho-braquiária, Embrapa Agropecuária Oeste 2013), forragem de soja e de algodão (Embrapa Pecuária Sudeste, Embrapa Clima Temperado e Embrapa Algodão), nitrogênio deixado por algodão e gergelim (Embrapa Algodão, UFMT e Embrapa), palha do gergelim (Boletim de Pesquisa Embrapa), água no ciclo da braquiária (Embrapa Cerrados / UFMS) e nematoide de cisto no gergelim (Fontaneli / SBZ 2006 e Embrapa Algodão). O catálogo não tem mais um índice de renda: a renda vem só da margem em reais, e sem
 margem não entra na nota. A fonte confirma a direção e a ordem de grandeza; a escala de 0 a 1 é do projeto.
 
 Sem um agrônomo para revisar o catálogo, a regra é seguir a fonte publicada: onde ela contradiz o valor, o valor
@@ -510,11 +503,11 @@ do `make mapa` usa só dados públicos (NASA POWER, MODIS, CONAB e IBGE). Cada c
 As chaves são suas: as chamadas saem da sua conta e da sua cota, e nada passa por um servidor do projeto.
 
 ```bash
-git clone https://github.com/carvalhocaio/field-shift.git
-cd field-shift
+git clone https://github.com/carvalhocaio/swath.git
+cd swath
 make sync
 cp .env.example .env   # as chaves são opcionais
-make mapa              # página com o mapa, o formulário e, com a chave do Gemini, a conversa
+make mapa              # FastAPI + Nuxt 4 em http://127.0.0.1:8765 (formulário sem chave e conversa com Gemini)
 ```
 
 Com a chave do Gemini, rode o talhão de exemplo de ponta a ponta:
@@ -526,7 +519,7 @@ make demo
 Ou descreva o seu próprio talhão:
 
 ```bash
-uv run python -m field_shift.cli "Tenho 300 ha em Rio Verde, GO (-17.8, -50.9). Planto soja e milho safrinha, tenho gado e quero economizar água."
+uv run python -m swath.cli "Tenho 300 ha em Rio Verde, GO (-17.8, -50.9). Planto soja e milho safrinha, tenho gado e quero economizar água."
 ```
 
 Ou explore o grafo, os eventos e o estado de cada nó na Dev UI do ADK:
@@ -557,15 +550,28 @@ make web
 | `make eval-variacao` | Roda os dois conjuntos três vezes e resume a aprovação por caso e por rubrica |
 | `make catalogo-fontes` | Regera `docs/catalogo-fontes.md`, com a fonte ou a marca de estimativa de cada valor do catálogo |
 | `make economia` | Regera `economics.yaml` com os custos e a série de preços da CONAB e os preços do IBGE |
+| `make web-install` | Instala as dependências do frontend Nuxt 4 (`pnpm --dir web install`) |
+| `make web-dev` | Sobe o servidor de desenvolvimento do Nuxt na porta `3000` com proxy para a API em `:8765` |
+| `make web-build` | Gera o bundle estático do frontend em `web/.output/public` |
+| `make web-test` | Roda `nuxt typecheck` e os testes unitários no Vitest |
+| `make web-e2e` | Roda os testes end-to-end no Playwright contra o FastAPI servindo o bundle estático |
 | `make fronteira` | Regera `brazil_outline.json` e `brazil_states.json`, os contornos do Brasil e dos estados da malha do IBGE |
+
+### Demo pública (Fly.io)
+
+Uma instância pública gratuita roda em **[swath-agro.fly.dev](https://swath-agro.fly.dev)** na região `gru` (São Paulo), usando o [`fly.toml`](fly.toml) e o [`Dockerfile`](Dockerfile) multi-stage (sem Node.js em runtime):
+
+- **Modo Formulário aberto:** não há `GOOGLE_API_KEY` configurada nessa instância, então a aba "Conversa" fica desativada e toda a análise roda de forma 100% determinística, sem custo de LLM.
+- **Escala a zero:** a máquina desliga quando fica ociosa e religa automaticamente no próximo acesso (o primeiro carregamento após hibernação pode levar alguns segundos).
+- **Proteção contra abuso:** `SWATH_RATE_LIMIT_PER_MIN=20` por IP nos endpoints de análise.
 
 ### Rodar no seu servidor
 
-Com Docker, a página do mapa sobe com um comando, sem instalar Python:
+Com Docker, a página do mapa sobe com um comando, sem instalar Python nem Node.js:
 
 ```bash
-git clone https://github.com/carvalhocaio/field-shift.git
-cd field-shift
+git clone https://github.com/carvalhocaio/swath.git
+cd swath
 docker compose up --build -d   # depois abra http://127.0.0.1:8765
 ```
 
@@ -581,118 +587,71 @@ processo roda como usuário comum, não como root.
 > acesso) e lembre que, com a `GOOGLE_API_KEY` no `.env`, quem abre a conversa gasta a cota da sua chave. Sem a
 > chave, a página publicada oferece só o formulário.
 
-Sem o Compose, a mesma imagem roda com `docker build -t field-shift .` e
-`docker run -p 127.0.0.1:8765:8765 --env-file .env field-shift` (o `--env-file` é opcional).
+Sem o Compose, a mesma imagem roda com `docker build -t swath .` e
+`docker run -p 127.0.0.1:8765:8765 --env-file .env swath` (o `--env-file` é opcional).
 
 ### Deploy no Cloud Run
 
-Hoje não há nada publicado: o serviço, as imagens, os segredos e as contas de serviço foram removidos em dezembro
-de 2026, enquanto o projeto muda de nome. Rodar `make deploy` de novo recria tudo como descrito abaixo.
-
-`make deploy` publica a mesma página do `make mapa` (mapa e conversa) no Cloud Run, a partir do
-[`Dockerfile`](Dockerfile), com o script [`deploy/cloud-run.sh`](deploy/cloud-run.sh). Ele precisa do `gcloud`
-autenticado, de um projeto com faturamento ativo e da `GOOGLE_API_KEY` no `.env`. O script:
-
-1. Ativa as APIs do Cloud Run, Cloud Build, Artifact Registry e Secret Manager.
-2. Cria duas contas de serviço só para o Field Shift: `field-shift-run`, que roda o serviço e lê os segredos, e
-   `field-shift-build`, que faz o build com o papel `roles/cloudbuild.builds.builder` (em projetos novos a conta
-   padrão do Cloud Build não tem permissão para ler o código enviado).
-3. Leva a `GOOGLE_API_KEY` e o `EARTHDATA_TOKEN` do `.env` para o Secret Manager por um pipe, sem mostrar os valores,
-   e só cria uma versão nova quando o valor mudou. O `.env` não vai para o build (`.gcloudignore`).
-4. Faz o build no Cloud Build e publica o serviço, privado (`--no-allow-unauthenticated`).
-
-O serviço não fica aberto na internet: cada mensagem gasta a chave do Gemini e a cota da NASA. Quem tem o papel
-`roles/run.invoker` no projeto (o dono já tem) abre a página com `make nuvem`, que cria um túnel autenticado com a
-conta do `gcloud` em `http://127.0.0.1:8765`. O túnel precisa do componente `cloud-run-proxy` do `gcloud`
-(`sudo apt-get install google-cloud-cli-cloud-run-proxy` quando o `gcloud` veio pelo apt, ou
-`gcloud components install cloud-run-proxy`). Sem ele, dá para chamar o serviço direto com um token de identidade:
-
-```bash
-curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" https://SEU-SERVICO.run.app/
-```
-
-Projeto, região e nome vêm de `GOOGLE_CLOUD_PROJECT` (senão, o projeto do `gcloud`), `FIELD_SHIFT_REGION`
-(`southamerica-east1`, São Paulo) e `FIELD_SHIFT_SERVICE` (`field-shift`). O serviço roda com uma instância de
-2 GiB, que desliga quando fica sem uso, e um turno pode levar até 15 minutos. As respostas gravadas em
-`fixtures/http` vão na imagem e servem de cache inicial; o que a instância busca da NASA fica no disco dela até ela
-desligar. O token do Earthdata vence em 60 dias: depois de trocar no `.env`, rode `make deploy` de novo.
+Caso prefira publicar de forma privada no Google Cloud Run com o modo Conversa ativo, o script [`deploy/cloud-run.sh`](deploy/cloud-run.sh) (`make deploy`) cria as contas de serviço (`swath-run` e `swath-build`), grava `GOOGLE_API_KEY` e `EARTHDATA_TOKEN` no Secret Manager via pipe e sobe o serviço privado (`--no-allow-unauthenticated`), acessível por túnel autenticado com `make nuvem`.
 
 ## Configuração
 
-As variáveis ficam no `.env` (veja [`.env.example`](.env.example)):
+As variáveis ficam no `.env` (veja [`.env.example`](.env.example)); os nomes antigos `FIELD_SHIFT_*` continuam aceitos como alias por compatibilidade:
 
 | Variável | Padrão | Descrição |
 |---|---|---|
 | `GOOGLE_API_KEY` | | Chave do Gemini, para a conversa e as avaliações; o formulário não usa |
-| `FIELD_SHIFT_MODEL` | `gemini-flash-latest` | Modelo dos nós LLM |
-| `FIELD_SHIFT_MODEL_TIMEOUT_SECONDS` | `180` | Tempo limite de cada chamada ao Gemini, nos nós do agente e no juiz das avaliações; passado o limite, a chamada é refeita |
-| `FIELD_SHIFT_MODEL_ATTEMPTS` | `3` | Tentativas por chamada ao Gemini, contando a primeira, para tempo esgotado e erros 429 e 503 |
-| `FIELD_SHIFT_SESSION_URI` | `src/field_shift/.adk/session.db` | Onde as conversas ficam guardadas, no formato de `adk web --session_service_uri` |
-| `FIELD_SHIFT_DATA_MODE` | `live` | `live` chama a NASA e grava as respostas; `replay` só lê as gravações |
-| `FIELD_SHIFT_CLIMATE_START_YEAR` / `_END_YEAR` | `2005` / `2024` | Janela do NASA POWER |
-| `FIELD_SHIFT_NDVI_YEARS` | `3` | Anos de NDVI, contados até o fim da janela climática |
-| `FIELD_SHIFT_HTTP_TIMEOUT_SECONDS` | `90` | Timeout das chamadas à NASA |
+| `SWATH_MODEL` | `gemini-flash-latest` | Modelo dos nós LLM |
+| `SWATH_MODEL_TIMEOUT_SECONDS` | `180` | Tempo limite de cada chamada ao Gemini, nos nós do agente e no juiz das avaliações; passado o limite, a chamada é refeita |
+| `SWATH_MODEL_ATTEMPTS` | `3` | Tentativas por chamada ao Gemini, contando a primeira, para tempo esgotado e erros 429 e 503 |
+| `SWATH_SESSION_URI` | `src/swath/.adk/session.db` | Onde as conversas ficam guardadas, no formato de `adk web --session_service_uri` |
+| `SWATH_DATA_MODE` | `live` | `live` chama a NASA e grava as respostas; `replay` só lê as gravações |
+| `SWATH_CLIMATE_START_YEAR` / `_END_YEAR` | `2005` / `2024` | Janela do NASA POWER |
+| `SWATH_NDVI_YEARS` | `3` | Anos de NDVI, contados até o fim da janela climática |
+| `SWATH_HTTP_TIMEOUT_SECONDS` | `90` | Timeout das chamadas à NASA |
 | `EARTHDATA_TOKEN` | | Token do [Earthdata Login](https://urs.earthdata.nasa.gov/) para o GPM IMERG, o SMAP, o GLDAS e o HLS. A conta precisa autorizar os aplicativos *NASA GESDISC DATA ARCHIVE* (IMERG e GLDAS) e *LP DAAC Data Pool* (HLS) |
-| `FIELD_SHIFT_EARTHDATA_WORKERS` | `6` | Requisições simultâneas à GES DISC, somando todos os talhões do processo |
+| `SWATH_EARTHDATA_WORKERS` | `6` | Requisições simultâneas à GES DISC, somando todos os talhões do processo |
+| `SWATH_RATE_LIMIT_PER_MIN` | `30` | Limite de requisições por minuto por IP em `/api/relatorio` e `/api/conversa` (`0` desativa) |
+| `SWATH_STATIC_DIR` | `web/.output/public` | Diretório do bundle estático Nuxt servido pelo FastAPI |
 
 ## Estrutura do projeto
 
 ```
-src/field_shift/
+src/swath/
 ├── agent.py              # root_agent para a CLI e a Dev UI do ADK
 ├── cli.py                # uma mensagem, conversa com --chat, --resume e --sessions
 ├── profile.py            # FieldProfile e IntakeTurn (perguntar, pronto ou responder)
 ├── settings.py
 ├── evaluation.py         # métrica customizada do adk eval (perfil extraído)
-├── references.py         # página /references: regras, valores e fontes que o agente usa
+├── references.py         # dados de /api/references e fallback de /references
 ├── analysis.py           # a análise sem modelo: dados da NASA e comparação de um talhão
 ├── form.py               # modo formulário: campos do produtor viram o perfil do talhão
 ├── report.py             # relatório do formulário, montado do JSON da análise sem modelo
 ├── eval_runs.py          # resumo de várias rodadas: aprovação por caso e por rubrica
+├── api/
+│   └── app.py            # FastAPI: /api/relatorio, /api/conversa, /api/municipios, /health, /ready e SPA
 ├── map/
-│   ├── server.py         # página local com mapa e conversa (make mapa), /api/relatorio e /references
-│   ├── conversation.py   # roda os turnos do agente para a página
-│   └── index.html        # mapa de satélite (Leaflet-Geoman) e conversa
+│   ├── server.py         # ponto de entrada Uvicorn (make mapa / swath --serve)
+│   └── conversation.py   # roda os turnos do agente para a página
 ├── agents/
 │   ├── workflow.py       # o grafo (Workflow + JoinNode)
 │   ├── prompts.py        # intake, answer, strategist, reviewer
 │   └── model.py          # Gemini com tempo limite e nova tentativa
 ├── data/
-│   ├── http.py           # cliente JSON com gravação/replay
-│   ├── power.py          # NASA POWER diário
-│   ├── giovanni.py       # séries de um ponto pela API do Giovanni (CSV)
-│   ├── imerg.py          # GPM IMERG diário (Giovanni) e mensal via OPeNDAP
-│   ├── gldas.py          # água subterrânea do GLDAS com assimilação do GRACE-FO
-│   ├── smap.py           # SMAP L4 zona radicular via OPeNDAP (Earthdata Cloud)
-│   ├── cog.py            # janela de um GeoTIFF otimizado (COG) por faixa de bytes
-│   ├── hls.py            # HLS 30 m: NDVI dos pixels dentro do talhão, cena a cena
-│   ├── modis.py          # MODIS NDVI via ORNL DAAC
-│   ├── economics_build.py # monta economics.yaml (custos e preços da CONAB, IBGE)
-│   └── brazil_build.py # monta brazil_outline.json e brazil_states.json (contornos do IBGE)
+│   └── ...               # clientes NASA POWER, IMERG, Giovanni, SMAP, GLDAS, HLS, MODIS, CONAB, IBGE
 └── domain/
-    ├── climate.py        # climatologia, ET₀, veranicos, início das chuvas
-    ├── vegetation.py     # resumo do NDVI
-    ├── soil.py           # água prontamente disponível para a safrinha (SMAP)
-    ├── groundwater.py    # tendência da água subterrânea da região
-    ├── patches.py        # manchas menos verdes dentro do talhão (HLS)
-    ├── lab.py            # análise de solo e laudo nematológico informados pelo produtor
-    ├── field.py          # contorno do talhão: área, centroide, pixels do MODIS dentro, UTM
-    ├── crops.yaml        # catálogo curado + regras regionais + fontes de cada valor
-    ├── crops.py
-    ├── economics.yaml    # custos e preços da CONAB, preços do IBGE (gerado por make economia)
-    ├── brazil_outline.json # contorno do Brasil, malha do IBGE (gerado por make fronteira)
-    ├── brazil_states.json # contorno dos estados, malha do IBGE (gerado por make fronteira)
-    ├── economics_estimates.yaml # custos das culturas sem planilha da CONAB, com fonte ou estimados
-    ├── economics.py      # margem por cultura no ponto do talhão
-    ├── catalog_sources.py # relatório de cobertura das fontes (docs/catalogo-fontes.md)
-    └── rotations.py      # enumeração, regras de calendário, pontuação, comparação
-Dockerfile                     # imagem do Cloud Run (página do mapa e conversa)
-deploy/cloud-run.sh            # make deploy: segredos no Secret Manager e serviço privado
-evals/
-├── field_shift.evalset.json   # 10 talhões com pedidos completos numa só mensagem
-├── eval_config.json           # métrica do perfil + rubricas julgadas por LLM
-├── conversa.evalset.json      # 7 conversas de vários turnos
-└── conversa_config.json       # status de cada turno + perfil final
+    ├── municipalities.py # busca offline de 3.226 municípios brasileiros
+    ├── crops.yaml        # catálogo curado (143/143 com fonte) + regras regionais
+    └── ...               # clima, solo, vegetação, economia, nematoides e pontuação
+web/                      # Frontend Nuxt 4 / Vue 3 / Tailwind v4 (temas Campo e Orbital)
+├── app/pages/            # / (mapa + formulário + conversa), /references, /about, /contributing
+├── tests/                # testes unitários (Vitest)
+└── e2e/                  # testes end-to-end (Playwright + FastAPI)
+Dockerfile                # build multi-stage (Nuxt estático -> Python 3.12-slim sem Node)
+compose.yaml              # self-hosted em porta única (8765) com volumes persistentes
+fly.toml                  # instância pública gratuita no Fly.io (gru)
+CHANGELOG.md              # histórico de versões (Keep a Changelog)
+CLAUDE.md                 # guia de arquitetura e invariantes para agentes
 ```
 
 ## Testes
@@ -833,12 +792,7 @@ Nenhuma nota oscilou entre as rodadas: nos casos atuais o agente é estável. O 
   23° N o agente não analisa.
 - **Culturas fora do catálogo** (trigo, cana, café, feijão-comum) não são avaliadas: o agente diz isso e
   pergunta se pode tratar o período como pousio ou como uma cultura do catálogo.
-- **Catálogo parcialmente sustentado.** 134 de 143 valores têm fonte publicada. Parte do nitrogênio, da
-  forragem e da palha são estimativas (a página `/references` marca cada uma). Algumas fontes de
-  clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde
-  há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da
-  entressafra do DF). A Fundação MT ainda não está entre as fontes: o ensaio dela com plantas de cobertura e
-  nematoides em Rondonópolis saiu na Nematropica, cujo site recusa o acesso automático.
+- **Catálogo com 100% de cobertura de fontes.** Todos os 143 valores agronômicos de `crops.yaml` têm fonte publicada citada página a página (a página `/references` mostra cada uma). Algumas fontes de clima são de fora do Cerrado (USDA, Weed Science): confirmam a direção, não o número. Nenhum valor passou por um agrônomo: onde há fonte, vale a fonte, mesmo quando ela mediu outra região ou época (a palha da crotalária e do sorgo vem da entressafra do DF). A Fundação MT ainda não está entre as fontes: o ensaio dela com plantas de cobertura e nematoides em Rondonópolis saiu na Nematropica, cujo site recusa o acesso automático.
 - **Dois anos, um efeito cruzado.** O plano de dois anos sempre parte da rotação atual, e só pragas passa de um
   ano para o outro: o nitrogênio deixado pela crotalária e a palha acumulada não beneficiam o ano seguinte.
 - **Resolução dos satélites.** Chuva e solo vêm do centro do talhão (IMERG ~10 km, SMAP 9 km, POWER ~50 km), e
@@ -862,9 +816,8 @@ O MVP responde à pergunta do desafio para um ponto no Cerrado. O que já foi fe
 no histórico de avaliações; aqui fica só o que falta.
 
 **1. Veracidade dos dados**
-- [ ] Fontes para os 9 valores do catálogo ainda estimados: forragem de soja e de algodão de 1ª e de 2ª safra;
-  nitrogênio deixado pelo algodão de 1ª e de 2ª safra e pelo gergelim; palha do gergelim; água no ciclo da braquiária; nematoide de cisto no gergelim
-- [ ] Fonte para o custo do milheto, que é estimativa do projeto
+- [x] Fontes para todos os 143 valores de `crops.yaml` (100% de cobertura publicada)
+- [ ] Fonte para o custo do milheto em `economics_estimates.yaml`, que é estimativa do projeto
 - [ ] Custos de 2024 em diante para feijão-caupi, crotalária e braquiária: hoje são fontes de 2020 e 2021 levadas a
   2026 pela alta do custo do milho safrinha da CONAB no mesmo painel
 - [ ] Revisão por um agrônomo: onde há fonte, vale a fonte, mas nenhum valor passou por um
@@ -872,12 +825,10 @@ no histórico de avaliações; aqui fica só o que falta.
   e a notícia no site da fundação saiu do ar; entra quando houver o PDF
 
 **2. Produto**
-- [ ] Novo nome do projeto
-- [ ] Deploy de novo depois da troca de nome: os recursos do Cloud Run foram removidos em dezembro de 2026, e
-  `make deploy` recria tudo
-- [ ] Adiado: conversas guardadas fora da instância para sobreviverem quando ela desliga. Pelo custo, Cloud SQL
-  fica ligado o mês todo (cerca de US$ 12 a 20 em São Paulo), e o Agent Engine Sessions cobra por uso; volta
-  junto com o deploy
+- [x] Novo nome do projeto (**Swath**)
+- [x] Nova interface web (Nuxt 4 + Vue 3 + Tailwind CSS v4) com busca de municípios e temas Campo/Orbital
+- [x] Deploy público gratuito no Fly.io (`swath-agro.fly.dev`, modo formulário)
+- [ ] Adiado: conversas guardadas fora da instância para sobreviverem quando ela desliga (Postgres / Cloud SQL)
 - [ ] Login, por último
 
 ## Contribuindo

@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Falha de segurança
-    url: https://github.com/carvalhocaio/field-shift/security/advisories/new
+    url: https://github.com/carvalhocaio/swath/security/advisories/new
     about: Um segredo que vaza ou outra falha de segurança vai pelo relato privado, não numa issue pública.

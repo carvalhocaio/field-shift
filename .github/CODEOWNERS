@@ -3,5 +3,5 @@
 *                                   @carvalhocaio
 
 # Catálogo, custos e fontes: a parte que mais pede revisão agronômica.
-/src/field_shift/domain/*.yaml      @carvalhocaio
+/src/swath/domain/*.yaml            @carvalhocaio
 /docs/catalogo-fontes.md            @carvalhocaio

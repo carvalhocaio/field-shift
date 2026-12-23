@@ -3,7 +3,7 @@
 ## Versões cobertas
 
 As correções de segurança entram na branch `main` e saem na versão seguinte. Versões já publicadas, como a
-`v0.1.0`, não recebem correção à parte: atualize para a mais recente.
+`v0.1.0` e a `v0.2.0`, não recebem correção à parte: atualize para a mais recente.
 
 ## Como reportar uma vulnerabilidade
 
@@ -14,8 +14,8 @@ mantenedores veem o relato, e a conversa sobre a correção acontece ali.
 
 Ajuda incluir:
 
-- o que dá para fazer com a falha e quem é afetado (quem roda o projeto na própria máquina, um deploy no Cloud Run,
-  quem colabora no repositório);
+- o que dá para fazer com a falha e quem é afetado (quem roda o projeto na própria máquina, a instância pública no
+  Fly.io, um deploy no Cloud Run ou quem colabora no repositório);
 - os passos para reproduzir, com a versão (o commit) usada;
 - se você já sabe, onde está no código e como corrigir.
 
@@ -37,9 +37,9 @@ pode ser publicado como aviso de segurança do repositório, com crédito a quem
 
 - Um número errado no relatório, uma fonte mal citada ou um valor do catálogo sem fonte: são erros de conteúdo,
   e vão numa issue pública, com o modelo "Erro" ou "Fonte ou correção do catálogo".
-- Uma vulnerabilidade já pública numa dependência: o Dependabot acompanha o `uv.lock`, as ações do GitHub e a
-  imagem do Docker. Se a falha da dependência alcança o Field Shift de um jeito que o aviso dela não cobre, aí
-  sim é um relato.
+- Uma vulnerabilidade já pública numa dependência: o Dependabot acompanha o `uv.lock`, o `web/pnpm-lock.yaml`,
+  as ações do GitHub e a imagem do Docker. Se a falha da dependência alcança o Swath de um jeito que o aviso dela
+  não cobre, aí sim é um relato.
 
 ## Como o projeto cuida dos segredos
 
@@ -51,9 +51,11 @@ pode ser publicado como aviso de segurança do repositório, com crédito a quem
 - O GitHub varre segredos e bloqueia o push que traz um. O workflow
   [Segurança](.github/workflows/security.yml) roda o [Trespass](https://github.com/carvalhocaio/trespass) a cada push,
   pull request e semana, e os achados aparecem na aba **Security**, em Code scanning.
-- A página do mapa recusa pedidos com mais de 1 MB. Na sua máquina (`make mapa`) ela escuta só em `127.0.0.1`;
-  no Cloud Run escuta em todas as interfaces do contêiner, mas o serviço é privado: só contas com permissão de
-  invocá-lo chegam a ele.
+- O frontend Nuxt (`web/`) renderiza Markdown via AST seguro, sem `v-html` ou `innerHTML`, e o servidor envia
+  cabeçalhos de segurança (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`).
+- O servidor recusa pedidos com mais de 1 MB e aplica rate limiting por IP (`SWATH_RATE_LIMIT_PER_MIN`). Na sua
+  máquina (`make mapa` / `swath --serve`) ele escuta só em `127.0.0.1`; na instância pública do Fly.io não há
+  `GOOGLE_API_KEY` (apenas o modo formulário determinístico); no Cloud Run o serviço é privado.
 
 ## Se a sua chave vazou
 

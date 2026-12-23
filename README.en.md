@@ -1,16 +1,18 @@
-# Field Shift
+# Swath
 
-[![CI](https://github.com/carvalhocaio/field-shift/actions/workflows/ci.yml/badge.svg)](https://github.com/carvalhocaio/field-shift/actions/workflows/ci.yml)
+[![CI](https://github.com/carvalhocaio/swath/actions/workflows/ci.yml/badge.svg)](https://github.com/carvalhocaio/swath/actions/workflows/ci.yml)
 
-**An agent that compares crop rotations using NASA climate and satellite data.**
+**An agent and deterministic web tool that compares crop rotations using NASA climate and satellite data.**
+
+Live public demo (form mode, no key required): **[swath-agro.fly.dev](https://swath-agro.fly.dev)**
 
 This is a short summary in English. The full documentation is the [README in Portuguese](README.md), and the
-agent itself talks to the farmer and writes its report in Brazilian Portuguese.
+application itself talks to the farmer and writes its report in Brazilian Portuguese.
 
-Field Shift started as an exploration of the NASA Space Apps Challenge 2026 challenge
+Swath started as an exploration of the NASA Space Apps Challenge 2026 challenge
 [*Field Shift: Adapting Farms with NASA Data*](https://www.spaceappschallenge.org/2026/challenges/adapting-farms-with-nasa-data/),
-rebuilt outside the competition as an agent workflow with the
-[Google Agent Development Kit (ADK)](https://github.com/google/adk-python).
+rebuilt outside the competition as a deterministic FastAPI + Nuxt 4 web application and a
+[Google Agent Development Kit (ADK)](https://github.com/google/adk-python) workflow.
 
 > [!IMPORTANT]
 > It is a **decision-support** tool. It does not replace the farmer or a local agronomist. The agronomic values
@@ -19,9 +21,9 @@ rebuilt outside the competition as an agent workflow with the
 
 ## What it does
 
-The farmer says where the field is (or draws its outline on a map), what is planted today and what matters most,
+The farmer says where the field is (draws its outline on a map or searches among 3,226 Brazilian municipalities), what is planted today and what matters most,
 either in a **form** that needs no key at all or in a **conversation** in plain language, with your own Gemini
-key. Field Shift fetches 20 years of climate and 3 years of vegetation data for that
+key. Swath fetches 20 years of climate and 3 years of vegetation data for that
 place, scores every feasible rotation of the Brazilian Cerrado calendar and writes a report comparing the
 **current rotation with three alternatives**. For each one, the report says why it was suggested, what evidence
 supports it, what it gains and loses against the current rotation, and what still has to be checked in the
@@ -39,10 +41,9 @@ question about the report.
 
 The main risk of an "agronomist agent" is plausible but wrong advice, so the work is split:
 
-- **Numbers** come only from deterministic, tested code (`src/field_shift/domain/`).
+- **Numbers** come only from deterministic, tested code (`src/swath/domain/`).
 - **Agronomic knowledge** comes from a curated, versioned catalog
-  ([`crops.yaml`](src/field_shift/domain/crops.yaml)), where each value cites its source or is marked as a
-  project estimate. 134 of the 143 values have a published source.
+  ([`crops.yaml`](src/swath/domain/crops.yaml)), where **143 of 143 values (100%)** cite a published open source.
 - **The LLMs** (Gemini) understand the request, write the report from the computed JSON and review the draft
   against that same JSON.
 
@@ -83,15 +84,15 @@ page uses public data only (NASA POWER, MODIS, CONAB and IBGE). A Gemini API key
 yours: calls go through your own account and quota, and nothing passes through a project server.
 
 ```bash
-git clone https://github.com/carvalhocaio/field-shift.git
-cd field-shift
+git clone https://github.com/carvalhocaio/swath.git
+cd swath
 make sync
 cp .env.example .env   # keys are optional
-make mapa              # local page with a satellite map, the form and, with a Gemini key, the conversation
+make mapa              # FastAPI + Nuxt 4 page on http://127.0.0.1:8765
 ```
 
-With Docker, `docker compose up --build -d` serves the same page on `http://127.0.0.1:8765` with no Python
-install; there is no login yet, so read the warning in "Rodar no seu servidor" in the Portuguese README before
+With Docker, `docker compose up --build -d` serves the same single-port app on `http://127.0.0.1:8765` with no Python
+or Node.js install in runtime; there is no login yet, so read the warning in "Rodar no seu servidor" in the Portuguese README before
 opening it to other people.
 
 With a Gemini key, `make demo` runs the example field end to end, and `make chat` talks to the agent in the terminal. The first query
@@ -108,10 +109,7 @@ make test
 
 - The planting calendar is the Cerrado's, shifted by the onset of the rains; cycle lengths are not recomputed, and
   there are no winter crops (wheat, oats).
-- 9 catalog values are still project estimates. The costs of cowpea, sunn hemp and brachiaria come from 2020 and
-  2021 sources brought to 2026 by CONAB's cost rise in the same region. The forage radish cost comes from an
-  Embrapa trial in southern Brazil, and the millet cost is a project estimate. All of them are marked in the report
-  and on the `/references` page.
+- **143 of 143 (100%)** agronomic catalog values in `crops.yaml` have a published open source, though none has been reviewed by an agronomist yet. In `economics_estimates.yaml`, the variable cost of millet remains a project estimate, and the costs of cowpea, sunn hemp and brachiaria come from 2020 and 2021 sources brought to 2026 by CONAB's cost rise in the same region. All of them are marked in the report and on the `/references` page.
 - The margin uses reference yields and costs, not the farm's own.
 - Rain and soil data come from the center of the field, at 9 to 50 km resolution; the 250 m NDVI mixes in
   neighboring fields.
