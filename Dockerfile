@@ -1,5 +1,5 @@
 # Stage 1: build the Nuxt 4 SPA statically (zero Node.js in runtime).
-FROM node:22-slim AS web-builder
+FROM node:25-slim AS web-builder
 
 RUN npm install -g pnpm@12
 WORKDIR /web
