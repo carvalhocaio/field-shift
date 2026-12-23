@@ -2,7 +2,7 @@
 
 Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Não edite à mão.
 
-141 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
+143 de 143 valores têm fonte publicada. Os demais são **estimativas do projeto**: plausíveis para o Cerrado, mas sem revisão de agrônomo. A fonte confirma a direção e a ordem de grandeza; o número de 0 a 1 é uma escala do projeto, não um dado do artigo.
 
 ## Cobertura
 
@@ -17,9 +17,9 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 | Sensível a calor | 0,4 F | 0,5 F | 0,3 F | 0,5 F | 0,3 F | 0,2 F | 0,1 F | 0,2 F | 0,4 F | 0,2 F | 0,3 F | 0,6 F | 0,1 F |
 | Sensível a geada | 0,8 F | 0,8 F | 0,9 F | 0,8 F | 0,9 F | 0,7 F | 0,6 F | 0,7 F | 0,8 F | 0,8 F | 0,6 F | 0,2 F | 0,5 F |
 | Tolera seca | 0,3 F | 0,4 F | 0,5 F | 0,4 F | 0,5 F | 0,8 F | 0,9 F | 0,7 F* | 0,7 F | 0,8 F | 0,6 F | 0,7 F | 0,9 F |
-| Forragem | 0 est. | 0,5 F | 0 F | 0,5 F | 0 F | 0,5 F | 0,6 F | 0 F | 0,2 F | 0 F | 0,2 F | 0,3 F | 1 F |
+| Forragem | 0 F | 0,5 F | 0 F | 0,5 F | 0 F | 0,5 F | 0,6 F | 0 F | 0,2 F | 0 F | 0,2 F | 0,3 F | 1 F |
 | Pratylenchus | 1 F | 0,8 F | 0,7 F | 0,8 F | 0,7 F | 0,6 F | 0,5 F | 0 F | 0,6 F | 0,2 F | 0,5 F | 0,3 F* | 0,9 F* |
-| Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F* | 0,8 F | 0 est. | 0 F | 0,1 F | 0 F |
+| Cisto (Heterodera) | 1 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F | 0 F* | 0,8 F | 0 F | 0 F | 0,1 F | 0 F |
 | Galhas (Meloidogyne) | 0,8 F | 0,6 F | 0,8 F | 0,6 F | 0,8 F | 0,5 F | 0,3 F | 0 F | 0,9 F | 0,1 F | 0,7 F | 0,2 F* | 0,1 F |
 
 ## O que cada fonte sustenta
@@ -35,6 +35,7 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 - Sensível a calor = 0,4: Acima de 40 °C o crescimento cai, a floração sofre distúrbios e a planta retém menos vagens, pior com déficit hídrico. [embrapa_soja_sp16_2014, p. 13 do PDF]
 - Sensível a geada = 0,8: Muito sensível à geada na emergência e no enchimento de grãos. [fao66_2012, p. 40 do PDF]
 - Tolera seca = 0,3: O crescimento vegetativo é muito sensível à falta d'água, e o déficit do início da formação de vagens ao enchimento de grãos é o que mais reduz a produção. [fao66_2012, p. 40 do PDF]
+- Forragem = 0: A conservação da soja via ensilagem é pouco difundida no meio rural: a planta apresenta substâncias tampões, baixa concentração de açúcares solúveis e alta proteína, dificultando a fermentação (p. 1-2). No catálogo, a soja entra como cultura de grão. [fontaneli_sbz_2006, p. 1 do PDF]
 - Pratylenchus = 1: Cultivo sucessivo de soja suscetível explica a alta frequência do nematoide no Cerrado. [asmus_2016, p. 9 do PDF]
 - Cisto (Heterodera) = 1: O NCS parasita as raízes da soja; controle por rotação com não hospedeiras e cultivar resistente. [embrapa_ct202_2024, p. 2 do PDF]
 - Galhas (Meloidogyne) = 0,8: Plantas hospedeiras aumentam os nematoides de galhas e os danos à soja seguinte; a Embrapa cita poucas cultivares com resistência (moderada a M. javanica em BRS 284, 511 e 539; BRS 7980 a M. incognita e M. javanica). O valor alto supõe cultivar sem resistência, escolha do projeto. [embrapa_ct202_2024, p. 6 do PDF]
@@ -184,6 +185,7 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 - Tolera seca = 0,8: Transpira pouco nos períodos críticos e a raiz pivotante alcança a água do subsolo. [embrapa_gergelim_cultivo, p. 5 do PDF]
 - Forragem = 0: Em policonsórcios para pastejo de bovinos na entressafra em Mato Grosso, o gergelim entra pela biologia do solo: os autores dizem que ele e o níger não são preferidos pelos animais. [wruck_comigo_2020, p. 12 do PDF]
 - Pratylenchus = 0,2: Predominantemente mau hospedeiro de P. brachyurus; BRS Anahí chegou a 10-17% da reprodução na soja. Antes 0,3; ajustado à fonte. [notarantonio_pab_2026, p. 4 do PDF]
+- Cisto (Heterodera) = 0: Cita Diogo et al. (2000): em teste de penetração com H. glycines raça 3 em gergelim (Sesamum indicum L.), houve penetração de juvenis, mas fêmeas não foram verificadas. [schwan_ufms_2003, p. 39 do PDF]
 - Galhas (Meloidogyne) = 0,1: Os oito genótipos foram maus hospedeiros de M. javanica, com menos de 10% da reprodução na soja. Antes 0,7; ajustado à fonte. [notarantonio_pab_2026, p. 3 do PDF]
 
 ### Girassol (`girassol`)
@@ -293,3 +295,5 @@ Gerado por `make catalogo-fontes` a partir de `src/swath/domain/crops.yaml`. Nã
 - `fietz_agrometeoros_2020`: FIETZ, C. R.; COMUNELLO, É.; GARCIA, R. A.; FLUMIGNAN, D. L.; CECCON, G. Demanda hídrica e coeficientes de cultivo de milho safrinha consorciado com braquiária. Agrometeoros, Passo Fundo, v. 27, n. 2, p. 325-330, 2020. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1121826/1/37018.pdf>
 - `borin_cba_2017`: BORIN, A. L. D. C.; SOUZA, G. A. de; FERREIRA, A. C. de B.; SILVA FILHO, J. L. da; BOGIANI, J. C. Exportação de nitrogênio e potássio por cultivares de algodão. In: CONGRESSO BRASILEIRO DO ALGODÃO, 11., 2017, Maceió. Anais... Embrapa Algodão, 2017. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1084593/1/Exportacaodenitrogenio.pdf>
 - `sofiatti_bpd96_2015`: SOFIATTI, V.; SILVA, O. R. R. F. da; ANDRADE JÚNIOR, E. R. de; FERREIRA, A. C. de B. Destruição dos restos culturais do algodoeiro. Campina Grande: Embrapa Algodão, 2015. (Boletim de Pesquisa e Desenvolvimento, 96). <https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1016743/1/BOLPES96online.pdf>
+- `schwan_ufms_2003`: SCHWAN, A. V. Antagonismo de espécies de Crotalaria ao nematoide de cisto da soja (Heterodera glycines Ichinohe). 2003. 46 f. Dissertação (Mestrado em Agronomia) – Universidade Federal de Mato Grosso do Sul, Dourados, MS, 2003. <https://files.ufgd.edu.br/arquivos/arquivos/78/MESTRADO-DOUTORADO-AGRONOMIA/Disserta%C3%A7%C3%A3o%20Adriana%20Viana%20Schwan.pdf>
+- `fontaneli_sbz_2006`: FONTANELI, R. S.; FONTANELI, R. S.; DÜRR, J. W.; HEPP, M. W.; REINHEIMER, V.; BLASI, A. A.; IANISKI, F. Diferentes tipos de ensilagens de planta inteira de soja. In: REUNIÃO ANUAL DA SOCIEDADE BRASILEIRA DE ZOOTECNIA, 43., 2006, João Pessoa. Anais... Embrapa Trigo / UPF, 2006. <https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1180390/1/4-2006-06-28-10-52-48-roberto.pdf>

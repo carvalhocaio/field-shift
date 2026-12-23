@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { TabsContent, TabsList, TabsRoot, TabsTrigger } from "reka-ui";
 import ChatPanel from "~/components/ChatPanel.vue";
 import FieldForm from "~/components/FieldForm.vue";
 import MapCanvas from "~/components/MapCanvas.client.vue";
@@ -45,11 +44,20 @@ onMounted(async () => {
         relatorio?: string;
         analise?: AnalysisPayload | null;
       };
-      if (typeof parsed.relatorio === "string" && parsed.relatorio) {
+      const hasValidText =
+        typeof parsed.relatorio === "string" && parsed.relatorio.trim().length > 0;
+      const hasValidAnalysis =
+        parsed.analise === null ||
+        parsed.analise === undefined ||
+        (Array.isArray(parsed.analise?.clima?.months) &&
+          Boolean(parsed.analise?.comparacao?.current));
+      if (hasValidText && hasValidAnalysis) {
         report.value = {
-          relatorio: parsed.relatorio,
+          relatorio: parsed.relatorio!,
           analise: parsed.analise ?? null,
         };
+      } else {
+        localStorage.removeItem(REPORT_KEY);
       }
     }
   } catch {
@@ -179,22 +187,39 @@ function handleBackToForm() {
           : 'w-full lg:w-[480px] xl:w-[540px]'
       "
     >
-      <TabsRoot v-model="activeTab" class="flex min-h-0 flex-1 flex-col">
-        <TabsList
+      <div class="flex min-h-0 flex-1 flex-col">
+        <div
           class="no-print flex shrink-0 gap-1 border-b border-border bg-surface px-4 pt-2"
+          role="tablist"
           aria-label="Modo de análise"
         >
-          <TabsTrigger
-            value="form"
-            class="rounded-t-md border border-b-0 px-3.5 py-2 text-xs font-semibold transition-colors data-[state=active]:border-border data-[state=active]:bg-bg data-[state=active]:text-ink data-[state=inactive]:border-transparent data-[state=inactive]:text-muted"
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === 'form'"
+            class="rounded-t-md border border-b-0 px-3.5 py-2 text-xs font-semibold transition-colors"
+            :class="
+              activeTab === 'form'
+                ? 'border-border bg-bg text-ink'
+                : 'border-transparent text-muted hover:text-ink'
+            "
             data-testid="tab-form"
+            @click="activeTab = 'form'"
           >
             Formulário
-          </TabsTrigger>
-          <TabsTrigger
-            value="chat"
-            class="rounded-t-md border border-b-0 px-3.5 py-2 text-xs font-semibold transition-colors data-[state=active]:border-border data-[state=active]:bg-bg data-[state=active]:text-ink data-[state=inactive]:border-transparent data-[state=inactive]:text-muted"
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="activeTab === 'chat'"
+            class="rounded-t-md border border-b-0 px-3.5 py-2 text-xs font-semibold transition-colors"
+            :class="
+              activeTab === 'chat'
+                ? 'border-border bg-bg text-ink'
+                : 'border-transparent text-muted hover:text-ink'
+            "
             data-testid="tab-chat"
+            @click="activeTab = 'chat'"
           >
             Conversa
             <span
@@ -203,11 +228,12 @@ function handleBackToForm() {
             >
               API key
             </span>
-          </TabsTrigger>
-        </TabsList>
+          </button>
+        </div>
 
-        <TabsContent
-          value="form"
+        <div
+          v-if="activeTab === 'form'"
+          role="tabpanel"
           class="min-h-0 flex-1 overflow-y-auto p-4"
         >
           <ReportView
@@ -229,18 +255,19 @@ function handleBackToForm() {
             @clear-boundary="handleClearBoundary"
             @completed="handleCompleted"
           />
-        </TabsContent>
+        </div>
 
-        <TabsContent
-          value="chat"
+        <div
+          v-else
+          role="tabpanel"
           class="min-h-0 flex-1 overflow-y-auto p-4"
         >
           <ChatPanel
             :config="config"
             :outline-message="boundarySummary?.message ?? null"
           />
-        </TabsContent>
-      </TabsRoot>
+        </div>
+      </div>
     </aside>
   </main>
 </template>

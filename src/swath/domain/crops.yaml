@@ -215,6 +215,12 @@ sources:
   sofiatti_bpd96_2015:
     citation: "SOFIATTI, V.; SILVA, O. R. R. F. da; ANDRADE JÚNIOR, E. R. de; FERREIRA, A. C. de B. Destruição dos restos culturais do algodoeiro. Campina Grande: Embrapa Algodão, 2015. (Boletim de Pesquisa e Desenvolvimento, 96)."
     url: https://www.infoteca.cnptia.embrapa.br/infoteca/bitstream/doc/1016743/1/BOLPES96online.pdf
+  schwan_ufms_2003:
+    citation: "SCHWAN, A. V. Antagonismo de espécies de Crotalaria ao nematoide de cisto da soja (Heterodera glycines Ichinohe). 2003. 46 f. Dissertação (Mestrado em Agronomia) – Universidade Federal de Mato Grosso do Sul, Dourados, MS, 2003."
+    url: https://files.ufgd.edu.br/arquivos/arquivos/78/MESTRADO-DOUTORADO-AGRONOMIA/Disserta%C3%A7%C3%A3o%20Adriana%20Viana%20Schwan.pdf
+  fontaneli_sbz_2006:
+    citation: "FONTANELI, R. S.; FONTANELI, R. S.; DÜRR, J. W.; HEPP, M. W.; REINHEIMER, V.; BLASI, A. A.; IANISKI, F. Diferentes tipos de ensilagens de planta inteira de soja. In: REUNIÃO ANUAL DA SOCIEDADE BRASILEIRA DE ZOOTECNIA, 43., 2006, João Pessoa. Anais... Embrapa Trigo / UPF, 2006."
+    url: https://www.alice.cnptia.embrapa.br/alice/bitstream/doc/1180390/1/4-2006-06-28-10-52-48-roberto.pdf
 
 crops:
   soja:
@@ -235,6 +241,8 @@ crops:
     heterodera_host: 1.0
     meloidogyne_host: 0.8
     refs:
+      forage:
+        - {source: fontaneli_sbz_2006, page: 1, stance: apoia, note: "A conservação da soja via ensilagem é pouco difundida no meio rural: a planta apresenta substâncias tampões, baixa concentração de açúcares solúveis e alta proteína, dificultando a fermentação (p. 1-2). No catálogo, a soja entra como cultura de grão."}
       meloidogyne_host:
         - {source: embrapa_ct202_2024, page: 6, stance: apoia, note: "Plantas hospedeiras aumentam os nematoides de galhas e os danos à soja seguinte; a Embrapa cita poucas cultivares com resistência (moderada a M. javanica em BRS 284, 511 e 539; BRS 7980 a M. incognita e M. javanica). O valor alto supõe cultivar sem resistência, escolha do projeto."}
       drought_tolerance:
@@ -649,6 +657,8 @@ crops:
         - {source: embrapa_gergelim_cultivo, page: 6, stance: apoia, note: "Para produzir 1.000 kg/ha de sementes precisa de cerca de 50 kg/ha de N; o corte das plantas na colheita remove quase 97% dos nutrientes extraídos (33% a 60% nos frutos), sem deixar crédito de N."}
       residue_t_ha:
         - {source: embrapa_gergelim_500p, page: 100, stance: apoia, note: "O índice de colheita (IC) citado é de 21,75% (2.200 kg/ha de sementes sobre 10.112 kg/ha de fitomassa total). Conta do projeto: na safrinha (~650 kg/ha), esse IC corresponde a cerca de 2,3 t/ha de restos culturais após os grãos."}
+      heterodera_host:
+        - {source: schwan_ufms_2003, page: 39, stance: apoia, note: "Cita Diogo et al. (2000): em teste de penetração com H. glycines raça 3 em gergelim (Sesamum indicum L.), houve penetração de juvenis, mas fêmeas não foram verificadas."}
       forage:
         - {source: wruck_comigo_2020, page: 12, stance: apoia, note: "Em policonsórcios para pastejo de bovinos na entressafra em Mato Grosso, o gergelim entra pela biologia do solo: os autores dizem que ele e o níger não são preferidos pelos animais."}
       water_need_mm:

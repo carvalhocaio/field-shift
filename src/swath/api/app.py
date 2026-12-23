@@ -235,10 +235,18 @@ def create_app(
         if resolved_static:
             candidate = resolved_static / "references" / "index.html"
             if candidate.is_file():
-                return FileResponse(candidate, media_type="text/html; charset=utf-8")
+                return FileResponse(
+                    candidate,
+                    media_type="text/html; charset=utf-8",
+                    headers={"Cache-Control": "no-cache"},
+                )
             spa_index = resolved_static / "index.html"
             if spa_index.is_file():
-                return FileResponse(spa_index, media_type="text/html; charset=utf-8")
+                return FileResponse(
+                    spa_index,
+                    media_type="text/html; charset=utf-8",
+                    headers={"Cache-Control": "no-cache"},
+                )
         return HTMLResponse(references.page())
 
     @app.post("/api/talhao")
@@ -409,6 +417,7 @@ def create_app(
             return FileResponse(
                 resolved_static / "index.html",
                 media_type="text/html; charset=utf-8",
+                headers={"Cache-Control": "no-cache"},
             )
 
         @app.get("/{full_path:path}", response_model=None)
@@ -420,10 +429,15 @@ def create_app(
                     return FileResponse(candidate)
                 nested = candidate / "index.html"
                 if nested.is_file():
-                    return FileResponse(nested, media_type="text/html; charset=utf-8")
+                    return FileResponse(
+                        nested,
+                        media_type="text/html; charset=utf-8",
+                        headers={"Cache-Control": "no-cache"},
+                    )
             return FileResponse(
                 resolved_static / "index.html",
                 media_type="text/html; charset=utf-8",
+                headers={"Cache-Control": "no-cache"},
             )
     else:
 

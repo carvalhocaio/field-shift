@@ -34,7 +34,7 @@ def test_nematode_hosts_of_soy_and_crotalaria_are_sourced():
 def test_coverage_counts_only_scored_fields():
     sourced, total = coverage()
     assert total == len(load_catalog()) * len(SOURCED_FIELDS)
-    assert 0 < sourced < total
+    assert 0 < sourced <= total
 
 
 def test_committed_report_matches_the_catalog():

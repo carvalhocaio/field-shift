@@ -29,7 +29,7 @@ function toggleTheme() {
     class="no-print sticky top-0 z-30 h-14 border-b border-border bg-surface/95 backdrop-blur-sm"
   >
     <div
-      class="mx-auto flex h-full max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6"
+      class="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-6"
     >
       <div class="flex items-center gap-3">
         <NuxtLink

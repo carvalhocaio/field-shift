@@ -106,7 +106,7 @@ watch(
 const allCrops = computed(() => {
   const map = new Map<string, string>();
   for (const slot of ["verao", "safrinha", "entressafra"] as const) {
-    for (const crop of props.config.culturas[slot]) {
+    for (const crop of props.config?.culturas?.[slot] ?? []) {
       map.set(crop.id, crop.nome);
     }
   }
